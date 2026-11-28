@@ -1,22 +1,20 @@
 namespace Drumpilot.App.Services;
 
-/// <summary>Where Drumpilot keeps its data (<see cref="Data.DataFolder"/>, #218: data of the old name moves there once).
-/// <c>DRUMPILOT_DATA_DIR</c> overrides it (used for clean test profiles).</summary>
+/// <summary>Where Drumpilot keeps its data (<see cref="Data.DataFolder"/>, #218: data of the old name moves there once, #223: only
+/// when nothing holds it open). <c>DRUMPILOT_DATA_DIR</c> overrides the folder (used for clean test profiles).</summary>
+/// <remarks>#222: resolved on first use, never while a class merely loads: finding the folder may move the old one, which only the app
+/// may do, never a test.</remarks>
 public static class AppPaths
 {
     public const string DataDirectoryVariable = "DRUMPILOT_DATA_DIR";
 
-    public static string DataDirectory { get; } =
+    private static readonly Lazy<Data.DataLocation> Location = new(() =>
         Environment.GetEnvironmentVariable(DataDirectoryVariable) is { Length: > 0 } custom
-            ? Custom(custom)
-            : Data.DataFolder.Default(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            ? new Data.DataLocation(custom, Data.DataFolder.RenameOldDatabase(custom))
+            : Data.DataFolder.Default(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)));
 
-    private static string Custom(string folder)
-    {
-        Data.DataFolder.RenameOldDatabase(folder);
-        return folder;
-    }
+    public static string DataDirectory => Location.Value.Folder;
 
-    /// <summary>The SQLite database (ADR-0003).</summary>
-    public static string DatabasePath { get; } = Path.Combine(DataDirectory, Data.DrumpilotDb.FileName);
+    /// <summary>The SQLite database (ADR-0003): <c>drumpilot.db</c>, or the old name for a run while that one is in use (#223).</summary>
+    public static string DatabasePath => Location.Value.Database;
 }

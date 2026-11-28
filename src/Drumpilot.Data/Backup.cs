@@ -32,7 +32,7 @@ public static class BackupArchive
     /// <summary>Writes a backup of the data folder to <paramref name="zipPath"/> and returns its manifest.</summary>
     public static BackupManifest Create(string dataDirectory, string zipPath, string appVersion, TimeProvider? clock = null)
     {
-        var databasePath = Path.Combine(dataDirectory, DatabaseName);
+        var databasePath = DataFolder.DatabaseIn(dataDirectory); // the old name for a run that could not move it yet (#223)
         var snapshot = Path.Combine(Path.GetTempPath(), "drumpilot-backup-" + Guid.NewGuid().ToString("N") + ".db");
         try
         {

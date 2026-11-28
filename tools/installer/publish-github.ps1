@@ -96,7 +96,8 @@ if ($DryRun) { Write-Host 'Dry run: nothing pushed.'; return }
 Invoke-Git -C $work push --quiet $remote main $tag
 
 # The release, with the notes of the Gitea release (without its pull request line: those numbers are the private tracker's).
-if ($NotesFile) { $notes = Get-Content $NotesFile -Raw -Encoding UTF8 }
+# A plain string: Get-Content -Raw adds file properties in Windows PowerShell 5.1, which ConvertTo-Json writes as an object.
+if ($NotesFile) { $notes = [IO.File]::ReadAllText((Resolve-Path $NotesFile).Path, [Text.Encoding]::UTF8) }
 elseif ($env:GITEA_TOKEN) {
     # The Gitea repository: this repository's origin remote (https://<server>/<owner>/<repository>.git).
     $origin = (& git -C $root remote get-url origin).Trim()

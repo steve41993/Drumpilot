@@ -431,9 +431,12 @@ The custom Skia renderer fallback is not needed (ADR-0002).
 
 ## Data (SQLite)
 Location: `%LOCALAPPDATA%\Drumpilot\drumpilot.db` (+ `media/` for large files such as backing audio). `Data.DataFolder` (#218) finds
-the folder for the app and the MCP server: the folder and database of the name before 0.1.15 move there once at the first start
-(while another program holds them open, the old folder stays in use for that run and the database is copied, so the library never
-comes up empty); backups from before still restore. The migration `RenameToDrumpilot` renames the built-in book's key and the
+the folder for the app: the folder and database of the name before 0.1.15 move there once at the first start, the journal (`-wal`)
+with the database and the `-shm` index deleted. #223: only while no other program has a database file open; otherwise nothing is
+changed or copied, the app uses the old folder and file for that run (`DataLocation`) and moves them at a later start. The MCP
+server only looks them up (`DataFolder.Find`) and never moves them; backups take the database under either name, and backups from
+before still restore. #222: `AppPaths` resolves this on first use only, and every test assembly points `DRUMPILOT_DATA_DIR` at a
+temporary folder, so no test reaches the real profile. The migration `RenameToDrumpilot` renames the built-in book's key and the
 artist of the app's own songs, and the starter content version 5 brings the book's new title and texts.
 
 | Table | Content |

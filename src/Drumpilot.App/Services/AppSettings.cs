@@ -170,7 +170,8 @@ public sealed class SettingsStore(string path)
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
-    public static string DefaultPath { get; } = Path.Combine(AppPaths.DataDirectory, "settings.json");
+    // #222: a property, not a static initializer: loading this class (any test creating a store) must not resolve the data folder.
+    public static string DefaultPath => Path.Combine(AppPaths.DataDirectory, "settings.json");
 
     public string FilePath { get; } = path;
 

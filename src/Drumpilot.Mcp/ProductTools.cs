@@ -23,9 +23,9 @@ public sealed class ProductData
     // is a throwaway and needs no switch.
     public ProductData(AppController app)
     {
-        // #218: the player's folder as the app has it, data of the old name moved there (the app may not have started since the update).
+        // #218, #223: the player's folder where it is now; only the app moves the data of the old name, a reader never does.
         _dataDirectory = () => Environment.GetEnvironmentVariable("DRUMPILOT_DATA_DIR") is { Length: > 0 } custom ? custom
-            : app.ProfileDirectory ?? DataFolder.Default(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            : app.ProfileDirectory ?? DataFolder.Find(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).Folder;
         _checksSwitch = () => app.ProfileDirectory is null;
     }
 
@@ -49,7 +49,7 @@ public sealed class ProductData
     {
         get
         {
-            var path = Path.Combine(AllowedDirectory(), DrumpilotDb.FileName);
+            var path = DataFolder.DatabaseIn(AllowedDirectory()); // the old name until the app has moved it (#223)
             return File.Exists(path) ? DrumpilotDb.ReadOnly(path)
                 : throw new McpException($"There is no Drumpilot library in {DataDirectory}: start Drumpilot once.");
         }

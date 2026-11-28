@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Drumpilot.Data.Tests;
 
-/// <summary>#218: the data of the old name moves to the Drumpilot folder once; nothing is lost while files are in use.</summary>
+/// <summary>#218: the data of the old name moves to the Drumpilot folder once; #223: never while another program has it open.</summary>
 public sealed class DataFolderTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "DrumpilotTests", Guid.NewGuid().ToString("N"));
@@ -22,54 +22,86 @@ public sealed class DataFolderTests : IDisposable
             Directory.Delete(_dir, recursive: true);
     }
 
+    private string Old(string file = "") => Path.Combine(OldFolder, DataFolder.OldDatabaseName + file);
+    private string New(string file = "") => Path.Combine(Folder, DrumpilotDb.FileName + file);
+
     private void OldData()
     {
         Directory.CreateDirectory(Path.Combine(OldFolder, "media"));
-        File.WriteAllText(Path.Combine(OldFolder, DataFolder.OldDatabaseName), "library");
-        File.WriteAllText(Path.Combine(OldFolder, DataFolder.OldDatabaseName + "-wal"), "journal");
+        File.WriteAllText(Old(), "library");
+        File.WriteAllText(Old("-wal"), "journal");
+        File.WriteAllText(Old("-shm"), "index");
         File.WriteAllText(Path.Combine(OldFolder, "settings.json"), "{}");
     }
+
+    // As SQLite opens a database: reading and writing, shared with other connections.
+    private static FileStream OpenLikeSqlite(string path) => new(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
 
     [Fact]
     public void The_old_folder_and_database_move_once()
     {
         OldData();
 
-        DataFolder.Default(_dir).ShouldBe(Folder);
+        DataFolder.Default(_dir).ShouldBe(new DataLocation(Folder, New()));
         Directory.Exists(OldFolder).ShouldBeFalse();
-        File.ReadAllText(Path.Combine(Folder, DrumpilotDb.FileName)).ShouldBe("library");
-        File.ReadAllText(Path.Combine(Folder, DrumpilotDb.FileName + "-wal")).ShouldBe("journal");
+        (File.ReadAllText(New()), File.ReadAllText(New("-wal"))).ShouldBe(("library", "journal")); // the journal stays with its database
+        File.Exists(New("-shm")).ShouldBeFalse(); // only an index: SQLite rebuilds it
         File.Exists(Path.Combine(Folder, DataFolder.OldDatabaseName)).ShouldBeFalse();
         (File.Exists(Path.Combine(Folder, "settings.json")), Directory.Exists(Path.Combine(Folder, "media"))).ShouldBe((true, true));
 
-        DataFolder.Default(_dir).ShouldBe(Folder); // nothing more to do
+        DataFolder.Default(_dir).ShouldBe(new DataLocation(Folder, New())); // nothing more to do
     }
 
     [Fact]
     public void An_existing_new_folder_is_kept_and_a_fresh_profile_gets_the_new_one()
     {
-        DataFolder.Default(_dir).ShouldBe(Folder); // neither exists: the new folder (the app creates it)
+        DataFolder.Default(_dir).ShouldBe(new DataLocation(Folder, New())); // neither exists: the new folder (the app creates it)
         Directory.CreateDirectory(Folder);
-        File.WriteAllText(Path.Combine(Folder, DrumpilotDb.FileName), "new");
+        File.WriteAllText(New(), "new");
         OldData();
 
-        DataFolder.Default(_dir).ShouldBe(Folder);
-        File.ReadAllText(Path.Combine(Folder, DrumpilotDb.FileName)).ShouldBe("new");
+        DataFolder.Default(_dir).ShouldBe(new DataLocation(Folder, New()));
+        File.ReadAllText(New()).ShouldBe("new");
         Directory.Exists(OldFolder).ShouldBeTrue(); // never merged into a library that already exists
     }
 
     [Fact]
-    public void While_the_old_folder_is_in_use_it_stays_in_use_and_the_database_is_copied()
+    public void While_another_program_has_the_database_open_nothing_is_moved_or_copied() // #223
     {
         OldData();
-        using (File.Open(Path.Combine(OldFolder, DataFolder.OldDatabaseName), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (OpenLikeSqlite(Old("-wal"))) // an MCP server of the old version reads it
         {
-            DataFolder.Default(_dir).ShouldBe(OldFolder); // an old MCP server still reads it
-            File.ReadAllText(Path.Combine(OldFolder, DrumpilotDb.FileName)).ShouldBe("library");
+            DataFolder.Default(_dir).ShouldBe(new DataLocation(OldFolder, Old())); // this run: the old folder and file
+            Directory.Exists(Folder).ShouldBeFalse();
+            Directory.GetFiles(OldFolder).Select(Path.GetFileName).Order()
+                .ShouldBe([DataFolder.OldDatabaseName, DataFolder.OldDatabaseName + "-shm", DataFolder.OldDatabaseName + "-wal", "settings.json"]);
         }
 
-        DataFolder.Default(_dir).ShouldBe(Folder); // the next start moves it
-        File.ReadAllText(Path.Combine(Folder, DrumpilotDb.FileName)).ShouldBe("library");
+        DataFolder.Default(_dir).ShouldBe(new DataLocation(Folder, New())); // the next start moves it all
+        (File.ReadAllText(New()), File.ReadAllText(New("-wal"))).ShouldBe(("library", "journal"));
+    }
+
+    [Fact]
+    public void In_a_folder_of_its_own_the_database_keeps_its_old_name_while_it_is_open() // #223, DRUMPILOT_DATA_DIR
+    {
+        OldData();
+        using (OpenLikeSqlite(Old()))
+            DataFolder.RenameOldDatabase(OldFolder).ShouldBe(Old());
+        File.Exists(Path.Combine(OldFolder, DrumpilotDb.FileName)).ShouldBeFalse();
+
+        DataFolder.RenameOldDatabase(OldFolder).ShouldBe(Path.Combine(OldFolder, DrumpilotDb.FileName));
+        DataFolder.DatabaseIn(OldFolder).ShouldBe(Path.Combine(OldFolder, DrumpilotDb.FileName));
+    }
+
+    [Fact]
+    public void A_reader_finds_the_library_where_it_is_and_moves_nothing() // #223: the MCP server
+    {
+        OldData();
+        DataFolder.Find(_dir).ShouldBe(new DataLocation(OldFolder, Old()));
+        Directory.Exists(Folder).ShouldBeFalse();
+
+        DataFolder.Default(_dir);
+        DataFolder.Find(_dir).ShouldBe(new DataLocation(Folder, New()));
     }
 
     [Fact]
