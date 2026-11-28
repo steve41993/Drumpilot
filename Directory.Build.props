@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Authors>Stefan Härer</Authors>
+    <Product>Drumpilot</Product>
+    <!-- #172: 0.1.x during this cycle, x = the milestone; raised in the milestone's completion PR. The SDK adds +<commit>. -->
+    <Version>0.1.15</Version>
+  </PropertyGroup>
+</Project>

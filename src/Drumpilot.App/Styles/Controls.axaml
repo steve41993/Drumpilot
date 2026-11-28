@@ -1,0 +1,548 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Control looks of docs/mockups/src/mockup.css (.card, .btn, .field label, .seg, kbd), shared by all views. -->
+
+  <!-- #191: tooltips open below their control (above it near the screen's bottom edge), never at the pointer. Placed at the pointer,
+       Windows slid a tooltip near the bottom edge over the pointer, where the next click landed on the tooltip and only closed it. -->
+  <Style Selector=":is(Control)">
+    <Setter Property="ToolTip.Placement" Value="Bottom" />
+    <Setter Property="ToolTip.VerticalOffset" Value="0" /> <!-- an offset would also push a tooltip flipped above onto its control -->
+  </Style>
+
+  <!-- #189: number boxes keep room for their digits in narrow columns (the spin buttons' width is fixed by the theme template) -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}" />
+    <Setter Property="Padding" Value="20,18" />
+  </Style>
+
+  <!-- A status line under a form (e.g. reported latency); errors in the "missed" red. -->
+  <Style Selector="TextBlock.status">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.status.error">
+    <Setter Property="Foreground" Value="{DynamicResource MissedBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.fieldLabel">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+
+  <Style Selector="Button.mock">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- #189: a card-like button with several lines (help topics) keeps its own height -->
+  <Style Selector="Button.mock.tall">
+    <Setter Property="Height" Value="NaN" />
+  </Style>
+  <Style Selector="Button.mock.ghost">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.mock.small">
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="{DynamicResource ControlHeightSmall}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Button.mock.primary">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- Second most important action next to a primary one (Import next to New exercise): accent outline. -->
+  <Style Selector="Button.mock.outline">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="None" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- #211: a destructive action (Delete): red text and border, a light red fill under the pointer, readable in both themes. -->
+  <Style Selector="Button.mock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource DangerInkBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerLineBrush}" />
+  </Style>
+  <Style Selector="Button.mock.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerInkBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerInkBrush}" />
+  </Style>
+  <Style Selector="Button.mock.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerInkBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerInkBrush}" />
+  </Style>
+
+  <!-- Disabled buttons keep the mockup look (Fluent would fill them grey), only the text is muted. -->
+  <Style Selector="Button.mock:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="Button.mock.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.mock.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.mock.primary:disabled">
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- Icon-only buttons (undo, redo, bar navigation): icon font, clearly dimmed when disabled (#96). -->
+  <Style Selector="Button.mock.icon">
+    <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <!-- An icon next to a button's text: centred on its own, not on the text baseline (the icon font sits high on it). -->
+  <Style Selector="TextBlock.icon">
+    <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.mock.icon:disabled">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+
+  <!-- Note-type palette: a list with one selected entry, each entry looks like a mockup button. -->
+  <Style Selector="ListBox.palette ListBoxItem">
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="ListBox.palette ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="ListBox.palette ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+  </Style>
+  <Style Selector="ListBox.palette ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#1F5B9CF6" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
+  <!-- Segmented control: a tinted track with one raised item. -->
+  <Style Selector="Border.seg">
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <Style Selector="Border.seg TextBlock">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="Border.segOn">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BoxShadow" Value="0 1 3 0 #1F000000" />
+  </Style>
+  <Style Selector="Border.seg Border.segOn TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Clickable segments (e.g. sticking R / L / — / Auto). -->
+  <Style Selector="Button.segItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="Button.segItem.segOn">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.segItem.segOn /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="0 1 3 0 #1F000000" />
+  </Style>
+  <!-- Segments of later issues (e.g. settings tabs): no Fluent grey fill, only muted text. -->
+  <Style Selector="Button.segItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- Palette buttons (.pal .btn in the mockup); the selected one is outlined in the accent colour. -->
+  <Style Selector="Button.mock.palette">
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.mock.on">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="#1F5B9CF6" />
+  </Style>
+
+  <!-- Type badges (.badge.tech / .badge.song), progress bars and the source label of the library (mockup 05). -->
+  <Style Selector="Border.badge">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource BadgeSongBrush}" />
+  </Style>
+  <Style Selector="Border.badge TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource BadgeSongInkBrush}" />
+  </Style>
+  <Style Selector="Border.badge.technique">
+    <Setter Property="Background" Value="{DynamicResource BadgeTechniqueBrush}" />
+  </Style>
+  <Style Selector="Border.badge.technique TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource BadgeTechniqueInkBrush}" />
+  </Style>
+  <!-- Perform (#40): the mode pill next to the title (mockup 03) and the F–S grade badge (play summary, library). -->
+  <Style Selector="Border.performBadge">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource MissedBrush}" />
+  </Style>
+  <Style Selector="Border.performBadge TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Border.grade">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinWidth" Value="26" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="Border.grade TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <!-- #149: each grade its colour (FeedbackPalette), the letter always shown; an accuracy bar takes the colour of the grade band its
+       percentage falls in. -->
+  <Style Selector="Arc.accuracy">
+    <Setter Property="Stroke" Value="{DynamicResource PerfectBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=F]">
+    <Setter Property="Background" Value="{DynamicResource GradeFBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeFBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=F] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeFInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=F]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeFBrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=F]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeFBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=D]">
+    <Setter Property="Background" Value="{DynamicResource GradeDBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeDBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=D] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeDInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=D]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeDBrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=D]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeDBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=C]">
+    <Setter Property="Background" Value="{DynamicResource GradeCBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeCBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=C] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeCInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=C]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeCBrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=C]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeCBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=B]">
+    <Setter Property="Background" Value="{DynamicResource GradeBBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeBBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=B] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeBInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=B]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeBBrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=B]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeBBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=A]">
+    <Setter Property="Background" Value="{DynamicResource GradeABrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeABrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=A] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeAInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=A]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeABrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=A]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeABrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=S]">
+    <Setter Property="Background" Value="{DynamicResource GradeSBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GradeSBrush}" />
+  </Style>
+  <Style Selector="Border.grade[Tag=S] TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GradeSInkBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.accuracy[Tag=S]">
+    <Setter Property="Foreground" Value="{DynamicResource GradeSBrush}" />
+  </Style>
+  <Style Selector="Arc.accuracy[Tag=S]">
+    <Setter Property="Stroke" Value="{DynamicResource GradeSBrush}" />
+  </Style>
+  <Style Selector="Border.progress">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <!-- The tempo progress of a library row (#53): the best clean tempo towards the goal. -->
+  <Style Selector="ProgressBar.tempo">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PerfectBrush}" />
+  </Style>
+  <Style Selector="Border.fmt">
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.fmt TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <!-- Tag chips (.chip / .chip.on) -->
+  <Style Selector="Button.chip">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,3" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#245B9CF6" />
+    <Setter Property="BorderBrush" Value="#665B9CF6" />
+    <Setter Property="Foreground" Value="{DynamicResource NavSelectedInkBrush}" />
+  </Style>
+  <!-- Table rows of the library (ListBox) -->
+  <Style Selector="ListBox.rows ListBoxItem">
+    <Setter Property="Padding" Value="10,9" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedRowBrush}" />
+  </Style>
+  <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedRowBrush}" />
+  </Style>
+
+  <!-- Stat tiles of the detail panel -->
+  <Style Selector="Border.stat">
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,8" />
+  </Style>
+  <Style Selector="Border.stat TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- #189: the label takes two lines in every tile, so the values of a row of tiles line up when one label wraps -->
+  <Style Selector="Border.stat > StackPanel > TextBlock:nth-child(1)">
+    <Setter Property="MinHeight" Value="26" />
+  </Style>
+
+  <!-- Read-only field that looks like the mockup's input boxes. -->
+  <Style Selector="Border.input">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+
+  <Style Selector="Border.kbd">
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="4,0" />
+  </Style>
+  <Style Selector="Border.kbd TextBlock">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+
+  <!-- Latency test (#28): wizard steps and the click circles of mockup 09. -->
+  <Style Selector="TextBlock.step">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.step.on">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.click">
+    <Setter Property="Width" Value="62" />
+    <Setter Property="Height" Value="62" />
+    <Setter Property="CornerRadius" Value="31" />
+    <Setter Property="BorderThickness" Value="3" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+  </Style>
+  <Style Selector="Border.click.countIn TextBlock.clickNumber">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.clickNumber">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="Border.click.hit">
+    <Setter Property="BorderBrush" Value="{DynamicResource PerfectBrush}" />
+  </Style>
+  <Style Selector="Border.click.current">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectedRowBrush}" />
+  </Style>
+
+  <!-- The table row the learn wizard waits for (#26). -->
+  <Style Selector="Border.learning">
+    <Setter Property="Background" Value="{DynamicResource SelectedRowBrush}" />
+  </Style>
+
+  <!-- A small text box inside a table row (mapping table, #25). -->
+  <!-- A note in the mapping table (#118). -->
+  <Style Selector="Border.noteChip">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="7,1,2,1" />
+    <Setter Property="Margin" Value="0,1,4,1" />
+  </Style>
+  <Style Selector="Button.chipRemove">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="3,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <!-- The tags of a library item (#161): chips in the look of the type badges, × on hover, and a borderless add box at the end. -->
+  <Style Selector="Border.tagField">
+    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeight}" />
+  </Style>
+  <Style Selector="Border.tagChip">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,1,2,1" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+  </Style>
+  <Style Selector="Border.tagChip TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="Border.tagChip Button.chipRemove">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.tagChip:pointerover Button.chipRemove">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="AutoCompleteBox.tagInput">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="AutoCompleteBox.tagInput /template/ TextBox#PART_TextBox">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="AutoCompleteBox.tagInput /template/ TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="AutoCompleteBox.tagInput /template/ TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBox.cell">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+</Styles>

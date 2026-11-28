@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:svc="using:Drumpilot.App.Services"
+             xmlns:res="using:Drumpilot.App.Resources"
+             x:Class="Drumpilot.App.Views.HelpPageView"
+             x:DataType="vm:HelpPageViewModel">
+  <!-- #171: the help's topics; each opens in the browser. F1 opens the topic of the current view. -->
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="mock primary" Content="{x:Static res:Strings.HelpOpenOverview}" Command="{Binding OpenOverviewCommand}" />
+    </Grid>
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,14" MaxWidth="816" HorizontalAlignment="Left">
+      <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.HelpSearch}" Width="420" HorizontalAlignment="Left"
+               AutomationProperties.Name="{x:Static res:Strings.HelpSearch}" />
+      <TextBlock Text="{x:Static res:Strings.HelpHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+    <ScrollViewer>
+      <StackPanel MaxWidth="816" HorizontalAlignment="Left" Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.HelpMissing}" IsVisible="{Binding IsMissing}" Classes="status error" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static res:Strings.HelpNothingFound}" IsVisible="{Binding NothingFound}" Foreground="{DynamicResource MutedBrush}" />
+        <ItemsControl ItemsSource="{Binding Topics}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="svc:HelpTopic">
+              <Button Classes="mock tall" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,12" Margin="0,0,0,8"
+                      Command="{Binding $parent[UserControl].((vm:HelpPageViewModel)DataContext).OpenTopicCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{x:Static res:Strings.HelpOpensInBrowser}">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                  <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

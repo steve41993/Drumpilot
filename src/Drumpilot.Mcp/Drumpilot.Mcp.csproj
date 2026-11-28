@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Drumpilot MCP server (stdio). Dev tools now (#71); product tools later (#69). Run via .mcp.json after tools/publish-mcp.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Drumpilot.DevBridge.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+    <ProjectReference Include="..\Drumpilot.Data\Drumpilot.Data.csproj" />
+    <ProjectReference Include="..\Drumpilot.DevBridge\Drumpilot.DevBridge.csproj" />
+  </ItemGroup>
+</Project>

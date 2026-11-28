@@ -1,0 +1,12 @@
+#!/bin/sh
+# Drumpilot (#81): the history of this development repository stays private. It is never pushed to GitHub: a public release is
+# one fresh commit made by tools/installer/publish-github.ps1 in a repository of its own. Install: copy this file to .git/hooks/.
+# Arguments from git: $1 = remote name, $2 = remote URL.
+case "$2" in
+  *github.com*|*github:*)
+    echo "pre-push: refused. This repository's history must not go to GitHub ($2)." >&2
+    echo "Public releases: tools/installer/publish-github.ps1 (docs/workflow.md)." >&2
+    exit 1
+    ;;
+esac
+exit 0

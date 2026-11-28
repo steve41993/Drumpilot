@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- MIDI input (spike #6): WinMM via NAudio, behind IMidiInput. -->
+    <PackageReference Include="NAudio.WinMM" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+  </ItemGroup>
+</Project>

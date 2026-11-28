@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>03 Perform mode</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .play { height: 868px; display: flex; flex-direction: column; padding: 14px 28px 16px; gap: 10px; position: relative; }
+  .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .head .right { justify-self: end; display: flex; gap: 10px; align-items: center; }
+  .livestats { align-self: center; display: flex; gap: 16px; align-items: center; margin-top: -4px; font-size: 12px; color: var(--muted); }
+  .livestats .reset { margin-top: 0; }
+  .reset { align-self: center; margin-top: -4px; border-radius: 999px; padding: 6px 22px; color: var(--muted); }
+  .sheet { flex: 1; padding: 16px 26px 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .sheet-head { display: flex; gap: 18px; align-items: center; margin-left: 4px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; }
+  .sep { width: 1px; height: 34px; background: var(--line); }
+  .tool { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+  .tool .t { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .tempo { display: flex; align-items: center; gap: 8px; }
+  .tempo b { font-size: 20px; min-width: 40px; text-align: center; }
+  .legend { display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); }
+</style>
+<script src="staff.js"></script>
+</head>
+<body>
+<div class="play">
+  <div class="head">
+    <div class="row">
+      <span class="btn ghost">← Library</span>
+      <div class="col" style="gap:0">
+        <b>Basic Rock Groove 2</b>
+        <span class="small muted"><span class="badge tech">Technique</span> <span style="background:var(--missed);color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:700">● PERFORM</span> &nbsp;Goal 90 BPM · best grade <b>B</b></span>
+      </div>
+    </div>
+    <div class="col" style="gap:6px;align-items:center">
+      <div class="counters">
+        <div class="counter missed"><div class="lbl">MISSED</div><div class="val">1</div></div>
+        <div class="counter early"><div class="lbl">EARLY</div><div class="val">2</div></div>
+        <div class="counter perfect"><div class="lbl">PERFECT</div><div class="val">15</div></div>
+        <div class="counter late"><div class="lbl">LATE</div><div class="val">2</div></div>
+        <div class="counter wrong"><div class="lbl">WRONG</div><div class="val">1</div></div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="seg"><span>Practice</span><span class="on">Perform</span></div>
+      <div class="seg"><span class="on">▤ Page</span><span>⇆ Scroll</span></div>
+      <span class="btn round">⚙</span>
+    </div>
+  </div>
+  <!-- #29 refinement: live accuracy, mean offset and the Perfect streak next to Reset. -->
+  <div class="livestats"><span>Accuracy 95 %</span><span>−7 ms, rushing</span><span>Perfect streak 6</span><span class="btn reset">Reset score</span></div>
+
+  <div class="card paper sheet">
+    <div class="sheet-head">
+      <span class="section-box">Verse</span>
+      <span class="tempo-mark">♩ = 80 BPM</span>
+      <span class="grow"></span>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--perfect)"></span> Perfect</span>
+        <span><span class="dot" style="background:var(--early)"></span> Early</span>
+        <span><span class="dot" style="background:var(--late)"></span> Late</span>
+        <span><span class="dot" style="background:var(--missed)"></span> Missed</span>
+        <span><span class="dot" style="background:var(--wrong)"></span> Wrong</span>
+        <span class="tiny">Hover a note for its offset (ms)</span>
+      </div>
+    </div>
+    <div id="sys1"></div>
+    <div id="sys2"></div>
+    <div id="sys3"></div>
+  </div>
+
+  <div class="card toolbar">
+    <span class="btn round big primary">■</span>
+    <span class="btn round">⏮</span>
+    <div class="tool"><span class="t">Position</span><span><b>Bar 2</b> · beat 3</span></div>
+    <div class="sep"></div>
+    <div class="tool"><span class="t">Tempo</span>
+      <div class="tempo"><span class="btn round" style="width:30px;height:30px;opacity:.35">−</span><b>90</b><span class="btn round" style="width:30px;height:30px;opacity:.35">+</span><span class="small muted">BPM<br>goal tempo, locked</span></div></div>
+    <div class="sep"></div>
+    <div class="tool"><span class="t">Metronome <span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--accent);margin-left:4px"></span></span><div class="row" style="gap:8px"><span class="toggle on"></span><span class="chip">♪ 8ths</span><span class="chip">Count-in 1 bar</span></div></div>
+    <div class="sep"></div>
+    <div class="tool" style="max-width:260px"><span class="t">Perform</span><span class="small muted">Hold Space to stop · Esc stops at once (no grade)</span></div>
+    <div class="sep"></div>
+    <div class="tool"><span class="t">Difficulty</span><b>Pro</b></div>
+    <div class="tool" style="margin-left:auto"><span class="chip on">🎚 Mixer</span></div>
+  </div>
+</div>
+
+<div class="card" style="position:absolute;right:28px;bottom:132px;padding:10px 14px;display:flex;gap:14px;box-shadow:0 4px 16px #0003;font-size:12px">
+  <div style="width:70px;text-align:center"><b>Metronome</b><div style="margin:8px auto;width:4px;height:110px;border-radius:2px;background:linear-gradient(0deg,var(--accent) 80%,var(--line) 80%)"></div>80<div style="margin-top:6px"><span class="chip">M</span></div></div>
+  <div style="width:70px;text-align:center"><b>Drums</b><div style="margin:8px auto;width:4px;height:110px;border-radius:2px;background:linear-gradient(0deg,var(--accent) 65%,var(--line) 65%)"></div>65<div style="margin-top:6px"><span class="chip">M</span> <span class="chip">S</span></div></div>
+</div>
+<div class="callout" style="left:300px;top:40px">1</div>
+<div class="callout" style="left:150px;top:205px">2</div>
+<div class="note-tip" style="left:525px;top:140px"><b style="color:var(--late)">Late</b> · +41 ms<br><span>Hi-hat · bar 1, beat 3 +</span></div>
+<div class="callout" style="left:735px;top:180px">3</div>
+<div class="callout" style="left:470px;top:772px">4</div>
+
+<div class="caption">
+  <b>03 · Perform mode (#40)</b>
+  <span><span class="n">1</span>Perform: whole song at the goal tempo, judged at Pro, graded F–S</span>
+  <span><span class="n">2</span>Same live feedback as Practice</span>
+  <span><span class="n">3</span>Cursor driven by the audio clock</span>
+  <span><span class="n">4</span>Tempo locked, no practice tools; hold Space or Esc to stop</span>
+</div>
+
+<script>
+  const W = 1330;
+  const m1 = judge(groove(), [
+    [0, 'perfect', -6], [1, 'perfect', 9], [2, 'early', -34], [3, 'perfect', 4], [4, 'perfect', -12],
+    [5, 'late', 41], [6, 'perfect', 7], [7, 'perfect', -3], [8, 'perfect', 12], [9, 'late', 44],
+    [10, 'perfect', -8], [11, 'perfect', 2], [12, 'missed', null]]);
+  m1.push({ t: 3.5, i: 'bd', d: 8, g: true });
+  const m2 = judge(groove(), [
+    [0, 'perfect', 5], [1, 'early', -38], [2, 'perfect', -14], [3, 'perfect', 11], [4, 'perfect', 3],
+    [8, 'perfect', -9], [10, 'perfect', 6], [11, 'perfect', -4]]);
+  const fill = [0, .25, .5, .75].map(t => ({ t, i: 'sn', d: 16 }))
+    .concat([1, 1.25, 1.5, 1.75].map(t => ({ t, i: 't1', d: 16 })))
+    .concat([2, 2.25, 2.5, 2.75].map(t => ({ t, i: 't2', d: 16 })))
+    .concat([3, 3.25, 3.5, 3.75].map(t => ({ t, i: 'ft', d: 16 })))
+    .concat([{ t: 0, i: 'bd', d: 4 }, { t: 2, i: 'bd', d: 4 }]);
+  const m6 = [{ t: 0, i: 'crash', d: 4, a: ['acc'] }, { t: 0, i: 'bd', d: 4 }, { t: 1, i: 'sn', d: 4 },
+    { t: 2, i: 'hh', d: 4, a: ['open'] }, { t: 2, i: 'bd', d: 4 }, { t: 3, i: 'sn', d: 4, a: ['flam'] }];
+  document.getElementById('sys1').innerHTML = drumSystem({ width: W, clef: true, ts: '4/4',
+    cursor: { m: 1, t: 2.3 }, measures: [{ n: 1, notes: m1 }, { n: 2, notes: m2 }] });
+  document.getElementById('sys2').innerHTML = drumSystem({ width: W, clef: true,
+    measures: [{ n: 3, notes: groove({ accents: true }) }, { n: 4, notes: groove({ accents: true }) }] });
+  document.getElementById('sys3').innerHTML = drumSystem({ width: W, clef: true, final: true,
+    measures: [{ n: 5, notes: fill }, { n: 6, notes: m6 }] });
+</script>
+</body>
+</html>

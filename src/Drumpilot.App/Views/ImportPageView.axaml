@@ -1,0 +1,281 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:ctl="using:Drumpilot.App.Controls"
+             xmlns:data="using:Drumpilot.Data"
+             x:Class="Drumpilot.App.Views.ImportPageView"
+             x:DataType="vm:ImportPageViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.step">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.step.on">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <!-- #128: a suggestion row is a flat button (it shows its bar); answered ones fade; Accept / Reject show their state. -->
+    <Style Selector="Button.suggestion">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Grid.done Button.suggestion">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Border.notice">
+      <Setter Property="Background" Value="#1AF59E0B" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LateBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Button.chip.on">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- Mockup 07: header with steps, tracks and metadata on the left, sections, instruments and the preview on the right (#38). -->
+  <DockPanel Margin="24,16">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Classes="step" Text="✓" Foreground="{DynamicResource PerfectBrush}" />
+        <TextBlock Classes="step" Text="{x:Static res:Strings.ImportStepOpen}" />
+        <TextBlock Classes="step" Text="—" />
+        <TextBlock Classes="step on" Text="{x:Static res:Strings.ImportStepReview}" />
+        <TextBlock Classes="step" Text="—" />
+        <TextBlock Classes="step" Text="{x:Static res:Strings.ImportStepSave}" />
+      </StackPanel>
+    </Grid>
+
+    <Border DockPanel.Dock="Top" Classes="notice" Margin="0,0,0,12" IsVisible="{Binding ExistingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ExistingText}" FontSize="13" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+    </Border>
+    <!-- A PDF sheet (#73): read from the drawn notation, so worth a check. -->
+    <Border DockPanel.Dock="Top" Classes="notice" Margin="0,0,0,12" IsVisible="{Binding SheetText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding SheetText}" FontSize="13" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+    </Border>
+    <!-- A changed file of a watch folder (#121): update the item it was imported as, or add it as a new one. -->
+    <Border DockPanel.Dock="Top" Classes="notice" Margin="0,0,0,12" IsVisible="{Binding IsUpdate}">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding UpdateText}" FontSize="13" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding BarsChangedText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding BarsChangedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="340,16,*">
+      <!-- Tracks and metadata -->
+      <Border Classes="card" Padding="20,16">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="8" Margin="0,0,10,0">
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportTracks}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Text="{x:Static res:Strings.ImportNoDrumTrack}" IsVisible="{Binding HasNoDrumTrack}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MissedBrush}" />
+            <ListBox ItemsSource="{Binding Tracks}" SelectedItem="{Binding SelectedTrack}" Background="Transparent" MaxHeight="260">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ImportTrackOption">
+                  <StackPanel Spacing="2" Margin="0,2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="{x:Static res:Strings.ImportOtherTracks}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportMetadata}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,10,0,0" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportTitleLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBox Text="{Binding SongTitle}" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportArtistLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBox Text="{Binding Artist}" />
+            <Grid ColumnDefinitions="Auto,16,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportTypeLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+              <Border Grid.Row="1" Classes="seg">
+                <UniformGrid Rows="1">
+                  <Button Classes="segItem" Classes.segOn="{Binding IsTechnique}" Content="{x:Static res:Strings.TypeTechnique}"
+                          Command="{Binding SetTypeCommand}" CommandParameter="{x:Static data:LibraryItemType.Technique}" />
+                  <Button Classes="segItem" Classes.segOn="{Binding !IsTechnique}" Content="{x:Static res:Strings.TypeSong}"
+                          Command="{Binding SetTypeCommand}" CommandParameter="{x:Static data:LibraryItemType.Song}" />
+                </UniformGrid>
+              </Border>
+              <TextBlock Grid.Column="2" Classes="fieldLabel" TextWrapping="Wrap" Text="{Binding Source={x:Static res:Strings.ImportTempoLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TempoText}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource InkBrush}" />
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportTagsLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBox Text="{Binding Tags}" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportStartLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+            <NumericUpDown Value="{Binding StartBar}" Minimum="1" Maximum="{Binding BarCount}" Increment="1" FormatString="0" Width="120" HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding StartHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding StartHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Spacing="4" IsVisible="{Binding CanQuantize}">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.ImportGridLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+              <ComboBox ItemsSource="{Binding Grids}" SelectedItem="{Binding SelectedGrid}" MinWidth="200">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GridOption">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,12,*">
+        <!-- Sections and the instruments without a voice of their own -->
+        <Border Classes="card" Padding="20,16">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.ImportSections}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <ItemsControl ItemsSource="{Binding Sections}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SectionChip">
+                  <Button Classes="chip" Classes.on="{Binding IsSelected}" Content="{Binding Label}"
+                          Command="{Binding $parent[UserControl].((vm:ImportPageViewModel)DataContext).SelectSectionCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- The assignment the owner asked for (#38): sounds without a voice get one, or are ignored, before the song is stored. -->
+            <Border Classes="notice" IsVisible="{Binding HasSounds}">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{x:Static res:Strings.ImportSoundsTitle}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Text="{x:Static res:Strings.ImportSoundsHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding OpenSoundsText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap"
+                           IsVisible="{Binding HasOpenSounds}" />
+                <ItemsControl ItemsSource="{Binding Sounds}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SoundRow">
+                      <Grid ColumnDefinitions="*,Auto,Auto,220" Margin="0,2">
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Origin}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                        <TextBlock Grid.Column="2" Text="→" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                        <ComboBox Grid.Column="3" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch"
+                                  PlaceholderText="{x:Static res:Strings.ImportChooseVoice}" AutomationProperties.Name="{Binding Name}">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SoundChoice">
+                              <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="mock ghost small" HorizontalAlignment="Left" Content="{x:Static res:Strings.ImportForgetChoices}"
+                        Command="{Binding ForgetChoicesCommand}" IsVisible="{Binding HasRemembered}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Preview and the decision -->
+        <Border Grid.Row="2" Classes="card" Padding="20,16">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+              <TextBlock Text="{Binding PreviewTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="mock" Command="{Binding PlayPreviewCommand}" ToolTip.Tip="{Binding PlayTip}">
+                <Panel>
+                  <TextBlock IsVisible="{Binding !IsPlaying}"><Run Text="▶ " /><Run Text="{x:Static res:Strings.ImportPlayPreview}" /></TextBlock>
+                  <TextBlock IsVisible="{Binding IsPlaying}"><Run Text="■ " /><Run Text="{x:Static res:Strings.ImportStop}" /></TextBlock>
+                </Panel>
+              </Button>
+            </Grid>
+            <!-- Notes from the original file that may not be playable (#127): detection only, the notes stay as they are. A compact
+                 strip over the preview, so the preview keeps its room; a bar chip shows that bar, its tooltip what is wrong there. -->
+            <Border DockPanel.Dock="Top" Classes="notice" Padding="10,6" Margin="0,0,0,10" IsVisible="{Binding HasClusters}">
+              <StackPanel Spacing="4">
+                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}">
+                  <Run Text="⚠ " Foreground="{DynamicResource LateBrush}" /><Run Text="{x:Static res:Strings.ImportClustersTitle}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" /><Run Text=": " /><Run Text="{Binding ClustersText}" />
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ItemsControl ItemsSource="{Binding ClusterBars}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ClusterBar">
+                        <Button Classes="chip" Content="{Binding Label}" ToolTip.Tip="{Binding Details}"
+                                Command="{Binding $parent[UserControl].((vm:ImportPageViewModel)DataContext).ShowClusterBarCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding ClustersMoreText}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                             IsVisible="{Binding ClustersMoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <!-- #128: an assistant's cleanup suggestions, each accepted or rejected; a row shows its bar in the preview. -->
+            <Border DockPanel.Dock="Top" Classes="notice" Padding="10,6" Margin="0,0,0,10" IsVisible="{Binding HasSuggestions}">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                             ToolTip.Tip="{x:Static res:Strings.ImportSuggestionsHint}">
+                    <Run Text="✦ " Foreground="{DynamicResource AccentBrush}" /><Run Text="{x:Static res:Strings.ImportSuggestionsTitle}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" /><Run Text=": " /><Run Text="{Binding SuggestionsText}" />
+                  </TextBlock>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Classes="mock ghost small" Content="{x:Static res:Strings.ImportSuggestionRejectAll}" Command="{Binding RejectAllSuggestionsCommand}" />
+                    <Button Classes="mock small" Content="{x:Static res:Strings.ImportSuggestionAcceptAll}" Command="{Binding AcceptAllSuggestionsCommand}" />
+                  </StackPanel>
+                </Grid>
+                <ScrollViewer MaxHeight="150" HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
+                  <ItemsControl ItemsSource="{Binding Suggestions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SuggestionRow">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,2" Classes.done="{Binding !IsOpen}">
+                          <Button Classes="suggestion" Command="{Binding $parent[UserControl].((vm:ImportPageViewModel)DataContext).ShowSuggestionCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{x:Static res:Strings.ImportSuggestionShow}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                            <StackPanel>
+                              <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}">
+                                <Run Text="{Binding Text}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding ConfidenceText}" Foreground="{DynamicResource MutedBrush}" />
+                              </TextBlock>
+                              <TextBlock Text="{Binding Reason}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                            </StackPanel>
+                          </Button>
+                          <!-- The answer given is the filled button; clicking it again takes the answer back. -->
+                          <Button Grid.Column="1" Classes="mock small" Classes.primary="{Binding IsAccepted}" IsVisible="{Binding CanAccept}"
+                                  Content="{x:Static res:Strings.ImportSuggestionAccept}" VerticalAlignment="Top"
+                                  Command="{Binding $parent[UserControl].((vm:ImportPageViewModel)DataContext).AcceptSuggestionCommand}" CommandParameter="{Binding}" />
+                          <Button Grid.Column="2" Classes="mock small" Classes.primary="{Binding IsRejected}" VerticalAlignment="Top"
+                                  Content="{x:Static res:Strings.ImportSuggestionReject}"
+                                  Command="{Binding $parent[UserControl].((vm:ImportPageViewModel)DataContext).RejectSuggestionCommand}" CommandParameter="{Binding}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,12,0,0">
+              <Button Classes="mock" Content="{x:Static res:Strings.ImportDiscard}" Command="{Binding DiscardCommand}" ToolTip.Tip="{Binding DiscardTip}" />
+              <Button Classes="mock" Content="{x:Static res:Strings.ImportPractise}" Command="{Binding PractiseCommand}" ToolTip.Tip="{Binding PractiseTip}" />
+              <Button Classes="mock primary" Command="{Binding AddCommand}" ToolTip.Tip="{Binding AddTip}" IsVisible="{Binding !IsUpdate}">
+                <TextBlock><Run Text="＋ " /><Run Text="{x:Static res:Strings.ImportAdd}" /></TextBlock>
+              </Button>
+              <Button Classes="mock" Command="{Binding AddCommand}" IsVisible="{Binding IsUpdate}" Content="{x:Static res:Strings.ImportAddAsNew}" />
+              <Button Classes="mock primary" Command="{Binding UpdateItemCommand}" ToolTip.Tip="{Binding UpdateTip}" IsVisible="{Binding IsUpdate}">
+                <TextBlock><Run Text="↻ " /><Run Text="{x:Static res:Strings.ImportUpdateItem}" /></TextBlock>
+              </Button>
+            </StackPanel>
+            <Border Background="{DynamicResource PaperBrush}" CornerRadius="8" Padding="10,4" ClipToBounds="True">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ctl:NotationView Song="{Binding Preview}" WarningMeasures="{Binding PreviewWarnings}"
+                                  FeedbackColors="{x:Static vm:ImportPageViewModel.SuggestionColors}" JudgedHeads="{Binding SuggestionHeads}" />
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

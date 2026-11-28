@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Makes the bundled sample kit (#86) from the Naked Drums SFZ kit. Not part of Drumpilot.slnx; see README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Drumpilot.Audio\Drumpilot.Audio.csproj" />
+  </ItemGroup>
+</Project>

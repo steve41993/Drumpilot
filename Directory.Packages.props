@@ -1,0 +1,45 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Avalonia" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup Label="Audio">
+    <PackageVersion Include="NAudio.Asio" Version="3.3.0" />
+    <PackageVersion Include="NAudio.Core" Version="3.3.0" />
+    <PackageVersion Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageVersion Include="NAudio.WinMM" Version="3.3.0" />
+    <PackageVersion Include="SoundTouch.Net" Version="2.3.2" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
+    <PackageVersion Include="System.Speech" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Notation">
+    <PackageVersion Include="AlphaTab" Version="1.8.4" />
+    <!-- tools/HelpBuilder (#171): Markdown to the help's HTML at build time; BSD-2-Clause, not shipped -->
+    <PackageVersion Include="Markdig" Version="0.40.0" />
+    <!-- tools/IconMaker (#170): the version Avalonia 12 ships -->
+    <PackageVersion Include="SkiaSharp" Version="3.119.4" />
+    <PackageVersion Include="AlphaSkia.Native.Windows" Version="3.5.147" />
+    <!-- Build-time only: access to alphaTab internals for the drum renderer (#93, ADR-0007). -->
+    <PackageVersion Include="Krafs.Publicizer" Version="2.3.2" />
+    <!-- PDF import (#73): PDFium renders pages and reads their text (BSD-3 / Apache-2.0; package MIT). -->
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="158.0.8125" />
+  </ItemGroup>
+  <ItemGroup Label="Data">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup Label="Dev tooling">
+    <PackageVersion Include="ModelContextProtocol" Version="2.3.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+  </ItemGroup>
+</Project>

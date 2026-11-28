@@ -1,0 +1,35 @@
+<Project>
+  <!--
+    The bundled drum-removal fallback (ADR-0008, #68): Deezer's Spleeter 4stems (MIT) as the Best-Practice ONNX export
+    (graph Apache-2.0). The files are fetched once at build time from pinned URLs and checked against their SHA-256, like a
+    package restore, instead of being committed (79 MB). They go to the output as Models\Spleeter\<stem>.fp16.onnx.
+  -->
+  <PropertyGroup>
+    <SpleeterModelCache>$(MSBuildProjectDirectory)\obj\models\spleeter\</SpleeterModelCache>
+    <SpleeterModelUrl>https://huggingface.co/Best-Practice/spleeter-4stems-onnx/resolve/main/</SpleeterModelUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <SpleeterModel Include="drums" Sha256="7AE4002E5633634674F74DC3356D5875B0DA894D59CE0F60E844BB8F9CB8AA92" />
+    <SpleeterModel Include="bass" Sha256="BA4C4949A27222492CCA49859901A873B4B71461DC48C7C5A51F93D31EB11F55" />
+    <SpleeterModel Include="other" Sha256="3CC59116CB7195946AB9596D8CA25984D09C0F8A70DB8CF85D063132F97BC61D" />
+    <SpleeterModel Include="vocals" Sha256="DB47148AB1C52709CE694893F532C91ABFE3EDC4D46238939570E036A22878CA" />
+    <None Include="@(SpleeterModel->'$(SpleeterModelCache)%(Identity).fp16.onnx')" Link="Models\Spleeter\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="FetchSpleeterModels" BeforeTargets="BeforeBuild" Inputs="$(MSBuildThisFileFullPath)"
+          Outputs="@(SpleeterModel->'$(SpleeterModelCache)%(Identity).fp16.onnx')">
+    <DownloadFile SourceUrl="$(SpleeterModelUrl)%(SpleeterModel.Identity).fp16.onnx" DestinationFolder="$(SpleeterModelCache)"
+                  DestinationFileName="%(SpleeterModel.Identity).fp16.onnx" Retries="3"
+                  Condition="!Exists('$(SpleeterModelCache)%(SpleeterModel.Identity).fp16.onnx')" />
+    <ItemGroup>
+      <_SpleeterFile Include="@(SpleeterModel->'$(SpleeterModelCache)%(Identity).fp16.onnx')" />
+    </ItemGroup>
+    <GetFileHash Files="@(_SpleeterFile)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_SpleeterHashed" />
+    </GetFileHash>
+    <Delete Files="%(_SpleeterHashed.Identity)" Condition="'%(_SpleeterHashed.FileHash)' != '%(_SpleeterHashed.Sha256)'" />
+    <Error Text="Spleeter model %(_SpleeterHashed.Filename)%(_SpleeterHashed.Extension) has the wrong SHA-256 (%(_SpleeterHashed.FileHash)); deleted, build again."
+           Condition="'%(_SpleeterHashed.FileHash)' != '%(_SpleeterHashed.Sha256)'" />
+  </Target>
+</Project>

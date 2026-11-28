@@ -1,0 +1,27 @@
+Spike #188, Superior Drummer 3 3.4.3 (Core, default kit), 48 kHz / 128 frames, 2026-11-16
+
+> VstSpike inproc "C:\Program Files\Common Files\VST3\Superior Drummer 3.vst3" sd3-groove.wav
+(first run, before the message pump was added: loaded in 3,81 s, private memory +189 MB, no sound within 120 s,
+ block mean 0,049 ms - the plug-in rendered silence)
+Superior Drummer 3: loaded in 1,41 s, private memory +189 MB
+output buses (16): S1/2:2;S3/4:2;S5/6:2;S7/8:2;S9/10:2;S11/12:2;S13/14:2;S15/16:2;S17/18:2;S19/20:2;S21/22:2;S23/24:2;S25/26:2;S27/28:2;S29/30:2;S31/32:2;
+first sound after 0,14 s more (2,0 s of audio); private memory now +226 MB
+in-process block: mean 0,087 ms, median 0,086, p99 0,142, p99.9 0,188, max 0,271 (budget 2,67 ms; 0 of 22500 over)
+engine.Read with the plug-in: mean 0,087 ms, median 0,084, p99 0,131, p99.9 0,466, max 3,114 (budget 2,67 ms; 1 of 2000 over)
+
+Peaks per eighth note of the groove (bars 1-4; kick on 1, 4, 5; snare on 3, 7; hi-hat every eighth):
+0,15 0,01 0,28 0,01 0,00 0,00 0,30 0,02
+0,04 0,03 0,25 0,04 0,08 0,03 0,29 0,03
+0,21 0,03 0,29 0,26 0,26 0,03 0,29 0,03
+0,27 0,04 0,25 0,28 0,28 0,03 0,29 0,03
+
+> VstSpike outproc "C:\Program Files\Common Files\VST3\Superior Drummer 3.vst3"
+server ready after 1,65 s, its private memory 235 MB
+out-of-process round trip: mean 0,142 ms, median 0,136, p99 0,220, p99.9 0,399, max 31,519 (budget 2,67 ms; 1 of 22500 over)
+  of it in the plug-in: mean 0,102 ms, median 0,100, p99 0,162, p99.9 0,305, max 0,554 (budget 2,67 ms; 0 of 22500 over)
+  blocks late (> one block): 1
+after a server crash: answer no - the host plays silence and can restart it
+
+> VstSpike editor "C:\Program Files\Common Files\VST3\Superior Drummer 3.vst3" sd3-editor.png
+editor 1190x805 opened in 0,30 s
+captured sd3-editor.png (the full SD3 editor, drawn; not kept in the repository)

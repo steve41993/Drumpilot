@@ -1,0 +1,343 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:controls="using:Drumpilot.App.Controls"
+             xmlns:notation="using:Drumpilot.Notation"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:music="using:Drumpilot.Core.Music"
+             xmlns:editing="using:Drumpilot.Core.Editing"
+             xmlns:views="using:Drumpilot.App.Views"
+             x:Class="Drumpilot.App.Views.EditorPageView"
+             x:DataType="vm:EditorPageViewModel">
+  <UserControl.Styles>
+    <!-- #189: a narrow editor page (e.g. at 1280 px) keeps the labels of Play and Save; the other actions show only their icons -->
+    <Style Selector=":is(UserControl).narrowActions StackPanel.songActions :is(Control).secondary TextBlock:not(.icon)">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Window).compact StackPanel.songActions TextBlock:not(.icon)">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- #158: the recording switch, like the summary's segmented tabs -->
+    <Style Selector="ListBox.seg">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <!-- Layout of docs/mockups/10-editor.png. Controls of later issues are in place but disabled (tooltip names the issue). -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+
+    <!-- Title, state and song actions -->
+    <Grid ColumnDefinitions="*,Auto">
+      <!-- The title box gives way when the window is narrow, so it never runs under the buttons (#84). -->
+      <Grid ColumnSpacing="10" VerticalAlignment="Center" Margin="0,0,10,0" ClipToBounds="True">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="100*" MinWidth="80" MaxWidth="300" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBox Text="{Binding SongTitle, UpdateSourceTrigger=LostFocus}" FontWeight="SemiBold"
+                 PlaceholderText="{x:Static res:Strings.EditorTitlePlaceholder}" VerticalContentAlignment="Center" />
+        <!-- The type is set in the library (#17); here it is only shown. -->
+        <Border Grid.Column="1" Classes="badge" Classes.technique="{Binding IsTechnique}" VerticalAlignment="Center"><TextBlock Text="{Binding TypeText}" /></Border>
+        <TextBlock Grid.Column="2" Text="{x:Static res:Strings.EditorUnsavedChanges}" IsVisible="{Binding IsDirty}" FontSize="12"
+                   Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+      </Grid>
+      <!-- #173: in the compact layout the song actions show only their icons (each has its tooltip). -->
+      <StackPanel Grid.Column="1" Classes="songActions" Orientation="Horizontal" Spacing="8">
+        <!-- Icons from the Windows icon font (Segoe Fluent Icons / MDL2), so they render the right way up and dim when disabled (#96). -->
+        <Button Classes="mock ghost icon" Content="&#xE7A7;" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}" />
+        <Button Classes="mock ghost icon" Content="&#xE7A6;" Command="{Binding RedoCommand}" ToolTip.Tip="{Binding RedoTip}" />
+        <!-- Split button (#112): the chevron chooses the play mode, the main part plays it (or stops). -->
+        <StackPanel Orientation="Horizontal">
+          <Button Classes="mock primary" CornerRadius="8,0,0,8" Padding="8,7" ToolTip.Tip="{x:Static res:Strings.EditorPlayModeTip}"
+                  AutomationProperties.Name="{x:Static res:Strings.EditorPlayModeTip}">
+            <TextBlock Classes="icon" Text="&#xE70D;" FontSize="11" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft" ItemsSource="{Binding PlayModes}">
+                <MenuFlyout.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:PlayModeOption">
+                    <Setter Property="Header" Value="{Binding Label}" />
+                    <Setter Property="InputGesture" Value="{Binding Gesture, Converter={x:Static conv:GestureText.Parse}}" />
+                    <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:EditorPageViewModel)DataContext).SelectPlayModeCommand}" />
+                    <Setter Property="CommandParameter" Value="{Binding Mode}" />
+                  </ControlTheme>
+                </MenuFlyout.ItemContainerTheme>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="mock" CornerRadius="0,8,8,0" BorderThickness="0,1,1,1" Command="{Binding PlayCommand}" ToolTip.Tip="{Binding PlayBarTip}">
+            <Panel>
+              <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding !IsPlaying}"><TextBlock Classes="icon" Text="&#xE768;" /><TextBlock Text="{Binding PlayModeLabel}" VerticalAlignment="Center" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding IsPlaying}"><TextBlock Classes="icon" Text="&#xE71A;" /><TextBlock Text="{x:Static res:Strings.EditorStop}" VerticalAlignment="Center" /></StackPanel>
+            </Panel>
+          </Button>
+        </StackPanel>
+        <Button Classes="mock secondary" Classes.on="{Binding IsLooping}" Command="{Binding ToggleLoopCommand}" ToolTip.Tip="{Binding LoopTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE8EE;" /><TextBlock Text="{x:Static res:Strings.EditorLoop}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <!-- Recording from the kit (#72): a take from the cursor bar; the chevron switches Replace / Add (overdub). -->
+        <StackPanel Orientation="Horizontal">
+          <!-- Icon only (the toolbar is full at 1280 px): a red dot, a stop square while it records. -->
+          <Button Classes="mock" Classes.on="{Binding IsRecording}" CornerRadius="8,0,0,8" Command="{Binding RecordCommand}" ToolTip.Tip="{Binding RecordTip}"
+                  AutomationProperties.Name="{Binding RecordLabel}">
+            <Panel>
+              <TextBlock Classes="icon" Text="&#xE7C8;" Foreground="{DynamicResource MissedBrush}" IsVisible="{Binding !IsRecording}" />
+              <TextBlock Classes="icon" Text="&#xE71A;" IsVisible="{Binding IsRecording}" />
+            </Panel>
+          </Button>
+          <Button Classes="mock" CornerRadius="0,8,8,0" BorderThickness="0,1,1,1" Padding="8,7" ToolTip.Tip="{x:Static res:Strings.EditorRecordModeTip}"
+                  AutomationProperties.Name="{x:Static res:Strings.EditorRecordModeTip}">
+            <TextBlock Classes="icon" Text="&#xE70D;" FontSize="11" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{x:Static res:Strings.EditorRecordReplace}" ToggleType="Radio" IsChecked="{Binding !RecordAdds, Mode=OneWay}" Command="{Binding RecordReplaceCommand}" />
+                <MenuItem Header="{x:Static res:Strings.EditorRecordAdd}" ToggleType="Radio" IsChecked="{Binding RecordAdds, Mode=OneWay}" Command="{Binding RecordAddCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+        <!-- Step input from the kit (#84): hit a pad, its note goes to the cursor step. -->
+        <Button Classes="mock secondary" Classes.on="{Binding IsKitInput}" Command="{Binding ToggleKitInputCommand}" ToolTip.Tip="{Binding KitInputTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE7FC;" /><TextBlock Text="{x:Static res:Strings.EditorKitInput}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <!-- #159: the song's mix, the same as in the play view, so a muted strip is visible here too -->
+        <views:MixerControl Classes="secondary" DataContext="{Binding Mixer}" Tip="{x:Static res:Strings.EditorMixerTip}" Placement="BottomEdgeAlignedRight" />
+        <Button Classes="mock secondary" Command="{Binding PractiseCommand}" ToolTip.Tip="{Binding PractiseTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE7F4;" /><TextBlock Text="{x:Static res:Strings.EditorPractise}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <Button Classes="mock primary" Command="{Binding SaveCommand}" ToolTip.Tip="{Binding SaveTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE74E;" /><TextBlock Text="{x:Static res:Strings.EditorSaveToLibrary}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Bar tools: every button 32 px high on one baseline (#96); they wrap to a second line in a narrow window (#173). -->
+    <Border Grid.Row="1" Classes="card" Padding="18,14">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="10">
+        <WrapPanel.Styles>
+          <Style Selector="Button.mock">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+          </Style>
+        </WrapPanel.Styles>
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorBar}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="mock ghost icon" Content="&#xE76B;" Command="{Binding PreviousBarCommand}" ToolTip.Tip="{Binding PreviousBarTip}" />
+            <TextBlock Text="{Binding BarText}" FontWeight="Bold" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center"
+                       Foreground="{DynamicResource InkBrush}" />
+            <Button Classes="mock ghost icon" Content="&#xE76C;" Command="{Binding NextBarCommand}" ToolTip.Tip="{Binding NextBarTip}" />
+          </StackPanel>
+        </StackPanel>
+        <Button Classes="mock ghost small" Command="{Binding AddBarCommand}" ToolTip.Tip="{Binding AddBarTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE710;" /><TextBlock Text="{x:Static res:Strings.EditorAddBar}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <Button Classes="mock ghost small" Command="{Binding DuplicateBarCommand}" ToolTip.Tip="{Binding DuplicateBarTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE8C8;" /><TextBlock Text="{x:Static res:Strings.EditorCopyBar}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <Button Classes="mock ghost small" Command="{Binding DeleteBarCommand}" ToolTip.Tip="{Binding DeleteBarTip}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE74D;" /><TextBlock Text="{x:Static res:Strings.EditorDeleteBarShort}" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <Border Width="1" Height="28" Background="{DynamicResource LineBrush}" VerticalAlignment="Bottom" Margin="2,0" />
+
+        <!-- #15: time signature (this bar up to the next change), grid per beat, tempo at the bar start, section starting here -->
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorTimeSignature}, Converter={x:Static conv:TextCase.Upper}}" />
+          <!-- Two boxes as in TuxGuitar (#96): beats 1–32, note value 1, 2, 4, 8, 16, 32 -->
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <ComboBox ItemsSource="{Binding Numerators}" SelectedItem="{Binding TimeSignatureNumerator}" Width="68" MaxDropDownHeight="300" />
+            <TextBlock Text="/" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+            <ComboBox ItemsSource="{Binding Denominators}" SelectedItem="{Binding TimeSignatureDenominator}" Width="68" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorGrid}, Converter={x:Static conv:TextCase.Upper}}" />
+          <Border Classes="seg" ToolTip.Tip="{Binding GridTip}">
+            <UniformGrid Rows="1">
+              <Button Classes="segItem" Content="1/8" Command="{Binding SetResolutionCommand}" CommandParameter="{x:Static editing:GridResolution.Eighth}"
+                      Classes.segOn="{Binding Resolution, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static editing:GridResolution.Eighth}}" />
+              <Button Classes="segItem" Content="1/16" Command="{Binding SetResolutionCommand}" CommandParameter="{x:Static editing:GridResolution.Sixteenth}"
+                      Classes.segOn="{Binding Resolution, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static editing:GridResolution.Sixteenth}}" />
+              <Button Classes="segItem" Content="1/32" Command="{Binding SetResolutionCommand}" CommandParameter="{x:Static editing:GridResolution.ThirtySecond}"
+                      Classes.segOn="{Binding Resolution, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static editing:GridResolution.ThirtySecond}}" />
+            </UniformGrid>
+          </Border>
+        </StackPanel>
+        <!-- Triplets: a switch of its own, independent of the resolution (#97) -->
+        <StackPanel VerticalAlignment="Bottom">
+          <Border Classes="seg" ToolTip.Tip="{Binding TripletsTip}">
+            <Button Classes="segItem" Classes.segOn="{Binding Triplets}" Content="{x:Static res:Strings.EditorTriplets}" Command="{Binding ToggleTripletsCommand}" />
+          </Border>
+        </StackPanel>
+        <Border Width="1" Height="28" Background="{DynamicResource LineBrush}" VerticalAlignment="Bottom" Margin="2,0" />
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorTempo}, Converter={x:Static conv:TextCase.Upper}}" />
+          <Border Classes="input" Padding="2,0,10,0">
+            <StackPanel Orientation="Horizontal">
+              <TextBox Text="{Binding TempoInput, UpdateSourceTrigger=LostFocus}" Width="54" BorderThickness="0" Background="Transparent"
+                       VerticalContentAlignment="Center" HorizontalContentAlignment="Right" />
+              <TextBlock Text="BPM" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorSection}, Converter={x:Static conv:TextCase.Upper}}" />
+          <ComboBox IsEditable="True" ItemsSource="{Binding SectionNames}" SelectedItem="{Binding SectionInput}"
+                    Text="{Binding SectionInput, UpdateSourceTrigger=LostFocus}" Width="130"
+                    PlaceholderText="{x:Static res:Strings.EditorSectionPlaceholder}" ToolTip.Tip="{x:Static res:Strings.EditorSectionTip}" />
+        </StackPanel>
+        <!-- #160: repeat start, repeat end with its passes, and the alternative endings of this bar -->
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorRepeat}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="mock ghost small" Classes.on="{Binding RepeatStart}" Content="|:" Command="{Binding ToggleRepeatStartCommand}" ToolTip.Tip="{x:Static res:Strings.EditorRepeatStartTip}" />
+            <ComboBox ItemsSource="{Binding RepeatEndOptions}" SelectedItem="{Binding SelectedRepeatEnd}" DisplayMemberBinding="{Binding Label, x:DataType=vm:Choice}"
+                      Width="86" ToolTip.Tip="{x:Static res:Strings.EditorRepeatEndTip}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorEnding}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{x:Static res:Strings.EditorEndingTip}">
+            <Button Classes="mock ghost small" Classes.on="{Binding Ending1}" Content="1." Command="{Binding ToggleEndingCommand}" CommandParameter="1" />
+            <Button Classes="mock ghost small" Classes.on="{Binding Ending2}" Content="2." Command="{Binding ToggleEndingCommand}" CommandParameter="2" />
+            <Button Classes="mock ghost small" Classes.on="{Binding Ending3}" Content="3." Command="{Binding ToggleEndingCommand}" CommandParameter="3" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel IsEnabled="False" ToolTip.Tip="{Binding BpmGoalTip}" ToolTip.ShowOnDisabled="True">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.EditorBpmGoal}, Converter={x:Static conv:TextCase.Upper}}" />
+          <Border Classes="input" MinWidth="60"><TextBlock Text="—" /></Border>
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+
+    <!-- Live notation preview: the whole song as one strip, the edited bar highlighted; click a bar to edit it. The paper stays white. -->
+    <Border Grid.Row="2" Background="{DynamicResource PaperBrush}" CornerRadius="{DynamicResource CardRadius}" Padding="14,6,14,0" ClipToBounds="True">
+      <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <controls:NotationView x:Name="Preview" Song="{Binding Song}" Zoom="{Binding Zoom}" Mode="Horizontal"
+                               HighlightMeasure="{Binding MeasureIndex}" SelectedNote="{Binding SelectedNote}" Sticking="{Binding Notation.Sticking}" />
+      </ScrollViewer>
+    </Border>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,300" ColumnSpacing="14">
+      <Border Classes="card">
+        <DockPanel>
+          <!-- #119: the kit's optional voices (Crash 2, China, Tom 3 …) as extra rows; shared with the mapping. -->
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+          <Button DockPanel.Dock="Left" Classes="mock small" HorizontalAlignment="Left" Margin="0,0,12,0" ToolTip.Tip="{x:Static res:Strings.VoicesTip}"
+                  IsVisible="{Binding Voices, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock><Run Text="{x:Static res:Strings.VoicesButton}" /><Run Text=" ⌄" /></TextBlock>
+            <Button.Flyout>
+              <MenuFlyout Placement="TopEdgeAlignedLeft" ItemsSource="{Binding Voices.Options}">
+                <MenuFlyout.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:VoiceOption">
+                    <Setter Property="Header" Value="{Binding Label}" />
+                    <Setter Property="ToggleType" Value="CheckBox" />
+                    <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
+                    <Setter Property="StaysOpenOnClick" Value="True" />
+                  </ControlTheme>
+                </MenuFlyout.ItemContainerTheme>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+            <!-- The take being recorded, or what the last one did (#72): below the grid, where it is always in view. -->
+            <TextBlock Text="{Binding RecordStatus}" FontSize="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <!-- Right margin: room for the scroll bar when the window is short. -->
+          <controls:StepGridView x:Name="StepGrid" Model="{Binding Grid}" PlayStep="{Binding PlayStep}" Margin="0,0,12,0" />
+        </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- #14: note types and sticking per cell. The highlighted type is used for new notes; a click or key also applies it to the cursor cell. -->
+      <Border Grid.Column="1" Classes="card">
+        <!-- Scrolls when the window is short (the kit input section, #84, is last). -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="8">
+          <!-- #158: the song's recording, to transcribe by ear: all of it, without its drums or only its drums (Ctrl+B) -->
+          <StackPanel Spacing="6" IsVisible="{Binding HasBacking}" Margin="0,0,0,8">
+            <TextBlock Classes="heading" Text="{Binding Source={x:Static res:Strings.EditorRecording}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Text="{Binding BackingName}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding BackingName}" />
+            <ListBox Classes="seg" HorizontalAlignment="Left" ItemsSource="{Binding BackingParts}" SelectedItem="{Binding SelectedBackingPart}"
+                     IsEnabled="{Binding HasDrumless}" ToolTip.Tip="{Binding BackingSwitchTip}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:BackingPartOption">
+                  <TextBlock Text="{Binding Label}" FontSize="12" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Spacing="4" IsVisible="{Binding !HasDrumless}">
+              <TextBlock Text="{x:Static res:Strings.EditorBackingNeedsDrumless}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                         IsVisible="{Binding !IsRemovingDrums}" />
+              <TextBlock Text="{Binding DrumsRemovingText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding IsRemovingDrums}" />
+              <Button Classes="mock small" Content="{x:Static res:Strings.DrumsRemove}" Command="{Binding RemoveDrumsCommand}" HorizontalAlignment="Left"
+                      IsVisible="{Binding !IsRemovingDrums}" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Classes="heading" Text="{Binding Source={x:Static res:Strings.EditorNoteType}, Converter={x:Static conv:TextCase.Upper}}" />
+          <!-- The palette is the brush: at most one type, or none (#96, #99). Keys only switch the brush. -->
+          <ListBox Classes="palette" ItemsSource="{Binding NoteTypes}" SelectedItem="{Binding SelectedNoteType}" Background="Transparent"
+                   SelectionMode="Single,Toggle">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="2" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NoteTypeOption">
+                <Grid ColumnDefinitions="*,Auto" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                  <TextBlock VerticalAlignment="Center"><Run Text="{Binding Symbol}" /><Run Text=" " /><Run Text="{Binding Label}" /></TextBlock>
+                  <Border Grid.Column="1" Classes="kbd" VerticalAlignment="Center"><TextBlock Text="{Binding GestureText}" /></Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="heading" Text="{Binding Source={x:Static res:Strings.EditorSticking}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" />
+          <Border Classes="seg">
+            <UniformGrid Columns="5">
+              <UniformGrid.Styles>
+                <Style Selector="Button.segItem">
+                  <Setter Property="Padding" Value="4,5" />
+                </Style>
+              </UniformGrid.Styles>
+              <Button Classes="segItem" Classes.segOn="{Binding CursorSticking, Converter={x:Static conv:StickingIs.Right}}" Content="R"
+                      Command="{Binding SetStickingCommand}" CommandParameter="{x:Static music:Sticking.Right}" ToolTip.Tip="{Binding StickingRightTip}" />
+              <Button Classes="segItem" Classes.segOn="{Binding CursorSticking, Converter={x:Static conv:StickingIs.Left}}" Content="L"
+                      Command="{Binding SetStickingCommand}" CommandParameter="{x:Static music:Sticking.Left}" ToolTip.Tip="{Binding StickingLeftTip}" />
+              <Button Classes="segItem" Classes.segOn="{Binding CursorSticking, Converter={x:Static conv:StickingIs.None}}" Content="—"
+                      Command="{Binding SetStickingCommand}" CommandParameter="{x:Static music:Sticking.None}" ToolTip.Tip="{x:Static res:Strings.StickingNone}" />
+              <Button Classes="segItem" Content="{x:Static res:Strings.Auto}" Command="{Binding AutoStickingCommand}" ToolTip.Tip="{Binding StickingAutoTip}" />
+              <Button Classes="segItem" Content="{x:Static res:Strings.StickingClear}" Command="{Binding ClearStickingCommand}" ToolTip.Tip="{Binding StickingClearTip}" />
+            </UniformGrid>
+          </Border>
+          <StackPanel Margin="0,6,0,0">
+            <TextBlock Text="{Binding SelectionText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding SelectionDetail}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+          </StackPanel>
+          <!-- What step input from the kit (#84) did last. -->
+          <TextBlock Text="{Binding KitInputStatus}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" IsVisible="{Binding IsKitInput}" />        </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

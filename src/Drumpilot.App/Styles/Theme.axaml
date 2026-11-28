@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Design tokens, taken from docs/mockups/src/mockup.css. Use them with DynamicResource so theme switches apply live. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BackgroundBrush" Color="#EFEFEF" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Surface2Brush" Color="#F6F7F9" />
+      <SolidColorBrush x:Key="InkBrush" Color="#1D1F23" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#6B7078" />
+      <SolidColorBrush x:Key="WrongBrush" Color="#5F6670" /> <!-- darker than Perfect, so it differs in brightness too (#29) -->
+      <SolidColorBrush x:Key="LineBrush" Color="#E2E4E8" />
+      <SolidColorBrush x:Key="NavSelectedBrush" Color="#295B9CF6" />
+      <SolidColorBrush x:Key="NavSelectedInkBrush" Color="#1F5FC4" />
+      <SolidColorBrush x:Key="BadgeTechniqueBrush" Color="#EDE7FE" />
+      <SolidColorBrush x:Key="BadgeTechniqueInkBrush" Color="#5B3CC4" />
+      <SolidColorBrush x:Key="BadgeSongBrush" Color="#E3F0FF" />
+      <SolidColorBrush x:Key="BadgeSongInkBrush" Color="#1F5FC4" />
+      <SolidColorBrush x:Key="SelectedRowBrush" Color="#145B9CF6" />
+      <SolidColorBrush x:Key="DangerInkBrush" Color="#C8202F" /> <!-- Delete (#211) -->
+      <SolidColorBrush x:Key="DangerLineBrush" Color="#F0B3B9" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="#FDECEE" />
+      <SolidColorBrush x:Key="ChartOffsetBrush" Color="#C2307A" /> <!-- the mean offset in the statistics chart: unlike the accuracy blue and the judging colours (#168) -->
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BackgroundBrush" Color="#15171C" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#1E2127" />
+      <SolidColorBrush x:Key="PaperBrush" Color="#1B1E24" />
+      <SolidColorBrush x:Key="Surface2Brush" Color="#262A31" />
+      <SolidColorBrush x:Key="InkBrush" Color="#E8EAED" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#9AA0A8" />
+      <SolidColorBrush x:Key="WrongBrush" Color="#AEB4BD" /> <!-- light enough for the dark page -->
+      <SolidColorBrush x:Key="LineBrush" Color="#31353D" />
+      <SolidColorBrush x:Key="NavSelectedBrush" Color="#295B9CF6" />
+      <SolidColorBrush x:Key="NavSelectedInkBrush" Color="#9CC2FF" />
+      <SolidColorBrush x:Key="BadgeTechniqueBrush" Color="#3A2F63" />
+      <SolidColorBrush x:Key="BadgeTechniqueInkBrush" Color="#CBB8FF" />
+      <SolidColorBrush x:Key="BadgeSongBrush" Color="#23395A" />
+      <SolidColorBrush x:Key="BadgeSongInkBrush" Color="#A9CBFF" />
+      <SolidColorBrush x:Key="SelectedRowBrush" Color="#205B9CF6" />
+      <SolidColorBrush x:Key="DangerInkBrush" Color="#FF7A84" />
+      <SolidColorBrush x:Key="DangerLineBrush" Color="#7A323A" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="#3D2026" />
+      <SolidColorBrush x:Key="ChartOffsetBrush" Color="#F06BAE" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Same in both themes: feedback colours follow docs/judging.md (the notation paper follows the theme, #105). -->
+  <SolidColorBrush x:Key="AccentBrush" Color="#5B9CF6" />
+  <SolidColorBrush x:Key="PerfectBrush" Color="#00B84A" />
+  <SolidColorBrush x:Key="EarlyBrush" Color="#1E6BFF" />
+  <SolidColorBrush x:Key="LateBrush" Color="#FF8A00" />
+  <SolidColorBrush x:Key="MissedBrush" Color="#F0182D" />
+  <!-- Grades F–S (#149); FeedbackPalette replaces them with the colour-blind safe set. -->
+  <SolidColorBrush x:Key="GradeFBrush" Color="#F0182D" />
+  <SolidColorBrush x:Key="GradeDBrush" Color="#FF8A00" />
+  <SolidColorBrush x:Key="GradeCBrush" Color="#F2C200" />
+  <SolidColorBrush x:Key="GradeBBrush" Color="#1E6BFF" />
+  <SolidColorBrush x:Key="GradeABrush" Color="#00B84A" />
+  <SolidColorBrush x:Key="GradeSBrush" Color="#7B3FE4" />
+  <SolidColorBrush x:Key="GradeFInkBrush" Color="White" />
+  <SolidColorBrush x:Key="GradeDInkBrush" Color="#1B1D21" />
+  <SolidColorBrush x:Key="GradeCInkBrush" Color="#1B1D21" />
+  <SolidColorBrush x:Key="GradeBInkBrush" Color="White" />
+  <SolidColorBrush x:Key="GradeAInkBrush" Color="White" />
+  <SolidColorBrush x:Key="GradeSInkBrush" Color="White" />
+  <CornerRadius x:Key="CardRadius">10</CornerRadius>
+  <!-- #189: one height for buttons, segmented controls, text and combo boxes, so neighbours line up in every view; small buttons
+       (smaller text and padding) keep it too, so they line up with the inputs beside them. -->
+  <x:Double x:Key="ControlHeight">32</x:Double>
+  <x:Double x:Key="ControlHeightSmall">32</x:Double>
+  <!-- Windows icon font (Windows 11: Segoe Fluent Icons, Windows 10: Segoe MDL2 Assets) for toolbar icons. -->
+  <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+</ResourceDictionary>

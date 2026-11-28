@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- #67: audio → drum notation. Beat This! (beats, downbeats; MIT) and ADTOF (drum transcription; CC BY-NC-SA, user-supplied)
+       through ONNX Runtime, measured on the owner's songs against their aligned tabs. The models are not in the repository. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The app's own decoding, song model, library and alignment: the reference data is what the app sees. -->
+    <ProjectReference Include="..\..\src\Drumpilot.Audio\Drumpilot.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Drumpilot.Core\Drumpilot.Core.csproj" />
+    <ProjectReference Include="..\..\src\Drumpilot.Data\Drumpilot.Data.csproj" />
+  </ItemGroup>
+</Project>

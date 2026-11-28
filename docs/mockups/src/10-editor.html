@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>10 Step-grid editor</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .main { gap: 12px; }
+  .bar-tools { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; }
+  .vsep { width: 1px; height: 28px; background: var(--line); }
+  .content { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; flex: 1; min-height: 0; }
+  .content > * { min-width: 0; }
+  .preview { padding: 6px 14px 0; }
+  .grid { display: grid; grid-template-columns: 120px repeat(16, 1fr); gap: 3px; align-items: center; }
+  .grid .lbl { font-size: 13px; padding-right: 8px; white-space: nowrap; }
+  .grid .hdr { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .grid .hdr.beat { color: var(--ink); }
+  .cell { height: 34px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+  .cell.b0 { background: color-mix(in srgb, var(--surface-2) 70%, var(--line)); }
+  .cell.on { background: #3f6fd8; border-color: #3f6fd8; }
+  .cell.acc { background: #1d3f8f; border-color: #1d3f8f; }
+  .cell.gh { background: #b9cdf5; border-color: #9db8ee; color: #1d3f8f; }
+  .cell.op { background: #3f6fd8; }
+  .cell.sel { outline: 3px solid var(--late); outline-offset: 1px; }
+  .stick { text-align: center; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .pal { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pal .btn { justify-content: flex-start; font-size: 13px; padding: 6px 10px; }
+  .pal .btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  kbd { font-family: Consolas, monospace; font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--muted); margin-left: auto; }
+</style>
+<script src="staff.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">●</span>Drumpilot</div>
+    <nav class="nav">
+      <a><span class="ico">▦</span>Library</a>
+      <a><span class="ico">↗</span>Courses</a>
+      <a class="active"><span class="ico">✎</span>Editor</a>
+      <a><span class="ico">▤</span>Statistics</a>
+      <a><span class="ico">⚙</span>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="row between">
+      <div class="row"><span class="input" style="font-weight:600;min-width:260px">Linear Funk Groove</span><span class="badge tech">Technique</span><span class="small muted">· unsaved changes</span></div>
+      <div class="row"><span class="btn ghost">↶</span><span class="btn ghost">↷</span><span style="display:inline-flex"><span class="btn primary" style="border-radius:8px 0 0 8px;padding:7px 9px" title="Play mode: bar / from bar / song">⌄</span><span class="btn" style="border-radius:0 8px 8px 0;border-left:0">▶ Play bar</span></span><span class="btn">⟲ Loop</span><span style="display:inline-flex"><span class="btn" style="border-radius:8px 0 0 8px;color:#d64545" title="Record from the kit (#72)">⏺</span><span class="btn" style="border-radius:0 8px 8px 0;border-left:0;padding:7px 9px" title="Replace / Add (overdub)">⌄</span></span><span class="btn" title="Step input from the kit (#84)">🥁 Kit</span><span class="btn">🖥 Practise</span><span class="btn primary">💾 Save to library</span></div>
+    </div>
+    <div class="card bar-tools">
+      <div class="field"><label>Bar</label><div class="row" style="gap:6px"><span class="btn ghost">‹</span><b>2 / 4</b><span class="btn ghost">›</span></div></div>
+      <span class="btn ghost small">＋ Add</span><span class="btn ghost small">⧉ Copy</span><span class="btn ghost small">🗑 Delete</span>
+      <div class="vsep"></div>
+      <div class="field"><label>Time sig.</label><span class="input select">4 / 4</span></div>
+      <div class="field"><label>Grid</label><div class="row" style="gap:6px"><div class="seg"><span>1/8</span><span class="on">1/16</span><span>1/32</span></div><div class="seg"><span>Triplets</span></div></div></div>
+      <div class="vsep"></div>
+      <div class="field"><label>Tempo</label><span class="input">96 BPM</span></div>
+      <div class="field"><label>Section</label><span class="input select">Groove A</span></div>
+      <div class="field"><label>BPM goal</label><span class="input">110</span></div>
+    </div>
+
+    <div class="card paper preview" id="prev"></div>
+
+    <div class="content">
+      <div class="card col" style="gap:8px">
+        <div class="grid" id="grid"></div>
+        <!-- #119: the kit's optional voices (Crash 2, China, Tom 3 …) as extra rows, shared with the mapping. -->
+        <div><span class="btn ghost" style="font-size:12px;padding:3px 10px">Voices ⌄</span></div>
+      </div>
+      <div class="card col" style="gap:8px">
+        <h3>Note type</h3>
+        <div class="pal">
+          <span class="btn">&gt; Accent<kbd>A</kbd></span>
+          <span class="btn">( ) Ghost<kbd>G</kbd></span><span class="btn">♪ Flam<kbd>F</kbd></span>
+          <span class="btn">♬ Drag<kbd>D</kbd></span><span class="btn">z Buzz<kbd>Z</kbd></span>
+          <span class="btn">o Open HH<kbd>O</kbd></span><span class="btn">+ Closed HH<kbd>C</kbd></span>
+          <span class="btn">◎ Rimshot<kbd>R</kbd></span><span class="btn">✕ Cross-stick<kbd>X</kbd></span>
+          <span class="btn">◆ Bell<kbd>B</kbd></span><span class="btn">✋ Choke<kbd>K</kbd></span>
+          <span class="btn">∅ Clear types<kbd>0</kbd></span>
+        </div>
+        <h3 style="margin-top:6px">Sticking</h3>
+        <div class="seg"><span>R</span><span class="on">L</span><span>—</span><span>Auto</span></div>
+        <div class="small muted" style="margin-top:6px">Selected: <b>Snare · bar 2 · “e” of 2</b><br>Ghost · L</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="callout" style="left:395px;top:180px">1</div>
+<div class="callout" style="left:238px;top:525px">2</div>
+<div class="callout" style="left:1100px;top:395px">3</div>
+<div class="callout" style="left:860px;top:82px">4</div>
+
+<div class="caption">
+  <b>10 · Step-grid editor</b>
+  <span><span class="n">1</span>Live notation preview (current bar highlighted)</span>
+  <span><span class="n">2</span>Instrument rows × steps; colour = dynamic</span>
+  <span><span class="n">3</span>Articulations + sticking per cell, with shortcuts</span>
+  <span><span class="n">4</span>Time signature, grid, triplets, tempo, sections</span>
+</div>
+<script>
+  // Pattern for bar 2: idx = beat*4 + step.
+  const P = {
+    'Crash': {}, 'Ride': {}, 'Hi-hat': { 0: 'on', 2: 'on', 4: 'on', 6: 'on', 8: 'on', 10: 'on', 12: 'on', 14: 'op' },
+    'HH foot': {}, 'Snare': { 4: 'acc', 5: 'gh', 7: 'gh', 9: 'gh', 12: 'acc', 15: 'gh' },
+    'Tom 1': {}, 'Tom 2': {}, 'Floor tom': {}, 'Kick': { 0: 'on', 3: 'on', 6: 'on', 10: 'on' }
+  };
+  const sub = ['', 'e', '&', 'a'];
+  let g = '<span></span>';
+  for (let k = 0; k < 16; k++) g += `<span class="hdr ${k % 4 === 0 ? 'beat' : ''}">${k % 4 === 0 ? k / 4 + 1 : sub[k % 4]}</span>`;
+  Object.entries(P).forEach(([name, cells]) => {
+    g += `<span class="lbl">${name}</span>`;
+    for (let k = 0; k < 16; k++) {
+      const c = cells[k];
+      const txt = c === 'acc' ? '&gt;' : c === 'gh' ? '( )' : c === 'op' ? 'o' : '';
+      const sel = name === 'Snare' && k === 5 ? ' sel' : '';
+      g += `<span class="cell ${Math.floor(k / 4) % 2 === 0 ? 'b0' : ''} ${c || ''}${sel}">${txt}</span>`;
+    }
+  });
+  const stick = { 0: 'R', 2: 'R', 4: 'L', 5: 'L', 6: 'R', 7: 'L', 8: 'R', 9: 'L', 10: 'R', 12: 'L', 14: 'R', 15: 'L' };
+  g += `<span class="lbl muted">Sticking</span>`;
+  for (let k = 0; k < 16; k++) g += `<span class="stick">${stick[k] || ''}</span>`;
+  document.getElementById('grid').innerHTML = g;
+
+  function bar(withSel) {
+    const n = [];
+    for (let k = 0; k < 8; k++) n.push({ t: k / 2, i: 'hh', d: 8, a: k === 7 ? ['open'] : [] });
+    n.push({ t: 1, i: 'sn', d: 16, a: ['acc'] }, { t: 1.25, i: 'sn', d: 16, a: ['ghost'], s: withSel ? 'late' : undefined },
+      { t: 1.75, i: 'sn', d: 16, a: ['ghost'] }, { t: 2.25, i: 'sn', d: 16, a: ['ghost'] }, { t: 3, i: 'sn', d: 16, a: ['acc'] }, { t: 3.75, i: 'sn', d: 16, a: ['ghost'] });
+    n.push({ t: 0, i: 'bd', d: 16 }, { t: .75, i: 'bd', d: 16 }, { t: 1.5, i: 'bd', d: 8 }, { t: 2.5, i: 'bd', d: 8 });
+    return n;
+  }
+  document.getElementById('prev').innerHTML = drumSystem({ width: 1150, top: 64, height: 150, clef: true, ts: '4/4',
+    measures: [{ n: 1, notes: groove() }, { n: 2, notes: bar(true), loop: 'mid' }, { n: 3, notes: bar(false) }] });
+</script>
+</body>
+</html>

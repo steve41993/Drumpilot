@@ -1,0 +1,11 @@
+Drumpilot's built-in drum kit
+
+Made from "Naked Drums" by Wilkinson Audio (© Wilkinson Audio 2016), SFZ version by kinwie
+(https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums), licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: the kit's General MIDI preset (direct and overhead microphones) was mixed to stereo per
+strike; every velocity layer and two or three round-robin variants per layer were kept; the sounds
+were shortened with a fade-out, levelled and encoded as 16-bit, 44.1 kHz FLAC; keys were mapped to
+Drumpilot's General MIDI notes. Made with tools/KitCurator in the Drumpilot repository.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 Session summary</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .wrap { height: 868px; padding: 18px 28px; display: grid; grid-template-columns: 330px 1fr 420px; grid-template-rows: auto 1fr auto; gap: 16px; }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+  .ring { display: grid; place-items: center; position: relative; }
+  .ring .v { position: absolute; text-align: center; }
+  .ring .v b { font-size: 38px; display: block; line-height: 1; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; }
+  .kv b { text-align: right; }
+  .pass { border-radius: 10px; padding: 10px 12px; background: color-mix(in srgb, var(--perfect) 12%, transparent); border: 1px solid color-mix(in srgb, var(--perfect) 35%, transparent); }
+  .runs { display: flex; gap: 6px; margin-top: 6px; }
+  .runs i { width: 26px; height: 8px; border-radius: 4px; background: var(--perfect); }
+  .runs i.todo { background: var(--line); }
+  .insight { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .insight:last-child { border: 0; }
+  .insight .ic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; font-size: 13px; }
+  .mini-bar { height: 6px; border-radius: 3px; background: var(--surface-2); width: 70px; display: inline-block; vertical-align: middle; overflow: hidden; }
+  .mini-bar i { display: block; height: 100%; background: var(--perfect); }
+  .worst { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; }
+  .worst .bars { display: flex; gap: 14px; flex: 1; }
+  .wbar { border: 2px solid color-mix(in srgb, var(--missed) 45%, transparent); border-radius: 8px; padding: 4px 6px 0; background: #fff; position: relative; }
+  .wbar .tag { position: absolute; top: 4px; right: 8px; font-size: 11px; font-weight: 700; color: var(--missed); }
+  td, th { padding: 7px 8px; }
+</style>
+<script src="staff.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="col" style="gap:2px">
+      <h1>Run complete</h1>
+      <span class="muted">Basic Rock Groove 2 · <span class="badge tech">Technique</span> · Practice · 80 BPM · Normal · 4:12 min · 6 loops</span>
+    </div>
+    <span class="grow"></span>
+    <span class="btn">← Library</span>
+    <span class="btn">Practise worst bars</span>
+    <span class="btn">Next exercise →</span>
+    <span class="btn primary">⟲ Retry</span>
+  </div>
+
+  <!-- left: score -->
+  <div class="card col">
+    <div class="ring">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="82" stroke="#eceef2" stroke-width="16" fill="none"/>
+        <circle cx="100" cy="100" r="82" stroke="#00B84A" stroke-width="16" fill="none" stroke-linecap="round"
+          stroke-dasharray="${0}" id="arc" transform="rotate(-90 100 100)"/>
+      </svg>
+      <div class="v"><b>91 %</b><span class="small muted">accuracy</span></div>
+    </div>
+    <div class="kv">
+      <span>Timing score</span><b>84</b>
+      <span>Dynamics score</span><b>72</b>
+      <span>Mean offset</span><b style="color:var(--early)">−7 ms (rushing)</b>
+      <span>Spread (SD)</span><b>14 ms</b>
+      <span>Notes / hits</span><b>312 / 309</b>
+    </div>
+    <div class="row" style="justify-content:space-between;font-size:12px">
+      <span><span class="dot" style="background:var(--perfect)"></span> 241</span>
+      <span><span class="dot" style="background:var(--early)"></span> 29</span>
+      <span><span class="dot" style="background:var(--late)"></span> 14</span>
+      <span><span class="dot" style="background:var(--missed)"></span> 28</span>
+      <span><span class="dot" style="background:var(--wrong)"></span> 6</span>
+    </div>
+    <div class="pass">
+      <b>Pass rule at 80 BPM</b>
+      <div class="small">≥ 90 % accuracy and 0 missed, 3 runs in a row</div>
+      <div class="runs"><i></i><i></i><i class="todo"></i></div>
+      <div class="small muted" style="margin-top:4px">2 / 3 clean runs. One more to unlock 82 BPM.</div>
+    </div>
+  </div>
+
+  <!-- middle: charts -->
+  <div class="card col">
+    <div class="row between"><h2>Timing distribution</h2><div class="seg"><span class="on">All</span><span>Hi-hat</span><span>Snare</span><span>Kick</span></div></div>
+    <div id="hist"></div>
+    <div class="row between"><h2>Offset over the session</h2><span class="small muted">mean per bar · ms</span></div>
+    <div id="drift"></div>
+  </div>
+
+  <!-- right: per instrument + insights -->
+  <div class="card col">
+    <h2>Per instrument</h2>
+    <table>
+      <tr><th>Instrument</th><th>Accuracy</th><th>Mean</th><th>SD</th><th>Velocity</th></tr>
+      <tr><td>Hi-hat</td><td><span class="mini-bar"><i style="width:95%"></i></span> 95 %</td><td>−4</td><td>11</td><td>even</td></tr>
+      <tr><td>Snare</td><td><span class="mini-bar"><i style="width:88%"></i></span> 88 %</td><td style="color:var(--early)">−15</td><td>18</td><td>even</td></tr>
+      <tr><td>Kick</td><td><span class="mini-bar"><i style="width:84%;background:var(--late)"></i></span> 84 %</td><td>+3</td><td>21</td><td style="color:var(--late)">uneven</td></tr>
+    </table>
+    <!-- #30: the run summary also shows today's runs on the item (session = one day, glossary). -->
+    <h2 style="margin-top:4px">Today on this item</h2>
+    <div class="small">Runs: 6 · accuracy 88 % · best run 93 %</div>
+    <h2 style="margin-top:4px">Insights</h2>
+    <div>
+      <div class="insight"><span class="ic" style="background:#ede7fe">⏪</span><span><b>Snare rushes on beat 4</b> by 15 ms on average. Try a gap-click run.</span></div>
+      <div class="insight"><span class="ic" style="background:#fdecec">✕</span><span><b>Kick on the “and” of 3</b> was missed 9×. Mostly in loops 1–2.</span></div>
+      <div class="insight"><span class="ic" style="background:#fff3d6">≈</span><span><b>Accents too weak</b>: accented hi-hats only +12 % louder than unaccented ones (target +25 %).</span></div>
+    </div>
+  </div>
+
+  <div class="card worst">
+    <div class="col" style="gap:2px;width:220px"><h2>Worst bars</h2><span class="small muted">Click a bar to loop it at 70 BPM</span></div>
+    <div class="bars" id="worst"></div>
+  </div>
+</div>
+
+<div class="callout" style="left:300px;top:110px">1</div>
+<div class="callout" style="left:350px;top:452px">2</div>
+<div class="callout" style="left:770px;top:110px">3</div>
+<div class="callout" style="left:1080px;top:357px">4</div>
+<div class="callout" style="left:22px;top:745px">5</div>
+
+<div class="caption">
+  <b>04 · Session summary</b>
+  <span><span class="n">1</span>Accuracy + scores + counts</span>
+  <span><span class="n">2</span>Pass-rule progress (Technique)</span>
+  <span><span class="n">3</span>Histogram + drift (rush/drag, fatigue)</span>
+  <span><span class="n">4</span>Per instrument + insights incl. dynamics</span>
+  <span><span class="n">5</span>Worst bars → practise directly</span>
+</div>
+
+<script>
+  const C = 2 * Math.PI * 82;
+  const arc = document.getElementById('arc');
+  arc.setAttribute('stroke-dasharray', `${C * .91} ${C}`);
+
+  // Histogram of offsets (-80..+80 ms, 5 ms bins).
+  const w = 560, h = 210, pad = 28;
+  let svg = `<svg width="${w}" height="${h}">`;
+  const bins = [];
+  for (let b = -80; b < 80; b += 5) {
+    const c = b + 2.5 + 7;
+    bins.push({ b, v: Math.exp(-(c * c) / (2 * 15 * 15)) * 60 + (Math.abs(b) > 50 ? 1 : 0) });
+  }
+  const bw = (w - 2 * pad) / bins.length;
+  const X = ms => pad + (ms + 80) / 160 * (w - 2 * pad);
+  svg += `<rect x="${X(-60)}" y="10" width="${X(60) - X(-60)}" height="${h - 40}" fill="#f6f7f9"/>`;
+  svg += `<rect x="${X(-30)}" y="10" width="${X(30) - X(-30)}" height="${h - 40}" fill="#eaf6ee"/>`;
+  bins.forEach((d, k) => {
+    const mid = d.b + 2.5, col = Math.abs(mid) <= 30 ? '#00B84A' : mid < 0 ? '#1E6BFF' : '#FF8A00';
+    const bh = d.v / 62 * (h - 50);
+    svg += `<rect x="${pad + k * bw + 1}" y="${h - 30 - bh}" width="${bw - 2}" height="${bh}" rx="2" fill="${col}"/>`;
+  });
+  svg += `<line x1="${X(0)}" x2="${X(0)}" y1="10" y2="${h - 30}" stroke="#333" stroke-dasharray="3 3"/>`;
+  svg += `<line x1="${X(-7)}" x2="${X(-7)}" y1="10" y2="${h - 30}" stroke="#1E6BFF" stroke-width="2"/>`;
+  svg += `<text x="${X(-7) - 4}" y="22" font-size="11" text-anchor="end" fill="#1E6BFF" font-weight="700">mean −7 ms</text>`;
+  [-60, -30, 0, 30, 60].forEach(t => svg += `<text x="${X(t)}" y="${h - 12}" font-size="11" text-anchor="middle" fill="#6b7078">${t > 0 ? '+' : ''}${t}</text>`);
+  svg += `<text x="${X(-45)}" y="${h - 36}" font-size="10" text-anchor="middle" fill="#1E6BFF">early</text>`;
+  svg += `<text x="${X(45)}" y="${h - 36}" font-size="10" text-anchor="middle" fill="#FF8A00">late</text>`;
+  svg += `</svg>`;
+  document.getElementById('hist').innerHTML = svg;
+
+  // Drift line chart.
+  const dw = 560, dh = 170;
+  let d = `<svg width="${dw}" height="${dh}">`;
+  const Y = ms => dh / 2 - ms * 2.2;
+  d += `<rect x="28" y="${Y(30)}" width="${dw - 40}" height="${Y(-30) - Y(30)}" fill="#eaf6ee"/>`;
+  d += `<line x1="28" x2="${dw - 12}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999" stroke-dasharray="3 3"/>`;
+  const pts = [];
+  for (let k = 0; k < 48; k++) pts.push([28 + k * (dw - 40) / 47, Y(-3 - k * .25 + 6 * Math.sin(k * .7))]);
+  d += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#5b9cf6" stroke-width="2.2"/>`;
+  [1, 2, 3, 4, 5, 6].forEach(l => d += `<line x1="${28 + l * 8 * (dw - 40) / 47}" x2="${28 + l * 8 * (dw - 40) / 47}" y1="10" y2="${dh - 18}" stroke="#e2e4e8"/><text x="${28 + (l - .5) * 8 * (dw - 40) / 47}" y="${dh - 4}" font-size="10" text-anchor="middle" fill="#6b7078">loop ${l}</text>`);
+  [30, 0, -30].forEach(v => d += `<text x="22" y="${Y(v) + 4}" font-size="10" text-anchor="end" fill="#6b7078">${v > 0 ? '+' : ''}${v}</text>`);
+  d += `<text x="${dw - 14}" y="${Y(-14) + 18}" font-size="11" text-anchor="end" fill="#1E6BFF" font-weight="600">drifting early as tempo rises</text>`;
+  d += `</svg>`;
+  document.getElementById('drift').innerHTML = d;
+
+  // Worst bars.
+  const bad = groove().map((n, k) => ({ ...n, s: k === 12 ? 'missed' : k === 9 ? 'early' : k === 5 ? 'late' : 'perfect', o: k === 9 ? -31 : k === 5 ? 34 : 3 }));
+  const html = [['Bar 2', '62 %'], ['Bar 4', '71 %'], ['Bar 6', '78 %']].map(([n, p]) =>
+    `<div class="wbar"><span class="tag">${n} · ${p}</span>${drumSystem({ width: 330, top: 54, height: 140, measures: [{ notes: bad }] })}</div>`).join('');
+  document.getElementById('worst').innerHTML = html;
+</script>
+</body>
+</html>

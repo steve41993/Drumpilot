@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>08 Devices and mapping</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .content { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
+  .content > * { min-width: 0; }
+  table { font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .log { font-family: Consolas, monospace; font-size: 12px; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .log span b { color: var(--accent-ink); font-weight: 600; }
+  .learn { background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; }
+  .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(91,156,246,.25); }
+  td, th { padding: 6px 8px; }
+  tr.learning td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .note { font-family: Consolas, monospace; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font-size: 12px; }
+  .add { font-family: Consolas, monospace; border: 1px dashed var(--line); border-radius: 5px; padding: 0 7px; font-size: 12px; color: var(--muted); }
+  .vel { display: inline-block; width: 60px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; vertical-align: middle; }
+  .vel i { display: block; height: 100%; background: var(--perfect); }
+  .gauge { position: relative; height: 16px; border-radius: 8px; background: linear-gradient(90deg, #fbecd6 0 55%, #e4f2e7 55% 100%); border: 1px solid var(--line); }
+  .gauge .th { position: absolute; left: 55%; top: -5px; bottom: -5px; width: 3px; background: var(--ink); }
+  .gauge .val { position: absolute; left: 88%; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">●</span>Drumpilot</div>
+    <nav class="nav">
+      <a><span class="ico">▦</span>Library</a>
+      <a><span class="ico">↗</span>Courses</a>
+      <a><span class="ico">✎</span>Editor</a>
+      <a><span class="ico">▤</span>Statistics</a>
+      <a class="active"><span class="ico">⚙</span>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="row between">
+      <h1>Settings</h1>
+      <div class="seg"><span>Audio</span><span class="on">MIDI & Mapping</span><span>Latency</span><span>Practice</span><span>Library</span><span>Appearance</span></div>
+    </div>
+    <div class="content">
+      <div class="col">
+        <div class="card col">
+          <h2>Audio output (ASIO)</h2>
+          <div class="field"><label>Driver</label><span class="input select">Your Interface USB ASIO</span></div>
+          <div class="grid2">
+            <div class="field"><label>Sample rate</label><span class="input select">48 000 Hz</span></div>
+            <div class="field"><label>Buffer</label><span class="input select">128 smp (2.7 ms)</span></div>
+          </div>
+          <div class="field"><label>Output channels</label><span class="input select">Out 1 / 2</span></div>
+          <div class="row between"><span class="small muted">Reported output latency 5.8 ms</span><span class="btn">♪ Test tone</span></div>
+        </div>
+        <div class="card col">
+          <h2>MIDI input</h2>
+          <div class="field"><label>Device</label><span class="input select"><span class="dot" style="background:var(--perfect)"></span>&nbsp; Alesis Crimson II</span></div>
+          <h3>Hit monitor</h3>
+          <div class="log">
+            <span>19:24:07.512 note 38 vel 96 → <b>Snare</b></span>
+            <span>19:24:07.268 note 42 vel 71 → <b>Hi-hat</b> (CC4 112 closed)</span>
+            <span>19:24:07.268 note 36 vel 103 → <b>Kick</b></span>
+            <span>19:24:07.021 note 42 vel 64 → <b>Hi-hat</b> (CC4 110 closed)</span>
+            <span>19:24:06.774 note 48 vel 88 → <b>Tom 1</b></span>
+            <span>19:24:06.530 note 61 vel 90 → <b style="color:var(--missed)">unmapped</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col" style="gap:10px">
+        <div class="row between">
+          <div class="row"><h2 style="white-space:nowrap">Mapping profile</h2><span class="input select" style="min-width:200px">Crimson II (custom)</span></div>
+          <div class="row"><span class="btn ghost">Export JSON</span><span class="btn ghost">⋯</span><span class="btn">Reset to GM</span><span class="btn ghost">Voices ⌄</span><span class="btn primary">◉ Learn all pads</span></div>
+        </div>
+        <div class="learn"><span class="pulse"></span><div class="grow"><b>Learn mode: hit TOM 2 now</b><div class="small muted">Step 8 of 13 · heard 45 · more zones (rim), or Next (Enter)</div></div><span class="btn">Next</span><span class="btn">Stop</span></div>
+        <!-- #118: one row per editor voice plus rimshot, cross-stick and ride bell; every row takes several notes (chips, × removes, + adds). -->
+        <table>
+          <tr><th>Instrument</th><th>MIDI notes</th><th>Velocity range</th><th>Last hit</th><th></th></tr>
+          <tr><td>Kick</td><td><span class="note">36 ×</span> <span class="add">+</span></td><td>8 – 127</td><td><span class="vel"><i style="width:81%"></i></span> 103</td><td class="small muted">Learn</td></tr>
+          <tr><td>Snare</td><td><span class="note">38 ×</span> <span class="add">+</span></td><td>5 – 127</td><td><span class="vel"><i style="width:75%"></i></span> 96</td><td class="small muted">Learn</td></tr>
+          <tr><td>Snare · Rim</td><td><span class="note">40 ×</span> <span class="add">+</span></td><td>10 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Snare · Cross-stick</td><td><span class="note">37 ×</span> <span class="add">+</span></td><td>10 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Hi-hat <span class="small muted">(open: pedal)</span></td><td><span class="note">42 ×</span> <span class="note">46 ×</span> <span class="note">22 ×</span> <span class="note">26 ×</span> <span class="add">+</span></td><td>5 – 127</td><td><span class="vel"><i style="width:56%"></i></span> 71</td><td class="small muted">Learn</td></tr>
+          <tr><td>HH foot</td><td><span class="note">44 ×</span> <span class="add">+</span></td><td>1 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Tom 1</td><td><span class="note">48 ×</span> <span class="note">50 ×</span> <span class="add">+</span></td><td>5 – 127</td><td><span class="vel"><i style="width:69%"></i></span> 88</td><td class="small muted">Learn</td></tr>
+          <tr class="learning"><td>Tom 2</td><td><span class="note">45 ×</span> <span class="add">+</span></td><td>—</td><td>waiting…</td><td class="small" style="color:var(--accent-ink)">Learning</td></tr>
+          <tr><td>Floor tom</td><td><span class="note">43 ×</span> <span class="note">58 ×</span> <span class="add">+</span></td><td>5 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Crash</td><td><span class="note">49 ×</span> <span class="note">55 ×</span> <span class="note">57 ×</span> <span class="add">+</span></td><td>5 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Ride</td><td><span class="note">51 ×</span> <span class="note">59 ×</span> <span class="add">+</span></td><td>5 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+          <tr><td>Ride · Bell</td><td><span class="note">53 ×</span> <span class="add">+</span></td><td>5 – 127</td><td>—</td><td class="small muted">Learn</td></tr>
+        </table>
+        <div class="row" style="gap:18px">
+          <div class="col grow" style="gap:6px">
+            <div class="row between"><b>Hi-hat pedal</b><span class="small muted">CC 4 · live value 112</span></div>
+            <div class="gauge"><span class="th"></span><span class="val"></span></div>
+            <div class="row between small muted"><span>open (0)</span><span>threshold 70: below = open</span><span>closed (127)</span></div>
+          </div>
+          <span class="btn">Calibrate pedal</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="callout" style="left:560px;top:515px">1</div>
+<div class="callout" style="left:1080px;top:84px">2</div>
+<div class="callout" style="left:640px;top:150px">3</div>
+<div class="callout" style="left:640px;top:648px">4</div>
+
+<div class="caption">
+  <b>08 · Devices & mapping</b>
+  <span><span class="n">1</span>Live hit monitor incl. unmapped notes</span>
+  <span><span class="n">2</span>Profiles: duplicate / export / GM default (presets later)</span>
+  <span><span class="n">3</span>Learn wizard: each voice, all its zones, then Next</span>
+  <span><span class="n">4</span>Hi-hat CC threshold for open/closed</span>
+</div>
+</body>
+</html>

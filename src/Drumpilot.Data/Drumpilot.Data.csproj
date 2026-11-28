@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Migrations tooling (dotnet ef, see docs/architecture.md#data-sqlite); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Drumpilot.Data.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+  </ItemGroup>
+</Project>

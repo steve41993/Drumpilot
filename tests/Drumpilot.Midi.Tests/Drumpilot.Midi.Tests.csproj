@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Drumpilot.Midi\Drumpilot.Midi.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Drumpilot.Audio\Drumpilot.Audio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\src\Drumpilot.App\SoundFonts\sonivox.sf2" Link="sonivox.sf2" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

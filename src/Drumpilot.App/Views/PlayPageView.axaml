@@ -1,0 +1,841 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:ctl="using:Drumpilot.App.Controls"
+             xmlns:practice="using:Drumpilot.Core.Practice"
+             xmlns:judging="using:Drumpilot.Core.Judging"
+             xmlns:svc="using:Drumpilot.App.Services"
+             xmlns:views="using:Drumpilot.App.Views"
+             x:Class="Drumpilot.App.Views.PlayPageView"
+             x:DataType="vm:PlayPageViewModel">
+  <UserControl.Styles>
+    <!-- #173: a narrow summary leaves out the velocity column of the per-instrument table -->
+    <Style Selector="Grid.narrowSummary :is(Control).velocityCol">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ItemsControl.widest">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><Panel /></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Grid.playHeader > StackPanel.counters">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.playHeader.narrow > StackPanel.counters">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="4" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="TextBlock.counterLabel">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.counterValue">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.stats TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Margin" Value="0,3" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.value.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.value.rushing">
+      <Setter Property="Foreground" Value="{DynamicResource EarlyBrush}" />
+    </Style>
+    <Style Selector="TextBlock.value.dragging">
+      <Setter Property="Foreground" Value="{DynamicResource LateBrush}" />
+    </Style>
+    <Style Selector="TextBlock.count">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.axis">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.band">
+      <Setter Property="Background" Value="{DynamicResource PerfectBrush}" />
+      <Setter Property="Opacity" Value="0.1" />
+    </Style>
+    <Style Selector="Border.bar.perfect"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /></Style>
+    <Style Selector="Border.bar.early"><Setter Property="Background" Value="{DynamicResource EarlyBrush}" /></Style>
+    <Style Selector="Border.bar.late"><Setter Property="Background" Value="{DynamicResource LateBrush}" /></Style>
+    <Style Selector="Border.groupBar"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /></Style>
+    <!-- #58: histogram tabs, insight icons, worst bars -->
+    <Style Selector="ListBox.seg">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.insightIcon">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.insightIcon TextBlock"><Setter Property="Foreground" Value="{DynamicResource EarlyBrush}" /></Style>
+    <Style Selector="Border.insightIcon.warning TextBlock"><Setter Property="Foreground" Value="{DynamicResource MissedBrush}" /></Style>
+    <Style Selector="Button.worstBar">
+      <Setter Property="BorderBrush" Value="{DynamicResource MissedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="Button.worstBar:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource MissedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.groupBar.weak"><Setter Property="Background" Value="{DynamicResource LateBrush}" /></Style>
+    <Style Selector="TextBlock.liveStat">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <!-- Velocity indicator (#49) and the summary's uneven velocities: orange when the dynamic is off. -->
+    <Style Selector="TextBlock.liveStat.off"><Setter Property="Foreground" Value="{DynamicResource LateBrush}" /></Style>
+    <Style Selector="TextBlock.value.uneven"><Setter Property="Foreground" Value="{DynamicResource LateBrush}" /></Style>
+    <Style Selector="ProgressBar.velocity"><Setter Property="Foreground" Value="{DynamicResource PerfectBrush}" /><Setter Property="Background" Value="{DynamicResource LineBrush}" /></Style>
+    <Style Selector="Border.passCard"><Setter Property="Background" Value="{DynamicResource BackgroundBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Border.passCard.reached"><Setter Property="BorderBrush" Value="{DynamicResource PerfectBrush}" /></Style>
+    <Style Selector="ProgressBar.velocity.off"><Setter Property="Foreground" Value="{DynamicResource LateBrush}" /></Style>
+    <Style Selector="Ellipse.pulse">
+      <Setter Property="Fill" Value="{DynamicResource LineBrush}" />
+    </Style>
+    <Style Selector="Ellipse.pulse.beat">
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Ellipse.pulse.accent">
+      <Setter Property="Fill" Value="{DynamicResource MissedBrush}" />
+    </Style>
+    <Style Selector="Button.playButton">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="20" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- Mockup 01: top bar with counters and modes, the page with the cursor, the practice toolbar (#22). -->
+  <Panel>
+  <DockPanel Margin="24,16">
+    <!-- #173: in a narrow window the counters move to a row of their own below the title and the modes. -->
+    <Grid x:Name="PlayHeader" Classes="playHeader" DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
+        <Button Classes="mock" Command="{Binding CloseCommand}" VerticalAlignment="Center">
+          <TextBlock><Run Text="← " /><Run Text="{Binding BackText}" /></TextBlock>
+        </Button>
+        <StackPanel VerticalAlignment="Center" Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding SongTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <!-- What to look out for (#56): the exercise's description on hover. -->
+            <TextBlock Text="ⓘ" FontSize="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Background="Transparent"
+                       IsVisible="{Binding SongDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{Binding SongDescription}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Border Classes="badge" Classes.technique="{Binding IsTechnique}" IsVisible="{Binding HasType}" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding TypeText}" />
+            </Border>
+            <Border Classes="performBadge" IsVisible="{Binding IsPerform}">
+              <TextBlock Text="● PERFORM" />
+            </Border>
+          </StackPanel>
+          <!-- #53: tempo progress towards the goal as in the library (owner): the best clean tempo, the goal Perform plays at. Its own
+               line, so the Perform badge does not push it into the counters. -->
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasType}" ToolTip.Tip="{Binding GoalText}" Background="Transparent">
+            <ProgressBar Classes="tempo" Minimum="0" Maximum="1" Value="{Binding TempoProgress.Share}" Width="90" Height="6" MinWidth="0" VerticalAlignment="Center" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center">
+              <Run Text="{Binding TempoProgress.Left}" /><Run Text=" · " /><Run Text="{Binding TempoProgress.Right}" />
+            </TextBlock>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Live counters (#29) -->
+      <StackPanel Classes="counters" HorizontalAlignment="Center" Spacing="6">
+        <!-- The counters keep their height when hidden (#46), so the notes do not jump in the middle of a run. -->
+        <Grid MinHeight="78">
+          <StackPanel Spacing="6" IsVisible="{Binding ShowsScore}">
+            <UniformGrid Columns="5" Width="460">
+              <StackPanel><TextBlock Classes="counterLabel" Text="{Binding Source={x:Static res:Strings.PlayMissed}, Converter={x:Static conv:TextCase.Upper}}" /><TextBlock Classes="counterValue" Text="{Binding Feedback.Missed}" Foreground="{DynamicResource MissedBrush}" /></StackPanel>
+              <StackPanel><TextBlock Classes="counterLabel" Text="{Binding Source={x:Static res:Strings.PlayEarly}, Converter={x:Static conv:TextCase.Upper}}" /><TextBlock Classes="counterValue" Text="{Binding Feedback.Early}" Foreground="{DynamicResource EarlyBrush}" /></StackPanel>
+              <StackPanel><TextBlock Classes="counterLabel" Text="{Binding Source={x:Static res:Strings.PlayPerfect}, Converter={x:Static conv:TextCase.Upper}}" /><TextBlock Classes="counterValue" Text="{Binding Feedback.Perfect}" Foreground="{DynamicResource PerfectBrush}" /></StackPanel>
+              <StackPanel><TextBlock Classes="counterLabel" Text="{Binding Source={x:Static res:Strings.PlayLate}, Converter={x:Static conv:TextCase.Upper}}" /><TextBlock Classes="counterValue" Text="{Binding Feedback.Late}" Foreground="{DynamicResource LateBrush}" /></StackPanel>
+              <StackPanel><TextBlock Classes="counterLabel" Text="{Binding Source={x:Static res:Strings.PlayWrong}, Converter={x:Static conv:TextCase.Upper}}" /><TextBlock Classes="counterValue" Text="{Binding Feedback.Wrong}" Foreground="{DynamicResource WrongBrush}" /></StackPanel>
+            </UniformGrid>
+            <!-- Refinement (#29): live accuracy, mean offset and the Perfect streak next to Reset. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
+              <TextBlock Classes="liveStat" Text="{Binding Feedback.AccuracyText}" />
+              <TextBlock Classes="liveStat" Text="{Binding Feedback.OffsetText}" />
+              <TextBlock Classes="liveStat" Text="{Binding Feedback.StreakText}" />
+              <!-- Velocity indicator (#49): the last hit, orange when its dynamic is not the notated one. -->
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding Feedback.VelocityText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <ProgressBar Width="40" Height="6" MinWidth="40" Minimum="0" Maximum="1" Value="{Binding Feedback.VelocityLevel}" Classes="velocity" Classes.off="{Binding Feedback.VelocityOff}" VerticalAlignment="Center" />
+                <TextBlock Classes="liveStat" Classes.off="{Binding Feedback.VelocityOff}" Text="{Binding Feedback.VelocityText}" />
+              </StackPanel>
+              <Button Classes="mock small" Content="{x:Static res:Strings.PlayResetScore}" Command="{Binding Feedback.ResetCommand}" ToolTip.Tip="{Binding ResetScoreTip}" />
+              <Button Classes="mock ghost small" Content="{x:Static res:Strings.PlayHideScore}" Command="{Binding ToggleScoringCommand}" ToolTip.Tip="{Binding ScoringTip}"
+                      IsVisible="{Binding IsPractice}" />
+            </StackPanel>
+          </StackPanel>
+          <!-- Score hidden (#46): feedback only; the coloured notes and wrong hits stay. -->
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" IsVisible="{Binding !ShowsScore}">
+            <TextBlock Text="{x:Static res:Strings.PlayScoreHidden}" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            <Button Classes="mock small" Content="{x:Static res:Strings.PlayShowScore}" Command="{Binding ToggleScoringCommand}" ToolTip.Tip="{Binding ScoringTip}" />
+          </StackPanel>
+        </Grid>
+        <TextBlock Text="{x:Static res:Strings.PlayNoKit}" IsVisible="{Binding !Feedback.HasKit}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MissedBrush}" />
+        <!-- #65: a new practice tempo stretches the backing track first -->
+        <TextBlock Text="{Binding BackingPreparingText}" IsVisible="{Binding Audio.BackingPreparing}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+        <TextBlock Text="{Binding Audio.BackingError}" IsVisible="{Binding Audio.BackingError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="12" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top">
+        <Border Classes="seg">
+          <UniformGrid Rows="1">
+            <!-- Practice / Perform (#40, P): not while a run plays. -->
+            <Button Classes="segItem" Classes.segOn="{Binding IsPractice}" Content="{x:Static res:Strings.PlayPractice}" Command="{Binding PracticeCommand}"
+                    IsEnabled="{Binding !IsPlaying}" ToolTip.Tip="{Binding ModeTip}" />
+            <Button Classes="segItem" Classes.segOn="{Binding IsPerform}" Content="{x:Static res:Strings.PlayPerform}" Command="{Binding PerformCommand}"
+                    IsEnabled="{Binding !IsPlaying}" ToolTip.Tip="{Binding ModeTip}" />
+          </UniformGrid>
+        </Border>
+        <Border Classes="seg">
+          <UniformGrid Rows="1">
+            <Button Classes="segItem" Classes.segOn="{Binding IsPageMode}" Content="{x:Static res:Strings.PlayPage}" Command="{Binding PageModeCommand}" ToolTip.Tip="{Binding ScrollTip}" />
+            <Button Classes="segItem" Classes.segOn="{Binding IsScrollMode}" Content="{x:Static res:Strings.PlayScroll}" Command="{Binding ScrollModeCommand}" ToolTip.Tip="{Binding ScrollTip}" />
+          </UniformGrid>
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0" VerticalAlignment="Top">
+        <Button Classes="mock" Command="{Binding TogglePopOutCommand}" ToolTip.Tip="{Binding PopOutTip}">
+          <TextBlock Classes="icon" Text="&#xE8A7;" />
+        </Button>
+        <Button Classes="mock" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{x:Static res:Strings.PlaySettingsTip}">
+          <TextBlock Classes="icon" Text="&#xE713;" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Practice toolbar -->
+    <Border DockPanel.Dock="Bottom" Classes="card" Padding="16,12" Margin="0,12,0,0">
+      <DockPanel>
+      <!-- Mixer (#108): a button in the lower right that unfolds channel strips like the Windows volume mixer. -->
+      <views:MixerControl DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" DataContext="{Binding Mixer}" Tip="{Binding $parent[UserControl].((vm:PlayPageViewModel)DataContext).MixerTip}" />
+      <WrapPanel ItemSpacing="16" LineSpacing="8">
+        <Button Classes="playButton" Command="{Binding PlayStopCommand}" ToolTip.Tip="{Binding PlayTip}">
+          <Panel>
+            <TextBlock Text="▶" IsVisible="{Binding !IsPlaying}" Margin="3,0,0,0" />
+            <TextBlock Text="■" IsVisible="{Binding ShowsStop}" />
+            <TextBlock Text="❚❚" IsVisible="{Binding ShowsPause}" FontSize="16" />
+          </Panel>
+        </Button>
+        <Button Classes="mock" Command="{Binding RestartCommand}" ToolTip.Tip="{Binding RestartTip}" VerticalAlignment="Center" IsEnabled="{Binding CanChangeTempo}">
+          <TextBlock Text="⏮" />
+        </Button>
+        <!-- #152: the mouse way of holding Space in Practice: the run ends and its summary shows -->
+        <Button Classes="mock" Command="{Binding FinishCommand}" ToolTip.Tip="{x:Static res:Strings.PlayFinishTip}" ToolTip.ShowOnDisabled="True" VerticalAlignment="Center"
+                IsVisible="{Binding IsPractice}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="⏹" /><TextBlock Text="{x:Static res:Strings.PlayFinish}" /></StackPanel>
+        </Button>
+        <!-- Perform (#40): how to stop without stopping by accident. -->
+        <StackPanel VerticalAlignment="Center" IsVisible="{Binding IsPerform}" MaxWidth="200">
+          <TextBlock Text="{x:Static res:Strings.PlayHoldToStop}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !IsHolding}" />
+          <TextBlock Text="{x:Static res:Strings.PlayHolding}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource MissedBrush}" IsVisible="{Binding IsHolding}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" MinWidth="110">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayPositionLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource InkBrush}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayTempoLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock small" Content="−" Command="{Binding TempoDownCommand}" ToolTip.Tip="{Binding TempoDownTip}" IsEnabled="{Binding CanChangeTempo}" />
+            <!-- Type the tempo (#116): Enter applies it and gives the keys back to the play view, Esc restores it, ↑ / ↓ step by 1. -->
+            <TextBox x:Name="BpmBox" Text="{Binding BpmText}" FontSize="20" FontWeight="Bold" Width="64" Height="{DynamicResource ControlHeight}" MinHeight="0" Padding="4,0"
+                     TextAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" MaxLength="3"
+                     KeyDown="BpmBoxKeyDown" LostFocus="BpmBoxLostFocus" IsReadOnly="{Binding IsPerform}" ToolTip.Tip="{x:Static res:Strings.PlayTempoBoxTip}"
+                     AutomationProperties.Name="{x:Static res:Strings.PlayTempoLabel}" />
+            <Button Classes="mock small" Content="+" Command="{Binding TempoUpCommand}" ToolTip.Tip="{Binding TempoUpTip}" IsEnabled="{Binding CanChangeTempo}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="BPM" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+              <TextBlock Text="{Binding PercentText}" FontSize="11" Foreground="{DynamicResource MutedBrush}" ToolTip.Tip="{Binding GoalTip}" />
+            </StackPanel>
+          </StackPanel>
+          <!-- #190: the backing track being stretched for this tempo; the slot keeps its height so nothing moves -->
+          <Panel Height="4" Margin="0,4,0,0">
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Audio.BackingProgress}" MinHeight="4" Height="4" IsVisible="{Binding Audio.BackingPreparing}"
+                         ToolTip.Tip="{Binding BackingPreparingText}" />
+          </Panel>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <!-- The beat light (visual metronome) next to the label (#104). -->
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayMetronomeLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+            <Ellipse Classes="pulse" Classes.beat="{Binding Pulse, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:BeatPulse.Beat}}"
+                     Classes.accent="{Binding Pulse, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:BeatPulse.Accent}}"
+                     Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,0,4" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ToggleSwitch IsChecked="{Binding MetronomeOn}" OnContent="" OffContent="" ToolTip.Tip="{Binding MetronomeTip}" Margin="0,-6,-16,-6" />
+            <!-- #189: each cycle button is as wide as its longest label (all of them stacked, invisible), so a click moves nothing -->
+            <Button Classes="mock small" Command="{Binding CycleSubdivisionCommand}">
+              <Panel>
+                <ItemsControl Classes="widest" ItemsSource="{Binding SubdivisionLabels}" />
+                <TextBlock Text="{Binding SubdivisionLabel}" HorizontalAlignment="Center" />
+              </Panel>
+            </Button>
+            <Button Classes="mock small" Command="{Binding CycleCountInCommand}">
+              <Panel>
+                <ItemsControl Classes="widest" ItemsSource="{Binding CountInLabels}" />
+                <TextBlock Text="{Binding CountInLabel}" HorizontalAlignment="Center" />
+              </Panel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+        <!-- Loop (#41): the button shows the loop and opens its menu (sections, count-in); drag over bars in the notation, A / B, L. -->
+        <StackPanel VerticalAlignment="Center" IsEnabled="{Binding IsPractice}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayLoopLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock small" Classes.on="{Binding IsLoopOn}" Content="{Binding LoopText}" ToolTip.Tip="{Binding LoopTip}">
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft">
+                  <StackPanel Spacing="8" Width="280">
+                    <Button Classes="mock small" Content="{x:Static res:Strings.PlayLoopOff}" Command="{Binding LoopOffCommand}" IsEnabled="{Binding IsLoopOn}" />
+                    <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayLoopSections}, Converter={x:Static conv:TextCase.Upper}}" />
+                    <TextBlock Text="{x:Static res:Strings.PlayLoopNoSections}" FontSize="12" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasSections}" />
+                    <ItemsControl ItemsSource="{Binding LoopSections}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LoopChoice">
+                          <Button Classes="mock small" Margin="0,0,6,6" Content="{Binding Label}"
+                                  Command="{Binding $parent[UserControl].((vm:PlayPageViewModel)DataContext).LoopSectionCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{x:Static res:Strings.PlayLoopHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                    <CheckBox IsChecked="{Binding Playback.CountInEveryLoop}" Content="{x:Static res:Strings.PlayLoopCountIn}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock Text="{Binding LoopRoundText}" IsVisible="{Binding ShowsScore}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+        <!-- Tempo trainer (#42): the button shows the rule and opens its menu; T switches it on and off. -->
+        <StackPanel VerticalAlignment="Center" IsEnabled="{Binding IsPractice}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayTempoTrainerLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock small" Classes.on="{Binding IsTrainerOn}" Content="{Binding TrainerText}" ToolTip.Tip="{Binding TempoTrainerTip}">
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft">
+                  <StackPanel Spacing="10" Width="300">
+                    <Border Classes="seg" HorizontalAlignment="Left">
+                      <UniformGrid Rows="1">
+                        <Button Classes="segItem" Classes.segOn="{Binding !IsTrainerOn}" Content="{x:Static res:Strings.PlayTempoTrainerOff}"
+                                Command="{Binding SetTrainerModeCommand}" CommandParameter="{x:Static practice:TempoTrainerMode.Off}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsTrainerStep}" Content="{x:Static res:Strings.PlayTrainerModeStep}"
+                                Command="{Binding SetTrainerModeCommand}" CommandParameter="{x:Static practice:TempoTrainerMode.Step}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsTrainerBurst}" Content="{x:Static res:Strings.PlayTrainerModeBurst}"
+                                Command="{Binding SetTrainerModeCommand}" CommandParameter="{x:Static practice:TempoTrainerMode.Burst}" />
+                      </UniformGrid>
+                    </Border>
+                    <Grid ColumnDefinitions="*,110" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="{x:Static res:Strings.PlayTrainerStart}" VerticalAlignment="Center" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Column="1" Value="{Binding TrainerStartBpm}" Minimum="{Binding TrainerMinBpm}" Maximum="{Binding TrainerMaxBpm}" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.PlayTrainerTarget}" VerticalAlignment="Center" />
+                      <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding TrainerTargetBpm}" Minimum="{Binding TrainerMinBpm}" Maximum="{Binding TrainerMaxBpm}" Increment="1" FormatString="0" />
+                      <TextBlock Grid.Row="2" Text="{x:Static res:Strings.PlayTrainerStepBy}" VerticalAlignment="Center" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Playback.TrainerStepBpm}" Minimum="1" Maximum="20" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="3" Text="{x:Static res:Strings.PlayTrainerCleanLoops}" VerticalAlignment="Center" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding Playback.TrainerCleanLoops}" Minimum="1" Maximum="10" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="4" Text="{x:Static res:Strings.PlayTrainerSlowDown}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding Playback.TrainerSlowDownBpm}" Minimum="0" Maximum="20" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="6" Text="{x:Static res:Strings.PlayTrainerCleanPerfect}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Row="6" Grid.Column="1" Value="{Binding Playback.TrainerCleanPerfectPercent}" Minimum="0" Maximum="100" Increment="5" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="5" Text="{x:Static res:Strings.PlayTrainerFailedLoops}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsTrainerStep}" />
+                      <NumericUpDown Grid.Row="5" Grid.Column="1" Value="{Binding Playback.TrainerFailedLoops}" Minimum="1" Maximum="50" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerStep}" />
+                      <TextBlock Grid.Row="7" Text="{x:Static res:Strings.PlayTrainerBurstPercent}" VerticalAlignment="Center" IsVisible="{Binding IsTrainerBurst}" />
+                      <NumericUpDown Grid.Row="7" Grid.Column="1" Value="{Binding Playback.TrainerBurstPercent}" Minimum="1" Maximum="50" Increment="1" FormatString="0" IsVisible="{Binding IsTrainerBurst}" />
+                    </Grid>
+                    <TextBlock Text="{x:Static res:Strings.PlayTrainerHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock Text="{Binding TrainerStatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+        <!-- Wait mode (#43): W; while it waits, the pads of the chord are named next to the switch. -->
+        <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding WaitModeTip}" Background="Transparent" IsEnabled="{Binding IsPractice}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayWaitModeLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ToggleSwitch IsChecked="{Binding WaitMode}" OnContent="" OffContent="" Margin="0,-6,-16,-6" />
+            <TextBlock Text="{Binding WaitText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+        <!-- Gap click (#44): the button shows the pattern and opens its menu; G switches it on and off. -->
+        <StackPanel VerticalAlignment="Center" IsEnabled="{Binding IsPractice}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayGapClickLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock small" Classes.on="{Binding IsGapOn}" Content="{Binding GapText}" ToolTip.Tip="{Binding GapClickTip}">
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft">
+                  <StackPanel Spacing="10" Width="360">
+                    <Border Classes="seg" HorizontalAlignment="Left">
+                      <UniformGrid Rows="1">
+                        <Button Classes="segItem" Classes.segOn="{Binding !IsGapOn}" Content="{x:Static res:Strings.PlayTempoTrainerOff}"
+                                Command="{Binding SetGapModeCommand}" CommandParameter="{x:Static practice:GapClickMode.Off}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsGapPattern}" Content="{x:Static res:Strings.PlayGapModePattern}"
+                                Command="{Binding SetGapModeCommand}" CommandParameter="{x:Static practice:GapClickMode.Pattern}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsGapRandom}" Content="{x:Static res:Strings.PlayGapModeRandom}"
+                                Command="{Binding SetGapModeCommand}" CommandParameter="{x:Static practice:GapClickMode.Random}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsGapProgressive}" Content="{x:Static res:Strings.PlayGapModeProgressive}"
+                                Command="{Binding SetGapModeCommand}" CommandParameter="{x:Static practice:GapClickMode.Progressive}" />
+                        <Button Classes="segItem" Classes.segOn="{Binding IsGapBeats}" Content="{x:Static res:Strings.PlayGapModeBeats}"
+                                Command="{Binding SetGapModeCommand}" CommandParameter="{x:Static practice:GapClickMode.Beats}" />
+                      </UniformGrid>
+                    </Border>
+                    <Grid ColumnDefinitions="*,110" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="{x:Static res:Strings.PlayGapBarsOn}" VerticalAlignment="Center" IsVisible="{Binding IsGapPattern}" />
+                      <NumericUpDown Grid.Column="1" Value="{Binding Playback.GapBarsOn}" Minimum="1" Maximum="16" Increment="1" FormatString="0" IsVisible="{Binding IsGapPattern}" />
+                      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.PlayGapBarsOff}" VerticalAlignment="Center" IsVisible="{Binding IsGapPattern}" />
+                      <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Playback.GapBarsOff}" Minimum="1" Maximum="16" Increment="1" FormatString="0" IsVisible="{Binding IsGapPattern}" />
+                      <TextBlock Grid.Row="2" Text="{x:Static res:Strings.PlayGapRandomPercent}" VerticalAlignment="Center" IsVisible="{Binding IsGapRandom}" />
+                      <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Playback.GapRandomPercent}" Minimum="5" Maximum="95" Increment="5" FormatString="0" IsVisible="{Binding IsGapRandom}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsGapBeats}">
+                      <TextBlock Text="{x:Static res:Strings.PlayGapClickOn}" VerticalAlignment="Center" />
+                      <Border Classes="seg">
+                        <UniformGrid Rows="1">
+                          <Button Classes="segItem" Classes.segOn="{Binding Playback.GapBeats, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static practice:GapBeats.TwoAndFour}}"
+                                  Content="{x:Static res:Strings.PlayGapTwoFour}" Command="{Binding SetGapBeatsCommand}" CommandParameter="{x:Static practice:GapBeats.TwoAndFour}" />
+                          <Button Classes="segItem" Classes.segOn="{Binding Playback.GapBeats, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static practice:GapBeats.One}}"
+                                  Content="{x:Static res:Strings.PlayGapOne}" Command="{Binding SetGapBeatsCommand}" CommandParameter="{x:Static practice:GapBeats.One}" />
+                          <Button Classes="segItem" Classes.segOn="{Binding Playback.GapBeats, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static practice:GapBeats.OneAndThree}}"
+                                  Content="{x:Static res:Strings.PlayGapOneThree}" Command="{Binding SetGapBeatsCommand}" CommandParameter="{x:Static practice:GapBeats.OneAndThree}" />
+                        </UniformGrid>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{x:Static res:Strings.PlayGapHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <TextBlock Text="{Binding GapStatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+        <!-- Scroll speed (#45): how wide the bars of the scrolling staff are. -->
+        <StackPanel VerticalAlignment="Center" IsVisible="{Binding IsScrollMode}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayScrollSpeedLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <Border Classes="seg">
+            <UniformGrid Rows="1">
+              <Button Classes="segItem" Classes.segOn="{Binding IsScrollCompact}" Content="{x:Static res:Strings.PlayScrollCompact}" Command="{Binding SetScrollSpeedCommand}" CommandParameter="{x:Static svc:ScrollSpeed.Compact}" />
+              <Button Classes="segItem" Classes.segOn="{Binding IsScrollNormal}" Content="{x:Static res:Strings.PlayScrollNormal}" Command="{Binding SetScrollSpeedCommand}" CommandParameter="{x:Static svc:ScrollSpeed.Normal}" />
+              <Button Classes="segItem" Classes.segOn="{Binding IsScrollWide}" Content="{x:Static res:Strings.PlayScrollWide}" Command="{Binding SetScrollSpeedCommand}" CommandParameter="{x:Static svc:ScrollSpeed.Wide}" />
+            </UniformGrid>
+          </Border>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding DifficultyTip}" Background="Transparent">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayDifficultyLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <!-- #31: one global choice, also in Settings → Practice; D cycles it. Perform is always judged at Pro (#40). -->
+          <TextBlock Text="{Binding DifficultyText}" IsVisible="{Binding IsPerform}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource InkBrush}" Margin="0,4,0,0" />
+          <Border Classes="seg" IsVisible="{Binding IsPractice}">
+            <ItemsControl ItemsSource="{Binding Difficulty.Options}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DifficultyOption">
+                  <Button Classes="segItem" Classes.segOn="{Binding IsSelected}" Content="{Binding Label}" ToolTip.Tip="{Binding Windows}"
+                          Command="{Binding $parent[UserControl].((vm:PlayPageViewModel)DataContext).Difficulty.SelectCommand}" CommandParameter="{Binding Difficulty}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+        <!-- Strictness (#47): lenient groups vs strict pads, for the practice type of the item (techniques strict, songs lenient by default). -->
+        <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding StrictnessTip}" Background="Transparent" IsEnabled="{Binding IsPractice}">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.PlayStrictnessLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+          <Border Classes="seg">
+            <UniformGrid Rows="1">
+              <Button Classes="segItem" Classes.segOn="{Binding IsLenient}" Content="{x:Static res:Strings.PlayLenient}" ToolTip.Tip="{x:Static res:Strings.PlayLenientTip}"
+                      Command="{Binding SetStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Lenient}" />
+              <Button Classes="segItem" Classes.segOn="{Binding IsStrict}" Content="{x:Static res:Strings.PlayStrict}" ToolTip.Tip="{x:Static res:Strings.PlayStrictTip}"
+                      Command="{Binding SetStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Strict}" />
+            </UniformGrid>
+          </Border>
+        </StackPanel>
+      </WrapPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Scroll mode (#45, mockup 02): the song's sections as a timeline with the position (built in code-behind). -->
+    <Panel x:Name="TimelinePanel" DockPanel.Dock="Top" Height="30" Margin="0,0,0,10" IsVisible="{Binding ShowsTimeline}">
+      <Grid x:Name="TimelineStrip" />
+      <Canvas IsHitTestVisible="False">
+        <Border x:Name="TimelineMarker" Width="3" Height="30" Background="{DynamicResource AccentBrush}" />
+      </Canvas>
+    </Panel>
+
+    <!-- The page: notation, the cursor on top; pages flip when the last system starts (owner, #22). In scroll mode one staff
+         scrolls past the play line. -->
+    <Border Classes="card" Background="{DynamicResource PaperBrush}" Padding="16,10">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" IsVisible="{Binding IsScrollMode}">
+          <Border DockPanel.Dock="Right" Padding="10,3" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}"
+                  IsVisible="{Binding NextSectionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding NextSectionText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+          </Border>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border BorderBrush="{DynamicResource MutedBrush}" BorderThickness="1.5" Padding="10,2" IsVisible="{Binding CurrentSectionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding CurrentSectionText}" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" />
+          </Border>
+          <TextBlock Text="{Binding BpmText, StringFormat='♩ = {0} BPM'}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+          <TextBlock Text="{Binding PercentText}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+        </StackPanel>
+        </DockPanel>
+        <Panel DockPanel.Dock="Top">
+          <!-- #152: a paused Practice run, and Space held to finish it -->
+          <TextBlock Text="{x:Static res:Strings.PlayPaused}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Left"
+                     IsVisible="{Binding ShowsPausedHint}" />
+          <TextBlock Text="{x:Static res:Strings.PlayHoldingFinish}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Left"
+                     IsVisible="{Binding ShowsFinishHold}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" IsVisible="{Binding IsPageMode}">
+          <StackPanel Orientation="Horizontal" Spacing="4"><Ellipse Width="8" Height="8" Fill="{DynamicResource PerfectBrush}" VerticalAlignment="Center" /><TextBlock Text="{x:Static res:Strings.PlayPerfect}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="◀" FontSize="10" Foreground="{DynamicResource EarlyBrush}" VerticalAlignment="Center" /><TextBlock Text="{x:Static res:Strings.PlayEarly}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="{x:Static res:Strings.PlayLate}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="▶" FontSize="10" Foreground="{DynamicResource LateBrush}" VerticalAlignment="Center" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4"><Ellipse Width="8" Height="8" Fill="{DynamicResource MissedBrush}" VerticalAlignment="Center" /><TextBlock Text="{x:Static res:Strings.PlayMissed}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4"><Ellipse Width="8" Height="8" Fill="{DynamicResource WrongBrush}" VerticalAlignment="Center" /><TextBlock Text="{x:Static res:Strings.PlayWrong}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /></StackPanel>
+          <TextBlock Text="{x:Static res:Strings.PlayHoverHint}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+        </StackPanel>
+        </Panel>
+        <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Panel>
+            <ctl:NotationView x:Name="Notation" UsesFeedbackPalette="True" Song="{Binding Song}" Sticking="{Binding Notation.Sticking}" LoopMeasures="{Binding LoopMeasures}" Zoom="{Binding ScrollZoom}" />
+            <!-- #162: how hard each note was played, at the right end of the row being played -->
+            <ctl:StrengthLane x:Name="Strength" />
+            <Canvas IsHitTestVisible="False">
+              <Border x:Name="PlayCursor" Width="6" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.85" IsVisible="False" />
+            </Canvas>
+          </Panel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+
+  <!-- Run summary (#30, mockup 04): over the play view after a run with hits. Space = Retry, Esc = back to the coloured notes. -->
+  <ScrollViewer IsVisible="{Binding ShowsSummary}" Background="{DynamicResource BackgroundBrush}">
+    <DockPanel DataContext="{Binding Summary}" x:DataType="vm:RunSummaryViewModel" Margin="24,16">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+        <!-- The grade of a Perform run (#40) -->
+        <Border Classes="grade" Tag="{Binding GradeText}" IsVisible="{Binding HasGrade}" Padding="14,2" Margin="0,0,16,0" CornerRadius="10"
+                BorderThickness="3" ToolTip.Tip="{x:Static res:Strings.LibraryGradeTip}">
+          <StackPanel>
+            <TextBlock Text="{Binding GradeText}" FontSize="36" />
+            <TextBlock Text="{x:Static res:Strings.SummaryGrade}" FontSize="10" FontWeight="Normal" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="{x:Static res:Strings.SummaryTitle}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            <Border Classes="badge" Classes.technique="{Binding IsTechnique}" IsVisible="{Binding HasType}" VerticalAlignment="Center">
+              <TextBlock Text="{Binding TypeText}" />
+            </Border>
+            <TextBlock Text="{Binding Subtitle}" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+          <!-- #51: the scores behind the grade -->
+          <TextBlock Text="{Binding PerformText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding HasGrade}"
+                     ToolTip.Tip="{x:Static res:Strings.PerformGradeTip}" />
+          <!-- #113: another preset after the last runs on this one -->
+          <Border IsVisible="{Binding HasSuggestion}" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                  CornerRadius="8" Padding="12,6" Margin="0,4,0,0" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="{Binding Suggestion.Text, FallbackValue=''}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="760" />
+              <Button Classes="mock small" Content="{Binding Suggestion.ButtonText, FallbackValue=''}" Command="{Binding TakeSuggestionCommand}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top">
+          <Button Classes="mock" Command="{Binding LibraryCommand}">
+            <TextBlock><Run Text="← " /><Run Text="{Binding $parent[UserControl].((vm:PlayPageViewModel)DataContext).BackText}" /></TextBlock>
+          </Button>
+          <Button Classes="mock" Content="{x:Static res:Strings.SummaryBack}" Command="{Binding CloseCommand}" ToolTip.Tip="Esc" />
+          <Button Classes="mock" Content="{x:Static res:Strings.SummaryWorstBars}" Command="{Binding PractiseWorstCommand}" ToolTip.Tip="{Binding WorstBarsTip}" ToolTip.ShowOnDisabled="True" />
+          <Button Classes="mock primary" Command="{Binding RetryCommand}" ToolTip.Tip="Space">
+            <TextBlock><Run Text="↻ " /><Run Text="{x:Static res:Strings.SummaryRetry}" /></TextBlock>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Grid x:Name="SummaryGrid" DockPanel.Dock="Top" ColumnDefinitions="330,16,*,16,400" VerticalAlignment="Top">
+        <!-- Accuracy, scores, counts -->
+        <Border Classes="card" Padding="20">
+          <StackPanel Spacing="10">
+            <Panel Width="180" Height="180" HorizontalAlignment="Center" Margin="0,4,0,12">
+              <Ellipse Stroke="{DynamicResource LineBrush}" StrokeThickness="16" Margin="8" />
+              <Arc Classes="accuracy" Tag="{Binding AccuracyGrade}" StrokeThickness="16" Margin="8" StartAngle="-90" SweepAngle="{Binding Sweep}" StrokeLineCap="Round" />
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="{Binding AccuracyText}" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Text="{Binding AccuracyLabel}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+              </StackPanel>
+            </Panel>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Classes="stats">
+              <TextBlock Text="{x:Static res:Strings.SummaryTimingScore}" />
+              <TextBlock Grid.Column="1" Classes="value" Text="{Binding ScoreText}" />
+              <TextBlock Grid.Row="1" Text="{x:Static res:Strings.SummaryDynamicsScore}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding DynamicsScoreText}" ToolTip.Tip="{Binding DynamicsTip}" />
+              <TextBlock Grid.Row="2" Text="{x:Static res:Strings.SummaryMeanOffset}" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Classes.rushing="{Binding IsRushing}" Classes.dragging="{Binding IsDragging}" Text="{Binding MeanText}" />
+              <TextBlock Grid.Row="3" Text="{x:Static res:Strings.SummarySpread}" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{Binding SpreadText}" />
+              <TextBlock Grid.Row="4" Text="{x:Static res:Strings.SummaryNotesHits}" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" Text="{Binding NotesText}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="5" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.PlayPerfect}"><Ellipse Width="9" Height="9" Fill="{DynamicResource PerfectBrush}" VerticalAlignment="Center" /><TextBlock Classes="count" Text="{Binding Perfect}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.PlayEarly}"><Ellipse Width="9" Height="9" Fill="{DynamicResource EarlyBrush}" VerticalAlignment="Center" /><TextBlock Classes="count" Text="{Binding Early}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.PlayLate}"><Ellipse Width="9" Height="9" Fill="{DynamicResource LateBrush}" VerticalAlignment="Center" /><TextBlock Classes="count" Text="{Binding Late}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.PlayMissed}"><Ellipse Width="9" Height="9" Fill="{DynamicResource MissedBrush}" VerticalAlignment="Center" /><TextBlock Classes="count" Text="{Binding Missed}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" Background="Transparent" ToolTip.Tip="{x:Static res:Strings.PlayWrong}"><Ellipse Width="9" Height="9" Fill="{DynamicResource WrongBrush}" VerticalAlignment="Center" /><TextBlock Classes="count" Text="{Binding Wrong}" /></StackPanel>
+            </StackPanel>
+            <!-- #53: the pass rule at the run's tempo (mockup 04) -->
+            <Border Classes="passCard" Classes.reached="{Binding Pass.Reached, FallbackValue=False}" IsVisible="{Binding HasPass}" CornerRadius="8" Padding="12,10" Margin="0,8,0,0">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Pass.Title, FallbackValue=''}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Text="{Binding Pass.Detail, FallbackValue=''}" FontSize="12" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                <ProgressBar Minimum="0" Maximum="1" Value="{Binding Pass.Share, FallbackValue=0}" Height="6" MinWidth="0" Classes="velocity" />
+                <TextBlock Text="{Binding Pass.Progress, FallbackValue=''}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Timing distribution: 5 ms bins, the Perfect window shaded, the mean as a line -->
+        <Border Grid.Column="2" Classes="card" Padding="20">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryTiming}" />
+            <!-- #58: all hits or one instrument group -->
+              <ListBox Classes="seg" HorizontalAlignment="Left" ItemsSource="{Binding HistogramTabs}" SelectedItem="{Binding SelectedTab}" IsVisible="{Binding HasHistogramTabs}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:HistogramTab">
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            <!-- #155: as wide as the card; the view reports the width, the view model places everything for it -->
+            <Panel x:Name="SummaryChartHost" Height="210">
+              <Canvas Width="{Binding ChartWidth}" Height="210" HorizontalAlignment="Left">
+                <Border Canvas.Left="{Binding PerfectBandLeft}" Canvas.Top="20" Width="{Binding PerfectBandWidth}" Height="170" Classes="band" />
+                <Border Canvas.Left="{Binding ZeroX}" Canvas.Top="20" Width="1" Height="170" Background="{DynamicResource MutedBrush}" Opacity="0.6" />
+              </Canvas>
+              <ItemsControl ItemsSource="{Binding Bars}" Width="{Binding ChartWidth}" HorizontalAlignment="Left" Height="170" Margin="0,20,0,20">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:HistogramBar">
+                    <Border Classes="bar" Classes.perfect="{Binding IsPerfect}" Classes.early="{Binding IsEarly}" Classes.late="{Binding IsLate}"
+                            Height="{Binding Height}" VerticalAlignment="Bottom" Margin="1.5,0" CornerRadius="2,2,0,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Canvas Width="{Binding ChartWidth}" Height="210" HorizontalAlignment="Left">
+                <Border Canvas.Left="{Binding MeanX}" Canvas.Top="20" Width="2" Height="170" Margin="-1,0,0,0" Background="{DynamicResource InkBrush}" IsVisible="{Binding HasMean}" />
+                <TextBlock Canvas.Left="{Binding MeanX}" Canvas.Top="0" Margin="4,0,0,0" Text="{Binding MeanLabel}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+              </Canvas>
+              <ItemsControl ItemsSource="{Binding HistogramAxis}" Width="{Binding ChartWidth}" HorizontalAlignment="Left">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><Canvas Height="210" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DriftMark">
+                    <Canvas>
+                      <TextBlock Canvas.Left="{Binding X}" Canvas.Top="194" Width="40" Margin="-20,0,0,0" TextAlignment="Center" Classes="axis" Text="{Binding Label}" />
+                    </Canvas>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Panel>
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+              <TextBlock Classes="axis" Foreground="{DynamicResource EarlyBrush}" Text="{x:Static res:Strings.SummaryEarly}" />
+              <TextBlock Classes="axis" Text="ms" />
+              <TextBlock Classes="axis" Foreground="{DynamicResource LateBrush}" Text="{x:Static res:Strings.SummaryLate}" />
+            </StackPanel>
+            <!-- #58: the mean offset per played bar over the run, a mark where a loop round starts -->
+            <StackPanel Spacing="6" Margin="0,10,0,0" IsVisible="{Binding HasDrift}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryDriftTitle}" />
+                <TextBlock Grid.Column="1" Classes="axis" Text="{x:Static res:Strings.SummaryDriftAxis}" VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="30,*">
+                <Canvas Width="30" Height="160">
+                  <TextBlock Canvas.Top="-6" Classes="axis" Text="{Binding DriftTopLabel}" />
+                  <TextBlock Canvas.Top="64" Classes="axis" Text="0" />
+                  <TextBlock Canvas.Top="134" Classes="axis" Text="{Binding DriftBottomLabel}" />
+                </Canvas>
+                <Canvas Grid.Column="1" Width="{Binding DriftWidth}" Height="160" HorizontalAlignment="Left">
+                  <Border Width="{Binding DriftWidth}" Height="140" Classes="band" />
+                  <Border Canvas.Top="70" Width="{Binding DriftWidth}" Height="1" ClipToBounds="True">
+                    <Line StartPoint="0,0.5" EndPoint="4000,0.5" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1" StrokeDashArray="3,3" />
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding DriftMarks}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><Canvas Height="160" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DriftMark">
+                        <Canvas>
+                          <Border Canvas.Left="{Binding X}" Width="1" Height="140" Background="{DynamicResource LineBrush}" />
+                          <TextBlock Canvas.Left="{Binding X}" Canvas.Top="142" Margin="2,0,0,0" Classes="axis" Text="{Binding Label}" />
+                        </Canvas>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Path Data="{Binding DriftPath}" Stroke="{DynamicResource EarlyBrush}" StrokeThickness="2" StrokeJoin="Round" />
+                </Canvas>
+              </Grid>
+              <TextBlock Text="{Binding DriftText}" FontSize="12" Foreground="{DynamicResource EarlyBrush}" HorizontalAlignment="Right" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Per instrument group and today's runs -->
+        <Border Grid.Column="4" Classes="card" Padding="20">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryPerInstrument}" />
+            <Grid ColumnDefinitions="*,130,50,36,Auto">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.SummaryInstrument}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="1" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.SummaryAccuracyColumn}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="2" Classes="fieldLabel" HorizontalAlignment="Right" Text="{Binding Source={x:Static res:Strings.SummaryMeanColumn}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="3" Classes="fieldLabel" HorizontalAlignment="Right" Text="{Binding Source={x:Static res:Strings.SummarySdColumn}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="4" Classes="fieldLabel velocityCol" Width="64" HorizontalAlignment="Right" TextAlignment="Right" Text="{Binding Source={x:Static res:Strings.SummaryVelocityColumn}, Converter={x:Static conv:TextCase.Upper}}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GroupRow">
+                  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,8">
+                    <Grid ColumnDefinitions="*,130,50,36,Auto">
+                      <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource InkBrush}" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Border Classes="groupBar" Classes.weak="{Binding IsWeak}" Width="{Binding BarWidth}" Height="6" CornerRadius="3" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding AccuracyText}" FontSize="13" Foreground="{DynamicResource InkBrush}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="value" Classes.rushing="{Binding IsRushing}" Text="{Binding MeanText}" />
+                      <TextBlock Grid.Column="3" Classes="value" Text="{Binding SpreadText}" />
+                      <TextBlock Grid.Column="4" Classes="value velocityCol" Width="64" TextAlignment="Right" Text="{Binding VelocityText}" Classes.uneven="{Binding IsUneven}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- #49: how far the accents and ghost notes stood out -->
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryDynamicsTitle}" Margin="0,14,0,0" IsVisible="{Binding HasDynamics}" />
+            <TextBlock Text="{Binding DynamicsText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding HasDynamics}" />
+            <!-- #50: flams, drags and buzz rolls -->
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryOrnamentsTitle}" Margin="0,14,0,0" IsVisible="{Binding HasOrnaments}" />
+            <TextBlock Text="{Binding OrnamentsText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding HasOrnaments}" />
+            <!-- #48: the hi-hat warning of lenient judging -->
+            <TextBlock Text="{Binding HiHatText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource LateBrush}" Margin="0,10,0,0" IsVisible="{Binding HasHiHatWarning}" />
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryGapTitle}" Margin="0,14,0,0" IsVisible="{Binding HasGap}" />
+            <TextBlock Text="{Binding GapText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding HasGap}" />
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryLoopsTitle}" Margin="0,14,0,0" IsVisible="{Binding HasLoops}" />
+            <TextBlock Text="{Binding LoopsText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding HasLoops}" />
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryTodayTitle}" Margin="0,14,0,0" />
+            <TextBlock Text="{Binding TodayText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" />
+            <!-- #58: what stood out, strongest first -->
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryInsightsTitle}" Margin="0,14,0,0" />
+            <TextBlock Text="{x:Static res:Strings.SummaryInsightsNone}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasInsights}" />
+            <ItemsControl ItemsSource="{Binding Insights}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InsightRow">
+                  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                    <Grid ColumnDefinitions="28,*" ColumnSpacing="8">
+                      <Border Classes="insightIcon" Classes.warning="{Binding IsWarning}" Width="26" Height="26" CornerRadius="6" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Icon}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" />
+                      </Border>
+                      <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}">
+                        <Run Text="{Binding Bold}" FontWeight="SemiBold" /><Run Text="{Binding Rest}" />
+                      </TextBlock>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- #58: the worst bars with their notes coloured as played last -->
+      <Border Classes="card" Padding="20" Margin="0,16,0,0" VerticalAlignment="Top" IsVisible="{Binding HasWorstBars}">
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16">
+          <StackPanel VerticalAlignment="Center" Spacing="4">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.SummaryWorstBarsTitle}" />
+            <TextBlock Text="{Binding WorstBarsHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+          </StackPanel>
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding WorstBars}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Rows="1" Columns="3" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:WorstBarRow">
+                <Button Classes="worstBar" Margin="0,0,12,0" Padding="8,4,8,6" CornerRadius="8" BorderThickness="2" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Command="{Binding $parent[ItemsControl].((vm:RunSummaryViewModel)DataContext).PractiseWorstBarCommand}"
+                        CommandParameter="{Binding}">
+                  <StackPanel Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MissedBrush}" />
+                    </Grid>
+                    <Border Background="{DynamicResource PaperBrush}" ClipToBounds="True" Height="130">
+                      <ctl:NotationView Song="{Binding Song}" Zoom="0.75" BarsPerRow="1" JudgedHeads="{Binding Heads}" OffTimeHeads="{Binding OffTimeHeads}"
+                                        UsesFeedbackPalette="True" IsHitTestVisible="False" />
+                    </Border>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+    </DockPanel>
+  </ScrollViewer>
+  </Panel>
+</UserControl>

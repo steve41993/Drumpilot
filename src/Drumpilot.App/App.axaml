@@ -1,0 +1,61 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:views="using:Drumpilot.App.Views"
+             x:Class="Drumpilot.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Drumpilot/Styles/Theme.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Drumpilot/Styles/Controls.axaml" />
+  </Application.Styles>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:LibraryPageViewModel">
+      <views:LibraryPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AlignPageViewModel">
+      <views:AlignPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DrumlessAlignPageViewModel">
+      <views:DrumlessAlignPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:StatisticsPageViewModel">
+      <views:StatisticsPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AboutPageViewModel">
+      <views:AboutPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HelpPageViewModel">
+      <views:HelpPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MetronomePageViewModel">
+      <views:MetronomePageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CoursesPageViewModel">
+      <views:CoursesPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlaceholderPageViewModel">
+      <views:PlaceholderPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:EditorPageViewModel">
+      <views:EditorPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsPageViewModel">
+      <views:SettingsPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlayPageViewModel">
+      <views:PlayPageView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ImportPageViewModel">
+      <views:ImportPageView />
+    </DataTemplate>
+  </Application.DataTemplates>
+</Application>

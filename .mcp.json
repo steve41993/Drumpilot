@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "drumpilot": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "tools\\\\run-mcp.cmd"]
+    }
+  }
+}

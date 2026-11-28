@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Version must match Drumpilot.Notation (central package management of the main solution). -->
+    <PackageReference Include="AlphaTab" Version="1.8.4" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+    <!-- Virtual members stay protected, so they can be overridden normally. -->
+    <Publicize Include="AlphaTab" IncludeVirtualMembers="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Drumpilot.Notation\Drumpilot.Notation.csproj" />
+  </ItemGroup>
+</Project>

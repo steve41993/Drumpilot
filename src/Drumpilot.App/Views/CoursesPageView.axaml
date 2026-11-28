@@ -1,0 +1,289 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:controls="using:Drumpilot.App.Controls"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             x:Class="Drumpilot.App.Views.CoursesPageView"
+             x:DataType="vm:CoursesPageViewModel">
+  <!-- Layout of docs/mockups/06-courses.png (#54): courses, the path of the selected course, the selected exercise. -->
+  <UserControl.Styles>
+    <Style Selector="Border.marker">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="CornerRadius" Value="15" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.marker TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.marker.done">
+      <Setter Property="BorderBrush" Value="{DynamicResource PerfectBrush}" />
+    </Style>
+    <Style Selector="Border.marker.done TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource PerfectBrush}" />
+    </Style>
+    <Style Selector="Border.marker.current">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.marker.current TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <!-- #201: a book on the shelf -->
+    <Style Selector="Button.bookCard">
+      <Setter Property="Width" Value="280" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.bookCard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.spine">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="CornerRadius" Value="10,0,0,10" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.spine.mine">
+      <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="StackPanel.locked">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*" RowSpacing="14">
+
+    <Grid ColumnDefinitions="*,Auto">
+      <!-- #201: the bookshelf, or the open book with the way back -->
+      <StackPanel Spacing="2" IsVisible="{Binding IsShelf}">
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+        <TextBlock Text="{x:Static res:Strings.BooksShelfHeader}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding IsBookOpen}">
+        <Button x:Name="ShelfButton" Classes="mock outline" Command="{Binding ShowShelfCommand}" ToolTip.Tip="{Binding ShelfTip}" VerticalAlignment="Center">
+          <TextBlock><Run Text="‹ " /><Run Text="{x:Static res:Strings.CommandBookshelf}" /></TextBlock>
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="2" ToolTip.Tip="{Binding OpenBook.Tip, FallbackValue=''}">
+          <TextBlock Text="{Binding OpenBook.Name, FallbackValue=''}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextTrimming="CharacterEllipsis" />
+          <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}">
+            <Run Text="{Binding OpenBook.Info, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding OpenBook.ProgressText, FallbackValue=''}" />
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="mock ghost" Command="{Binding RemoveOpenBookCommand}" IsVisible="{Binding OpenBook.CanRemove, FallbackValue=False}"
+                Content="{x:Static res:Strings.BooksRemove}" />
+        <!-- #143: a book of courses from a file -->
+        <Button Classes="mock outline" Click="ImportBook" ToolTip.Tip="{x:Static res:Strings.BooksImportTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Classes="icon" Stroke="{DynamicResource AccentBrush}" Data="M8,1.5 L8,9.5 M4.5,6 L8,9.5 L11.5,6 M1.5,10 L1.5,14.5 L14.5,14.5 L14.5,10" />
+            <TextBlock Text="{x:Static res:Strings.BooksImport}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="mock primary" Command="{Binding NewCourseCommand}" ToolTip.Tip="{Binding NewCourseTip}">
+          <TextBlock><Run Text="＋ " /><Run Text="{x:Static res:Strings.CommandNewCourse}" /></TextBlock>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- #201: the bookshelf: a card per book with its progress; choosing one opens its courses -->
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsShelf}">
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemSpacing="16" LineSpacing="16" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BookGroup">
+            <Button Classes="bookCard" Command="{Binding $parent[UserControl].((vm:CoursesPageViewModel)DataContext).OpenBookOfCommand}" CommandParameter="{Binding}"
+                    ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
+              <Button.ContextFlyout>
+                <MenuFlyout>
+                  <MenuItem Header="{x:Static res:Strings.BooksRemove}" IsEnabled="{Binding CanRemove}"
+                            Command="{Binding $parent[UserControl].((vm:CoursesPageViewModel)DataContext).RemoveBookCommand}" CommandParameter="{Binding}" />
+                </MenuFlyout>
+              </Button.ContextFlyout>
+              <Grid ColumnDefinitions="Auto,*" MinHeight="150">
+                <Border Classes="spine" Classes.mine="{Binding Book, Converter={x:Static ObjectConverters.IsNull}}" />
+                <StackPanel Grid.Column="1" Margin="16,14" Spacing="4">
+                  <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Byline}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                             IsVisible="{Binding Byline, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Text="{Binding Info}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                  <ProgressBar Classes="tempo" Minimum="0" Maximum="1" Value="{Binding Share}" Height="6" MinWidth="0" Margin="0,10,0,0" />
+                  <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource InkBrush}" />
+                </StackPanel>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <Grid Grid.Row="1" ColumnDefinitions="250,*,370" ColumnSpacing="16" IsVisible="{Binding IsBookOpen}">
+      <!-- The open book's courses (#201) -->
+      <Border Classes="card" Padding="10,6">
+        <Panel>
+          <TextBlock Text="{x:Static res:Strings.CoursesEmpty}" IsVisible="{Binding !HasCourses}" Foreground="{DynamicResource MutedBrush}" Margin="10,16" TextWrapping="Wrap" />
+          <ListBox Classes="rows courseList" ItemsSource="{Binding Courses}" SelectedItem="{Binding SelectedCourse}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CourseRow">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                  <ProgressBar Classes="tempo" Minimum="0" Maximum="1" Value="{Binding Share}" Height="6" MinWidth="0" />
+                  <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </Border>
+
+      <!-- The path of the selected course -->
+      <Border Grid.Column="1" Classes="card">
+        <DockPanel IsVisible="{Binding HasCourse}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel>
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.CoursesName}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBox x:Name="NameBox" Text="{Binding NameText, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding IsBookCourse}" />
+            </StackPanel>
+            <Button x:Name="DeleteCourseButton" Grid.Column="1" Classes="mock ghost small danger" Command="{Binding DeleteCourseCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.CoursesDeleteTitle}" VerticalAlignment="Bottom" IsVisible="{Binding CanEditCourse}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Classes="icon" Text="&#xE74D;" FontSize="13" /><TextBlock Text="{x:Static res:Strings.LibraryDelete}" VerticalAlignment="Center" /></StackPanel>
+            </Button>
+          </Grid>
+          <!-- What the course is about and what to look out for (#56); editable. -->
+          <StackPanel DockPanel.Dock="Top" Margin="0,10,0,0">
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.CoursesDescription}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBox Text="{Binding DescriptionText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150"
+                     PlaceholderText="{x:Static res:Strings.CoursesDescriptionPlaceholder}" IsReadOnly="{Binding IsBookCourse}" />
+          </StackPanel>
+          <!-- #143: a book's course comes as it is -->
+          <TextBlock DockPanel.Dock="Top" Text="{Binding BookText}" IsVisible="{Binding IsBookCourse}" FontSize="12" Foreground="{DynamicResource InkBrush}"
+                     TextWrapping="Wrap" Margin="0,10,0,0" />
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.CoursesRule}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,6" />
+          <!-- Add an exercise from the library -->
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,10,0,0" IsVisible="{Binding CanEditCourse}">
+            <ComboBox x:Name="AddBox" ItemsSource="{Binding AddChoices}" SelectedItem="{Binding SelectedAddChoice}" HorizontalAlignment="Stretch"
+                      PlaceholderText="{x:Static res:Strings.CoursesAddPlaceholder}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CourseAddChoice">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Classes="mock" Command="{Binding AddCommand}">
+              <TextBlock><Run Text="＋ " /><Run Text="{x:Static res:Strings.CoursesAdd}" /></TextBlock>
+            </Button>
+          </Grid>
+          <TextBlock DockPanel.Dock="Top" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.CoursesPath}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,4,0,4" />
+          <Panel>
+            <TextBlock Text="{x:Static res:Strings.CoursesNoSteps}" IsVisible="{Binding !HasSteps}" Foreground="{DynamicResource MutedBrush}" Margin="10,16" TextWrapping="Wrap" />
+            <ListBox Classes="rows" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:StepRow">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Classes="marker" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}">
+                      <TextBlock Text="{Binding Marker}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Classes.locked="{Binding IsLocked}">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- The selected exercise -->
+      <Border Grid.Column="2" Classes="card">
+        <Panel>
+          <TextBlock Text="{x:Static res:Strings.CoursesSelectStep}" IsVisible="{Binding !HasStep}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasStep}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding SelectedStep.Title, FallbackValue=''}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+              <!-- What to look out for (#56). -->
+              <TextBlock Text="{Binding ExerciseDescription}" IsVisible="{Binding HasExerciseDescription}" FontSize="12" TextWrapping="Wrap"
+                         Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
+              <Border Background="{DynamicResource PaperBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8"
+                      Padding="8,4,8,0" ClipToBounds="True" Height="150">
+                <controls:NotationView Song="{Binding PreviewSong}" Zoom="0.8" BarsPerRow="1" />
+              </Border>
+              <UniformGrid Columns="2">
+                <Border Classes="stat" Margin="0,0,8,0">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static res:Strings.LibraryBestClean}, Converter={x:Static conv:TextCase.Upper}}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock Text="{Binding BestCleanText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="stat">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static res:Strings.LibraryGoalLabel}, Converter={x:Static conv:TextCase.Upper}}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock Text="{Binding GoalText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+              <TextBlock Text="{Binding GradeText}" FontSize="12" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding PassRuleText}" FontSize="12" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" IsVisible="{Binding IsTechnique}" />
+              <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}">
+                <Run Text="{x:Static res:Strings.LibraryStrictness}" /><Run Text=": " /><Run Text="{Binding StrictnessText}" />
+              </TextBlock>
+
+              <!-- Locked: why, and "Unlock anyway" -->
+              <Border Classes="stat" IsVisible="{Binding IsLocked}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{Binding LockedText}" FontSize="12" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                  <Button Classes="mock outline" Command="{Binding UnlockCommand}">
+                    <TextBlock><Run Text="🔓 " /><Run Text="{x:Static res:Strings.CoursesUnlock}" /></TextBlock>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="mock primary" Command="{Binding PractiseCommand}" ToolTip.Tip="{Binding PractiseTip}">
+                  <TextBlock><Run Text="▶ " /><Run Text="{Binding ContinueText}" /></TextBlock>
+                </Button>
+                <Button Classes="mock" Command="{Binding PerformCommand}" ToolTip.Tip="{Binding PerformTip}">
+                  <TextBlock><Run Text="● " /><Run Text="{x:Static res:Strings.LibraryPerform}" /></TextBlock>
+                </Button>
+              </WrapPanel>
+              <!-- #210: the exercise's practice history (also for a book's exercises, which the library does not list) -->
+              <Button x:Name="ClearHistoryButton" Classes="mock ghost small" Command="{Binding ClearHistoryCommand}" ToolTip.Tip="{x:Static res:Strings.ClearHistoryTip}"
+                      HorizontalAlignment="Left">
+                <TextBlock><Run Text="⟲ " /><Run Text="{x:Static res:Strings.ClearHistory}" /></TextBlock>
+              </Button>
+              <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding CanEditCourse}">
+                <Button Classes="mock ghost small" Content="↑" Command="{Binding MoveUpCommand}" ToolTip.Tip="{Binding MoveUpTip}" />
+                <Button Classes="mock ghost small" Content="↓" Command="{Binding MoveDownCommand}" ToolTip.Tip="{Binding MoveDownTip}" />
+                <Button Classes="mock ghost small" Command="{Binding ShowInLibraryItemCommand}" IsVisible="{Binding CanShowInLibrary}">
+                  <TextBlock><Run Text="▦ " /><Run Text="{x:Static res:Strings.CoursesShowInLibrary}" /></TextBlock>
+                </Button>
+                <Button Classes="mock ghost small" Command="{Binding RemoveCommand}">
+                  <TextBlock><Run Text="✕ " /><Run Text="{x:Static res:Strings.CoursesRemove}" /></TextBlock>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

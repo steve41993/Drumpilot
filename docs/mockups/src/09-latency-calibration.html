@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>09 Latency calibration</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .content { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; flex: 1; min-height: 0; }
+  .content > * { min-width: 0; }
+  .steps { display: flex; gap: 8px; align-items: center; }
+  .steps .s { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  .steps .s i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .steps .s.done i { background: var(--perfect); color: #fff; border: 0; }
+  .steps .s.on { color: var(--ink); font-weight: 600; }
+  .steps .s.on i { background: var(--accent); color: #fff; border: 0; }
+  .beats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
+  .beat { aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--muted); position: relative; }
+  .beat.hit { border-color: var(--perfect); color: var(--ink); }
+  .beat.hit small { position: absolute; bottom: 14px; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .beat.now { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 8px rgba(91,156,246,.18); color: var(--accent-ink); }
+  .big { font-size: 34px; font-weight: 700; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
+  .kv b { text-align: right; }
+  .slider { position: relative; height: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; margin: 14px 0 6px; }
+  .slider .knob { position: absolute; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .slider .zero { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; background: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">●</span>Drumpilot</div>
+    <nav class="nav">
+      <a><span class="ico">▦</span>Library</a>
+      <a><span class="ico">↗</span>Courses</a>
+      <a><span class="ico">✎</span>Editor</a>
+      <a><span class="ico">▤</span>Statistics</a>
+      <a class="active"><span class="ico">⚙</span>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="row between">
+      <h1>Settings</h1>
+      <div class="seg"><span>Audio</span><span>MIDI & Mapping</span><span class="on">Latency</span><span>Practice</span><span>Appearance</span></div>
+    </div>
+    <div class="content">
+      <div class="card col" style="gap:18px">
+        <div class="row between">
+          <h2>Latency calibration wizard</h2>
+          <div class="steps"><span class="s done"><i>✓</i>Check sound</span><span class="muted">—</span><span class="s on"><i>2</i>Play along</span><span class="muted">—</span><span class="s"><i>3</i>Apply</span></div>
+        </div>
+        <div>
+          <b style="font-size:17px">Hit the snare exactly with each click</b>
+          <div class="muted">16 clicks at 90 BPM · play relaxed, like you normally do. The first 4 clicks are a count-in and are ignored.</div>
+        </div>
+        <div class="beats" id="beats"></div>
+        <div class="col" style="gap:4px">
+          <div class="row between"><h3>Your hits relative to the click</h3><span class="small muted">ms · before measured compensation</span></div>
+          <svg width="820" height="120" id="scatter"></svg>
+        </div>
+        <div class="row"><span class="btn">⟲ Restart</span><span class="grow"></span><span class="small muted">Tip: repeat with a pad you play with the other hand to check consistency.</span></div>
+      </div>
+
+      <div class="col">
+        <div class="card col">
+          <h3>Measurement (live)</h3>
+          <div class="row" style="align-items:baseline;gap:8px"><span class="big">+14.2 ms</span><span class="muted">mean · hits arrive late</span></div>
+          <div class="kv small">
+            <span>Spread (SD)</span><b>3.1 ms · consistent ✓</b>
+            <span>Valid hits</span><b>9 / 12</b>
+          </div>
+          <div style="margin-top:6px;font-weight:600">+14.2 ms: ≈ +8.8 ms hardware, ≈ +5.4 ms you (you play late)</div>
+          <span class="btn primary" style="justify-content:center">Apply all (also my own offset)</span>
+          <span class="tiny muted">Without it, only the hardware is compensated and your own offset stays visible in the statistics.</span>
+        </div>
+        <div class="card col">
+          <h3>Compensation</h3>
+          <div class="kv small">
+            <span>Reported output latency</span><b>5.8 ms</b>
+            <span>MIDI + module latency (ms)</span><b>3</b>
+          </div>
+          <span class="tiny muted">Per MIDI input; empty = estimate of 3 ms.</span>
+          <span class="small">Hits are shifted by −8.8 ms: output −5.8 · MIDI −3.0 · fine-tune 0.0</span>
+        </div>
+        <div class="card col">
+          <h3>Manual fine-tune</h3>
+          <div class="small muted">Shifts all hits; use it if Perfect still feels early or late.</div>
+          <div class="slider"><span class="zero"></span><span class="knob" style="left:calc(36% - 10px)"></span></div>
+          <div class="row between small muted"><span>−50 ms</span><span><b style="color:var(--ink)">0 ms</b> (added to the hardware compensation)</span><span>+50 ms</span></div>
+          <div class="row"><span class="btn">−1</span><span class="btn">+1</span><span class="grow"></span><span class="btn ghost">Reset</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="callout" style="left:700px;top:240px">1</div>
+<div class="callout" style="left:690px;top:520px">2</div>
+<div class="callout" style="left:1395px;top:300px">3</div>
+<div class="callout" style="left:1395px;top:560px">4</div>
+
+<div class="caption">
+  <b>09 · Latency calibration</b>
+  <span><span class="n">1</span>Play along to clicks</span>
+  <span><span class="n">2</span>Live scatter of offsets</span>
+  <span><span class="n">3</span>Mean + spread, split into hardware and you; “apply all” is optional</span>
+  <span><span class="n">4</span>Manual fine-tune</span>
+</div>
+<script>
+  const offs = [13, 16, 11, 15, 18, 12, 14, 17, 12];
+  let b = '';
+  for (let k = 0; k < 16; k++) {
+    const n = k + 1, h = k - 4;
+    if (k < 4) b += `<div class="beat" style="opacity:.45">${n}<small style="position:absolute;bottom:14px;font-size:11px">count-in</small></div>`;
+    else if (h < offs.length) b += `<div class="beat hit">${n}<small>+${offs[h]} ms</small></div>`;
+    else if (h === offs.length) b += `<div class="beat now">${n}</div>`;
+    else b += `<div class="beat">${n}</div>`;
+  }
+  document.getElementById('beats').innerHTML = b;
+  const X = ms => 410 + ms * 6.5;
+  let s = `<rect x="${X(-30)}" y="10" width="${X(30) - X(-30)}" height="80" fill="#eaf6ee"/>`;
+  s += `<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="94" stroke="#333" stroke-dasharray="3 3"/><text x="${X(0)}" y="110" text-anchor="middle" font-size="11" fill="#6b7078">click</text>`;
+  [-60, -30, 30, 60].forEach(v => s += `<text x="${X(v)}" y="110" text-anchor="middle" font-size="11" fill="#6b7078">${v > 0 ? '+' : ''}${v}</text>`);
+  offs.forEach((o, k) => s += `<circle cx="${X(o)}" cy="${22 + k * 7.5}" r="5" fill="#5b9cf6"/>`);
+  s += `<line x1="${X(14.2)}" x2="${X(14.2)}" y1="6" y2="94" stroke="#1E6BFF" stroke-width="2"/><text x="${X(14.2) + 6}" y="18" font-size="11" font-weight="700" fill="#1E6BFF">mean +14.2</text>`;
+  document.getElementById('scatter').innerHTML = s;
+</script>
+</body>
+</html>

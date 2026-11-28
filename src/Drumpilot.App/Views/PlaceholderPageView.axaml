@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             x:Class="Drumpilot.App.Views.PlaceholderPageView"
+             x:DataType="vm:PlaceholderPageViewModel">
+  <StackPanel Spacing="16">
+    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource CardRadius}" Padding="20,18">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource InkBrush}" />
+        <TextBlock Text="{Binding ComingIn}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

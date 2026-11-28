@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Drumpilot</AssemblyName>
+    <RootNamespace>Drumpilot.App</RootNamespace>
+    <NeutralLanguage>en</NeutralLanguage>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- #170: the logo, drawn by tools/IconMaker -->
+    <ApplicationIcon>Assets/drumpilot.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI strings: strongly typed class generated at build time (English only for now, see vision.md). -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Drumpilot.App.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Drumpilot.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/drumpilot.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- #172: shown on the About page -->
+    <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Default SoundFont for drum playback (#21): Sonivox, Apache-2.0 (the one alphaTab ships). -->
+    <None Include="SoundFonts\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Built-in sample kit (#86): made from Naked Drums (Wilkinson Audio), CC BY 4.0, with tools/KitCurator. -->
+    <None Include="Kits\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- #81: Drumpilot's licence (GPL-3.0-or-later) and the third-party notices, next to the exe; the About page opens them. -->
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licence texts and notices of every shipped part (tools/licenses/Update-ThirdPartyLicenses.ps1). -->
+    <None Include="..\..\licenses\**" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+    <ProjectReference Include="..\Drumpilot.Audio\Drumpilot.Audio.csproj" />
+    <ProjectReference Include="..\Drumpilot.Midi\Drumpilot.Midi.csproj" />
+    <ProjectReference Include="..\Drumpilot.Notation\Drumpilot.Notation.csproj" />
+    <ProjectReference Include="..\Drumpilot.Data\Drumpilot.Data.csproj" />
+    <!-- The pipe protocol of the Drumpilot MCP server: the product bridge in every build (#69), the dev bridge in Debug only (#71). -->
+    <ProjectReference Include="..\Drumpilot.DevBridge\Drumpilot.DevBridge.csproj" />
+  </ItemGroup>
+  <!-- #171: the help, docs/help/*.md as HTML pages under Help\ (opened in the browser, F1 for the current view). tools/HelpBuilder is
+       built first (only for the build order) and runs when the Markdown changed. -->
+  <ItemGroup>
+    <!-- Private="false": the SDK would still copy the referenced exe's launcher into the app (and so into the installer). -->
+    <!-- GlobalPropertiesToRemove: a win-x64 publish would build the tool into bin\<config>\net10.0\win-x64, not where BuildHelp runs it. -->
+    <ProjectReference Include="..\..\tools\HelpBuilder\HelpBuilder.csproj" ReferenceOutputAssembly="false" Private="false"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <HelpSource Include="..\..\docs\help\**" />
+  </ItemGroup>
+  <Target Name="BuildHelp" DependsOnTargets="ResolveProjectReferences" Inputs="@(HelpSource);..\..\tools\HelpBuilder\Program.cs"
+          Outputs="$(IntermediateOutputPath)help\topics.tsv">
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)..\..\tools\HelpBuilder\bin\$(Configuration)\net10.0\HelpBuilder.dll&quot; &quot;$(MSBuildThisFileDirectory)..\..\docs\help&quot; &quot;$(MSBuildThisFileDirectory)$(IntermediateOutputPath)help&quot;" />
+  </Target>
+  <Target Name="IncludeHelp" DependsOnTargets="BuildHelp" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_HelpFile Include="$(IntermediateOutputPath)help\**" />
+      <!-- qualified metadata: an unqualified %(…) inside a target would batch over every None item -->
+      <None Include="@(_HelpFile)" Link="Help\%(_HelpFile.RecursiveDir)%(_HelpFile.Filename)%(_HelpFile.Extension)"
+            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

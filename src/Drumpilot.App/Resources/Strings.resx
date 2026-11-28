@@ -1,0 +1,1183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Drumpilot</value></data>
+  <data name="NavLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="NavCourses" xml:space="preserve"><value>Courses</value></data>
+  <data name="NavEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="NavStatistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="PageLibraryDescription" xml:space="preserve"><value>Your songs and technique exercises.</value></data>
+  <data name="PageEditorDescription" xml:space="preserve"><value>Write grooves and exercises in the step grid.</value></data>
+  <data name="ComingInMilestone" xml:space="preserve"><value>Coming in milestone {0}</value></data>
+  <data name="SettingsAppearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsThemeHint" xml:space="preserve"><value>The notation follows the theme (dark paper in the dark theme).</value></data>
+  <data name="SettingsFeedbackColours" xml:space="preserve"><value>Feedback colours</value></data>
+  <data name="SettingsColourBlind" xml:space="preserve"><value>Colour-blind safe colours</value></data>
+  <data name="SettingsColourBlindHint" xml:space="preserve"><value>Perfect, Early, Late and Missed in colours that stay apart with the common kinds of colour blindness. In either palette, a ◀ before a note marks it early and a ▶ after it late.</value></data>
+  <data name="SettingsAssistant" xml:space="preserve"><value>AI assistant</value></data>
+  <data name="SettingsAssistantHint" xml:space="preserve"><value>An AI assistant such as Claude Desktop can read your library, courses and practice history, suggest a practice routine and add it as a course, tag items, add exercises, and start a book import or send cleanups to the import review, which you confirm here. It talks to Drumpilot through a small server on your PC (MCP); Drumpilot itself calls no AI service.</value></data>
+  <data name="SettingsAssistantEnable" xml:space="preserve"><value>Let an AI assistant use Drumpilot</value></data>
+  <data name="SettingsAssistantSnippet" xml:space="preserve"><value>Add this server to your assistant (in Claude Desktop: Settings → Developer → Edit Config, then restart it):</value></data>
+  <data name="SettingsAssistantCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="SettingsAssistantCopied" xml:space="preserve"><value>Copied</value></data>
+  <data name="SettingsAssistantMissing" xml:space="preserve"><value>This build has no assistant server: it comes with the installed Drumpilot.</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="SettingsWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="SettingsWindowHint" xml:space="preserve"><value>Size, position and monitor are remembered. Press F11 for fullscreen.</value></data>
+  <data name="CommandFullScreen" xml:space="preserve"><value>Toggle fullscreen</value></data>
+  <data name="CommandCheatSheet" xml:space="preserve"><value>Show keyboard shortcuts</value></data>
+  <data name="CommandOpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="CheatSheetTitle" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="CommandZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="CommandZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="CommandZoomReset" xml:space="preserve"><value>Reset zoom</value></data>
+  <data name="SettingsNotation" xml:space="preserve"><value>Notation</value></data>
+  <data name="SettingsSticking" xml:space="preserve"><value>Sticking (R/L)</value></data>
+  <data name="SettingsStickingHint" xml:space="preserve"><value>Where the sticking letters are shown in the notation.</value></data>
+  <data name="SettingsTabAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="SettingsTabMidi" xml:space="preserve"><value>MIDI &amp; Mapping</value></data>
+  <data name="SettingsTabLatency" xml:space="preserve"><value>Latency</value></data>
+  <data name="SettingsTabPractice" xml:space="preserve"><value>Practice</value></data>
+  <data name="SettingsTabAppearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="AudioOutputTitle" xml:space="preserve"><value>Audio output</value></data>
+  <data name="AudioDriver" xml:space="preserve"><value>Driver</value></data>
+  <data name="AudioSampleRate" xml:space="preserve"><value>Sample rate</value></data>
+  <data name="AudioBuffer" xml:space="preserve"><value>Buffer</value></data>
+  <data name="AudioOutputChannels" xml:space="preserve"><value>Output channels</value></data>
+  <data name="AudioTestTone" xml:space="preserve"><value>Test tone</value></data>
+  <data name="AudioTestToneTip" xml:space="preserve"><value>Plays a short 440 Hz tone on the chosen outputs</value></data>
+  <data name="AudioChooseDriver" xml:space="preserve"><value>Choose the ASIO driver of your audio interface.</value></data>
+  <data name="AudioNoDrivers" xml:space="preserve"><value>No ASIO driver found. Install the driver of your audio interface (or ASIO4ALL).</value></data>
+  <data name="AudioChecking" xml:space="preserve"><value>Opening the driver…</value></data>
+  <data name="AudioReportedLatency" xml:space="preserve"><value>Reported output latency {0:0.0} ms</value></data>
+  <data name="AudioBufferFormat" xml:space="preserve"><value>{0} smp ({1:0.0} ms)</value></data>
+  <data name="AudioChannelPair" xml:space="preserve"><value>Out {0} / {1}</value></data>
+  <data name="AudioChannelSingle" xml:space="preserve"><value>Out {0}</value></data>
+  <data name="AudioOpenFailed" xml:space="preserve"><value>{0} could not be opened: {1} Is the interface connected?</value></data>
+  <data name="AudioNoOutputs" xml:space="preserve"><value>{0} has no outputs. Is the interface connected?</value></data>
+  <data name="AudioInitFailed" xml:space="preserve"><value>{0} does not accept these settings: {1}</value></data>
+  <data name="MidiInputTitle" xml:space="preserve"><value>MIDI input</value></data>
+  <data name="MidiDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="MidiHitMonitor" xml:space="preserve"><value>Hit monitor</value></data>
+  <data name="MidiRefreshTip" xml:space="preserve"><value>Look for MIDI inputs again (after connecting the module or starting the splitter)</value></data>
+  <data name="MidiClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="MidiChoosePort" xml:space="preserve"><value>Choose the MIDI input of your drum module.</value></data>
+  <data name="MidiNoPorts" xml:space="preserve"><value>No MIDI input found. Connect the drum module (USB) or start your MIDI splitter, then press ⟳.</value></data>
+  <data name="MidiConnected" xml:space="preserve"><value>Connected. Hit a pad to see it in the monitor.</value></data>
+  <data name="MidiNotConnected" xml:space="preserve"><value>{0} is not connected. Connect it or start your MIDI splitter, then press ⟳.</value></data>
+  <data name="MidiInUse" xml:space="preserve"><value>{0} is in use by another app. Close that app, or choose a virtual port of your MIDI splitter.</value></data>
+  <data name="MidiOpenFailed" xml:space="preserve"><value>{0} could not be opened: {1}</value></data>
+  <data name="MidiPortMissing" xml:space="preserve"><value>{0} (not connected)</value></data>
+  <data name="MidiExclusiveHint" xml:space="preserve"><value>Windows gives each MIDI input to one app at a time. To play other apps (e.g. a drum VST) from the kit at the same time, run a MIDI splitter and choose one of its virtual ports here.</value></data>
+  <data name="MidiMonitorEmpty" xml:space="preserve"><value>Hits appear here.</value></data>
+  <data name="MidiMappingHint" xml:space="preserve"><value>Pads are named after this input’s mapping profile.</value></data>
+  <data name="MidiMonitorNote" xml:space="preserve"><value>note {0} vel {1}</value></data>
+  <data name="MidiMonitorAftertouch" xml:space="preserve"><value>aftertouch {0} val {1}</value></data>
+  <data name="MidiMonitorController" xml:space="preserve"><value>CC {0} val {1}</value></data>
+  <data name="MidiUnmapped" xml:space="preserve"><value>unmapped</value></data>
+  <data name="MidiHiHatPedal" xml:space="preserve"><value>hi-hat pedal</value></data>
+  <data name="MidiChoke" xml:space="preserve"><value>choke</value></data>
+  <data name="MidiOpen" xml:space="preserve"><value>open</value></data>
+  <data name="MidiZoneHead" xml:space="preserve"><value>head</value></data>
+  <data name="MidiZoneBow" xml:space="preserve"><value>bow</value></data>
+  <data name="MidiZoneRim" xml:space="preserve"><value>rim</value></data>
+  <data name="MidiZoneCrossStick" xml:space="preserve"><value>cross-stick</value></data>
+  <data name="MidiZoneBell" xml:space="preserve"><value>bell</value></data>
+  <data name="MidiZoneEdge" xml:space="preserve"><value>edge</value></data>
+  <data name="MappingTitle" xml:space="preserve"><value>Mapping profile</value></data>
+  <data name="MappingGeneralMidi" xml:space="preserve"><value>General MIDI (built-in)</value></data>
+  <data name="MappingMyKit" xml:space="preserve"><value>My kit</value></data>
+  <data name="MappingCustomName" xml:space="preserve"><value>{0} (custom)</value></data>
+  <data name="MappingCopyName" xml:space="preserve"><value>{0} copy</value></data>
+  <data name="MappingExport" xml:space="preserve"><value>Export JSON</value></data>
+  <data name="MappingMoreTip" xml:space="preserve"><value>More: copy, rename, import, delete</value></data>
+  <data name="MappingDuplicate" xml:space="preserve"><value>Copy profile</value></data>
+  <data name="MappingRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="MappingNewFromPreset" xml:space="preserve"><value>New from preset</value></data>
+  <data name="MappingPresetTip" xml:space="preserve"><value>{0}. Not tested on the module.</value></data>
+  <data name="MappingFromPreset" xml:space="preserve"><value>Added “{0}” for {1}. Hit each pad to check it: the preset is not tested on the module.</value></data>
+  <data name="MappingImport" xml:space="preserve"><value>Import JSON…</value></data>
+  <data name="MappingDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MappingDeleteTitle" xml:space="preserve"><value>Delete mapping profile</value></data>
+  <data name="MappingDeleteMessage" xml:space="preserve"><value>Delete “{0}”? Inputs that use it switch to General MIDI.</value></data>
+  <data name="MappingResetGm" xml:space="preserve"><value>Reset to GM</value></data>
+  <data name="MappingResetTip" xml:space="preserve"><value>Put the General MIDI notes back into this profile</value></data>
+  <data name="MappingLearnAll" xml:space="preserve"><value>Learn all pads</value></data>
+  <data name="MappingLearn" xml:space="preserve"><value>Learn</value></data>
+  <data name="MappingColInstrument" xml:space="preserve"><value>Instrument</value></data>
+  <data name="MappingColZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="MappingColNotes" xml:space="preserve"><value>MIDI notes</value></data>
+  <data name="MappingColVelocity" xml:space="preserve"><value>Velocity range</value></data>
+  <data name="MappingColLastHit" xml:space="preserve"><value>Last hit</value></data>
+  <data name="MappingNotesTip" xml:space="preserve"><value>Every note that counts as this voice (all zones of the pad, e.g. bow and edge). × removes one; type a note and press Enter to add it, or learn the pad.</value></data>
+  <data name="MappingVelocityTip" xml:space="preserve"><value>Softest and hardest velocity you play on this pad; stretched to 1–127 so dynamics compare across pads</value></data>
+  <data name="MappingZoneOpen" xml:space="preserve"><value>{0} (open)</value></data>
+  <data name="MappingNoteMoved" xml:space="preserve"><value>Note {0} moved here from {1}.</value></data>
+  <data name="MappingInvalidNotes" xml:space="preserve"><value>{0}: notes are numbers 0–127 separated by spaces; velocities 1–127, the first below the second. Not saved.</value></data>
+  <data name="MappingImported" xml:space="preserve"><value>Imported “{0}”; this input uses it now.</value></data>
+  <data name="MappingImportFailed" xml:space="preserve"><value>Import failed: {0}</value></data>
+  <data name="MappingHiHatPedal" xml:space="preserve"><value>Hi-hat pedal</value></data>
+  <data name="MappingPedalLive" xml:space="preserve"><value>CC {0} · live value {1}</value></data>
+  <data name="MappingPedalThreshold" xml:space="preserve"><value>threshold {0}: below = open</value></data>
+  <data name="MappingPedalOpen" xml:space="preserve"><value>open (0)</value></data>
+  <data name="MappingPedalClosed" xml:space="preserve"><value>closed (127)</value></data>
+  <data name="MappingFileFilter" xml:space="preserve"><value>Drumpilot mapping profile</value></data>
+  <data name="MappingCalibratePedal" xml:space="preserve"><value>Calibrate pedal</value></data>
+  <data name="LearnTip" xml:space="preserve"><value>Learn this voice: hit every zone you want counted here, softly and hard, then Next</value></data>
+  <data name="LearnAllTip" xml:space="preserve"><value>Hit every pad in turn (once softly, once hard) and move the hi-hat pedal; Skip pads your kit does not have</value></data>
+  <data name="LearnPedalTip" xml:space="preserve"><value>Move the hi-hat pedal fully open and closed, then hit the hi-hat closed and half-open: finds its controller and the open, half-open and closed positions</value></data>
+  <data name="LearnHitNow" xml:space="preserve"><value>Learn mode: hit {0} now</value></data>
+  <data name="LearnPedalTitle" xml:space="preserve"><value>Learn mode: move the hi-hat pedal</value></data>
+  <data name="LearnStep" xml:space="preserve"><value>Step {0} of {1} · {2}</value></data>
+  <data name="LearnSoftHard" xml:space="preserve"><value>hit every zone you want counted here, softly and hard, then Next (Enter)</value></data>
+  <data name="LearnNowHard" xml:space="preserve"><value>heard {0} · more zones, or Next (Enter)</value></data>
+  <data name="LearnPedalHint" xml:space="preserve"><value>fully open and fully closed a few times, then press Done</value></data>
+  <data name="LearnPedalRange" xml:space="preserve"><value>CC {0}: {1}–{2} · press Done once it covered the full range</value></data>
+  <data name="LearnPedalDone" xml:space="preserve"><value>Hi-hat pedal: CC {0}, threshold {1}.</value></data>
+  <data name="LearnLearned" xml:space="preserve"><value>{0}: MIDI {1}, velocity {2}.</value></data>
+  <data name="LearnShared" xml:space="preserve"><value>{0} sends the same note as {1}, so it keeps no note of its own (for the hi-hat the pedal tells open from closed).</value></data>
+  <data name="LearnRangeKept" xml:space="preserve"><value>1–127 (soft and hard hit were too alike)</value></data>
+  <data name="LearnNoInput" xml:space="preserve"><value>Choose and connect a MIDI input first (left).</value></data>
+  <data name="LearnSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="LearnNext" xml:space="preserve"><value>Next</value></data>
+  <data name="MappingAddNoteTip" xml:space="preserve"><value>Add a note: type it and press Enter</value></data>
+  <data name="MappingRemoveNoteTip" xml:space="preserve"><value>Remove this note</value></data>
+  <data name="LearnStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="LearnStopTip" xml:space="preserve"><value>End learning; what was learned is kept (Esc)</value></data>
+  <data name="LearnDone" xml:space="preserve"><value>Done</value></data>
+  <data name="LearnWaiting" xml:space="preserve"><value>waiting…</value></data>
+  <data name="LearnLearning" xml:space="preserve"><value>Learning</value></data>
+  <data name="LatencyTitle" xml:space="preserve"><value>Latency calibration</value></data>
+  <data name="LatencyWizardTitle" xml:space="preserve"><value>Latency test (optional)</value></data>
+  <data name="LatencyStepCheck" xml:space="preserve"><value>Check sound</value></data>
+  <data name="LatencyStepPlay" xml:space="preserve"><value>Play along</value></data>
+  <data name="LatencyStepApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="LatencyHitHeading" xml:space="preserve"><value>Hit a pad exactly with each click</value></data>
+  <data name="LatencyInstruction" xml:space="preserve"><value>{0} clicks at {1} BPM · play relaxed, like you normally do. The first {2} clicks are a count-in and are ignored.</value></data>
+  <data name="LatencyCountIn" xml:space="preserve"><value>count-in</value></data>
+  <data name="LatencyOffset" xml:space="preserve"><value>{0:+0;−0;0} ms</value></data>
+  <data name="LatencySigned" xml:space="preserve"><value>{0:+0.0;−0.0;0.0} ms</value></data>
+  <data name="LatencyMs" xml:space="preserve"><value>{0:0.0} ms</value></data>
+  <data name="LatencyValid" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="LatencyStart" xml:space="preserve"><value>Start</value></data>
+  <data name="LatencyStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="LatencyRestart" xml:space="preserve"><value>Play again</value></data>
+  <data name="LatencyRefreshTip" xml:space="preserve"><value>Check audio output and MIDI input again</value></data>
+  <data name="LatencyReady" xml:space="preserve"><value>Clicks and MIDI input are ready. Use the headphones or speakers you practise with.</value></data>
+  <data name="LatencyNoAudio" xml:space="preserve"><value>No audio output. Check Settings → Audio.</value></data>
+  <data name="LatencyNoMidi" xml:space="preserve"><value>No MIDI input. Choose it in Settings → MIDI &amp; Mapping.</value></data>
+  <data name="LatencyNoHits" xml:space="preserve"><value>No hits arrived. Is the right MIDI input chosen?</value></data>
+  <data name="LatencyDevices" xml:space="preserve"><value>Input: {0} · Output: {1}</value></data>
+  <data name="LatencyPlotTitle" xml:space="preserve"><value>Your hits relative to the click</value></data>
+  <data name="LatencyPlotHint" xml:space="preserve"><value>ms · before compensation</value></data>
+  <data name="LatencyMeanLabel" xml:space="preserve"><value>mean {0}</value></data>
+  <data name="LatencyClick" xml:space="preserve"><value>click</value></data>
+  <data name="LatencyMeasurement" xml:space="preserve"><value>Measurement</value></data>
+  <data name="LatencyArriveLate" xml:space="preserve"><value>mean · hits arrive late</value></data>
+  <data name="LatencyArriveEarly" xml:space="preserve"><value>mean · hits arrive early</value></data>
+  <data name="LatencySpread" xml:space="preserve"><value>Spread (SD)</value></data>
+  <data name="LatencyConsistent" xml:space="preserve"><value>consistent ✓</value></data>
+  <data name="LatencyUneven" xml:space="preserve"><value>uneven, play again</value></data>
+  <data name="LatencyValidHits" xml:space="preserve"><value>Valid hits</value></data>
+  <data name="LatencySplit" xml:space="preserve"><value>{0}: ≈ {1} hardware, ≈ {2} you ({3})</value></data>
+  <data name="LatencyYouLate" xml:space="preserve"><value>you play late</value></data>
+  <data name="LatencyYouEarly" xml:space="preserve"><value>you play early</value></data>
+  <data name="LatencyApplyAll" xml:space="preserve"><value>Apply all (also my own offset)</value></data>
+  <data name="LatencyApplyHint" xml:space="preserve"><value>Without it, only the hardware is compensated and your own offset stays visible in the statistics.</value></data>
+  <data name="LatencyCompensation" xml:space="preserve"><value>Compensation</value></data>
+  <data name="LatencyOutput" xml:space="preserve"><value>Reported output latency</value></data>
+  <data name="LatencyInput" xml:space="preserve"><value>MIDI + module latency (ms)</value></data>
+  <data name="LatencyInputDefault" xml:space="preserve"><value>Empty = estimate of {0:0} ms (module + USB); type your module’s value if you know it.</value></data>
+  <data name="LatencyInputOwn" xml:space="preserve"><value>Your value for this input; empty = the estimate.</value></data>
+  <data name="LatencyTotal" xml:space="preserve"><value>Hits are shifted by {0}: output {1} · MIDI {2} · fine-tune {3}</value></data>
+  <data name="LatencyFineTune" xml:space="preserve"><value>Manual fine-tune</value></data>
+  <data name="LatencyFineTuneHint" xml:space="preserve"><value>Shifts all hits; use it if Perfect still feels early or late.</value></data>
+  <data name="LatencyReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="PlaybackTitle" xml:space="preserve"><value>Metronome &amp; playback</value></data>
+  <data name="MetronomeSound" xml:space="preserve"><value>Click sound</value></data>
+  <data name="MetronomeAccentSound" xml:space="preserve"><value>Accent (beat 1)</value></data>
+  <data name="MetronomeSubdivision" xml:space="preserve"><value>Subdivision</value></data>
+  <data name="MetronomeCountIn" xml:space="preserve"><value>Count-in</value></data>
+  <data name="MetronomeVolume" xml:space="preserve"><value>Metronome volume</value></data>
+  <data name="MetronomeEnabled" xml:space="preserve"><value>Click while the song plays</value></data>
+  <data name="MetronomeSpokenCountIn" xml:space="preserve"><value>Spoken count-in ("one, two, three, four")</value></data>
+  <data name="MetronomeChooseWav" xml:space="preserve"><value>Choose WAV…</value></data>
+  <data name="MetronomeWavFilter" xml:space="preserve"><value>WAV audio</value></data>
+  <data name="NoFileChosen" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="PreviewStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="PreviewTip" xml:space="preserve"><value>Plays a sample groove with count-in and the current settings</value></data>
+  <data name="SoundClick" xml:space="preserve"><value>Click</value></data>
+  <data name="SoundClickHigh" xml:space="preserve"><value>Click (high)</value></data>
+  <data name="SoundWoodblock" xml:space="preserve"><value>Woodblock</value></data>
+  <data name="SoundWoodblockHigh" xml:space="preserve"><value>Woodblock (high)</value></data>
+  <data name="SoundCowbell" xml:space="preserve"><value>Cowbell</value></data>
+  <data name="SoundHiHat" xml:space="preserve"><value>Hi-hat</value></data>
+  <data name="SoundCustom" xml:space="preserve"><value>Own WAV file</value></data>
+  <data name="SubdivisionNone" xml:space="preserve"><value>Beats only</value></data>
+  <data name="SubdivisionEighths" xml:space="preserve"><value>8ths</value></data>
+  <data name="SubdivisionTriplets" xml:space="preserve"><value>Triplets</value></data>
+  <data name="SubdivisionSixteenths" xml:space="preserve"><value>16ths</value></data>
+  <data name="CountInNone" xml:space="preserve"><value>None</value></data>
+  <data name="CountInOneBar" xml:space="preserve"><value>1 bar</value></data>
+  <data name="CountInTwoBars" xml:space="preserve"><value>2 bars</value></data>
+  <data name="CommandPlayBar" xml:space="preserve"><value>Play bar / stop</value></data>
+  <data name="CommandPlayFromBar" xml:space="preserve"><value>Play from this bar to the end / stop</value></data>
+  <data name="CommandPlaySong" xml:space="preserve"><value>Play the whole exercise / stop</value></data>
+  <data name="CommandPractiseExercise" xml:space="preserve"><value>Practise it in the play view</value></data>
+  <data name="EditorPractise" xml:space="preserve"><value>Practise</value></data>
+  <data name="CommandLoop" xml:space="preserve"><value>Loop on/off</value></data>
+  <data name="EditorStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="PlayTitle" xml:space="preserve"><value>Play</value></data>
+  <data name="PlayBackToLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="PlayPosition" xml:space="preserve"><value>Bar {0} · beat {1}</value></data>
+  <data name="PlayCountInPosition" xml:space="preserve"><value>Count-in · {0}</value></data>
+  <data name="PlayTempoPercent" xml:space="preserve"><value>{0:0} % of {1:0}</value></data>
+  <data name="PlayTempoPercentGoal" xml:space="preserve"><value>{0:0} % of goal {1:0}</value></data>
+  <data name="PlayTrainerFailedLoops" xml:space="preserve"><value>… after failed loops at one tempo</value></data>
+  <data name="PlayTrainerFailed" xml:space="preserve"><value> · {0} of {1} failed</value></data>
+  <data name="PlayCountIn" xml:space="preserve"><value>Count-in {0}</value></data>
+  <data name="PlayMixerLabel" xml:space="preserve"><value>Mixer</value></data>
+  <data name="MixerMetronome" xml:space="preserve"><value>Metronome</value></data>
+  <data name="MixerBand" xml:space="preserve"><value>Band</value></data>
+  <data name="MixerBacking" xml:space="preserve"><value>Backing</value></data>
+  <data name="MixerBackingDrums" xml:space="preserve"><value>Rec. drums</value></data>
+  <data name="MixerBackingDrumsTip" xml:space="preserve"><value>The recording's own drums, a channel of their own (independent of "Backing"): 0 % = removed, as loud as the backing = the recording as it is. 10–20 % fills the dips where they were taken out.</value></data>
+  <data name="MixerSongMix" xml:space="preserve"><value>Saved with this song</value></data>
+  <data name="BackingIntro" xml:space="preserve"><value>Play the drumless intro</value></data>
+  <data name="BackingIntroTip" xml:space="preserve"><value>The bars before the first drum hit, which the import left out, play again before the song, with the band and, if there is one, the recording, so everything lines up from the start</value></data>
+  <data name="BackingIntroBars" xml:space="preserve"><value>{0} bars without drums play before the song.</value></data>
+  <data name="BackingIntroBar" xml:space="preserve"><value>1 bar without drums plays before the song.</value></data>
+  <data name="BackingIntroNone" xml:space="preserve"><value>This song has no drumless intro: it starts with the drums.</value></data>
+  <data name="DrumsInRecording" xml:space="preserve"><value>The recording still has its drums.</value></data>
+  <data name="DrumsRemoved" xml:space="preserve"><value>Drums removed ({0}): turn them up again in the mixer's "Rec. drums".</value></data>
+  <data name="DrumsRemoving" xml:space="preserve"><value>Removing drums… {0} %</value></data>
+  <data name="DrumsRemove" xml:space="preserve"><value>Remove drums</value></data>
+  <data name="DrumsRemoveAgain" xml:space="preserve"><value>Remove drums again</value></data>
+  <data name="DrumsCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DrumsBusy" xml:space="preserve"><value>The drums of another song are being removed: one at a time.</value></data>
+  <data name="DrumsRemoveTipSpleeter" xml:space="preserve"><value>With the built-in Spleeter: basic quality, about a minute for a song. For much better results choose an HTDemucs file in Settings → Audio.</value></data>
+  <data name="DrumsRemoveTipDemucs" xml:space="preserve"><value>With your HTDemucs file: about as long as the song.</value></data>
+  <data name="DrumsRemoveTipDemucsHigh" xml:space="preserve"><value>With your HTDemucs file at high quality: about three times as long as the song.</value></data>
+  <data name="DrumModelSpleeter" xml:space="preserve"><value>Spleeter, basic</value></data>
+  <data name="DrumModelDemucs" xml:space="preserve"><value>HTDemucs</value></data>
+  <data name="DrumModelDemucsHigh" xml:space="preserve"><value>HTDemucs, high quality</value></data>
+  <data name="BackingIntroReading" xml:space="preserve"><value>Reading the intro from the file…</value></data>
+  <data name="MixerReset" xml:space="preserve"><value>Default volumes</value></data>
+  <data name="MixerResetTip" xml:space="preserve"><value>Back to the volumes of the settings (Settings → Audio) for this song</value></data>
+  <data name="BackingPreparing" xml:space="preserve"><value>Preparing the backing track for this tempo…</value></data>
+  <data name="BackingPreparingProgress" xml:space="preserve"><value>Preparing the backing track for this tempo… {0:P0}</value></data>
+  <data name="MixerPreparing" xml:space="preserve"><value>preparing {0:P0}</value></data>
+  <data name="BackingTitle" xml:space="preserve"><value>Backing track</value></data>
+  <data name="BackingNone" xml:space="preserve"><value>No backing track</value></data>
+  <data name="BackingAttach" xml:space="preserve"><value>Attach audio file…</value></data>
+  <data name="BackingRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="BackingFilter" xml:space="preserve"><value>Audio files</value></data>
+  <data name="BackingHint" xml:space="preserve"><value>A recording to play along with (MP3, WAV, FLAC, M4A; OGG when Windows can play it). It follows the practice tempo without changing its pitch.</value></data>
+  <data name="AlignTitle" xml:space="preserve"><value>Align the backing track</value></data>
+  <data name="AlignPlay" xml:space="preserve"><value>Play / stop with the click</value></data>
+  <data name="AlignTap" xml:space="preserve"><value>Tap the downbeat</value></data>
+  <data name="AlignSave" xml:space="preserve"><value>Save alignment</value></data>
+  <data name="AlignBar" xml:space="preserve"><value>Bar</value></data>
+  <data name="AlignStart" xml:space="preserve"><value>The song starts at {0} in the recording.</value></data>
+  <data name="AlignHint" xml:space="preserve"><value>Play and tap T on the first beat of a bar to pin it to the recording, or drag a bar line onto its downbeat. Pin the first bar, then change the speed until the bar lines meet the downbeats at the end; pin more bars where the recording drifts: between pinned bars the song plays at the recording's tempo. Select a pin to nudge it.</value></data>
+  <data name="AlignSpeed" xml:space="preserve"><value>Speed: {0:0.##} → {1:0.00} BPM ({2:0.00} %)</value></data>
+  <data name="AlignSpeedTip" xml:space="preserve"><value>The song against the recording, before the first and after the last pinned bar</value></data>
+  <data name="EditorRepeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="EditorEnding" xml:space="preserve"><value>Ending</value></data>
+  <data name="EditorRepeatStartTip" xml:space="preserve"><value>A repeat starts at this bar (|:)</value></data>
+  <data name="EditorRepeatEndTip" xml:space="preserve"><value>A repeat ends with this bar (:|): how often the repeated bars play in all</value></data>
+  <data name="EditorEndingTip" xml:space="preserve"><value>Alternative ending: this bar plays only on the chosen passes of the repeat (1st, 2nd, 3rd ending; a bar can be the ending of several)</value></data>
+  <data name="DrumlessAlignTitle" xml:space="preserve"><value>Align the drumless version</value></data>
+  <data name="DrumlessAlignHint" xml:space="preserve"><value>Line up your drumless file with the recording, so the drums can be turned up and down. Auto finds it from the instruments both have; listen to Both: when it is off, everything sounds doubled. Nudge it until it sounds like one recording, then save.</value></data>
+  <data name="DrumlessAlignStartsAfter" xml:space="preserve"><value>Starts {0} s into the recording</value></data>
+  <data name="DrumlessAlignStartsBefore" xml:space="preserve"><value>Starts {0} s before the recording</value></data>
+  <data name="DrumlessAlignDrift" xml:space="preserve"><value>The two drift apart by {0} ms over the song: probably not the same recording (another edit or tempo). They will sound doubled when blended.</value></data>
+  <data name="DrumlessAlignLoading" xml:space="preserve"><value>Loading both files…</value></data>
+  <data name="DrumlessAlignFinding" xml:space="preserve"><value>Finding where it lies in the recording…</value></data>
+  <data name="DrumlessAlignSaving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="DrumlessAlignRecording" xml:space="preserve"><value>Recording</value></data>
+  <data name="DrumlessAlignDrumless" xml:space="preserve"><value>Drumless</value></data>
+  <data name="DrumlessAlignBoth" xml:space="preserve"><value>Both</value></data>
+  <data name="DrumlessAlignAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="DrumlessAlignAutoTip" xml:space="preserve"><value>Find the offset again from the instruments both files have</value></data>
+  <data name="DrumlessAlignWaveRecording" xml:space="preserve"><value>Recording</value></data>
+  <data name="DrumlessAlignWaveDrumless" xml:space="preserve"><value>Your drumless file</value></data>
+  <data name="DrumsMore" xml:space="preserve"><value>More drum removal options</value></data>
+  <data name="DrumsUseOwn" xml:space="preserve"><value>Use my own drumless file…</value></data>
+  <data name="DrumsAlignOwn" xml:space="preserve"><value>Align my drumless file…</value></data>
+  <data name="DrumsDelete" xml:space="preserve"><value>Delete the drumless versions</value></data>
+  <data name="DrumModelOwn" xml:space="preserve"><value>your own file</value></data>
+  <data name="EditorRecording" xml:space="preserve"><value>Recording</value></data>
+  <data name="EditorBackingFull" xml:space="preserve"><value>Full</value></data>
+  <data name="EditorBackingNoDrums" xml:space="preserve"><value>No drums</value></data>
+  <data name="EditorBackingDrumsOnly" xml:space="preserve"><value>Drums only</value></data>
+  <data name="EditorBackingNeedsDrumless" xml:space="preserve"><value>Remove the drums once to hear the recording without its drums or only its drums.</value></data>
+  <data name="CommandBackingPart" xml:space="preserve"><value>Recording: full / no drums / drums only</value></data>
+  <data name="EditorMixerTip" xml:space="preserve"><value>The song's mix: click, drums and (with a library song) its recording. The same mix as in the play view, kept with the song.</value></data>
+  <data name="AlignMixerTip" xml:space="preserve"><value>Click, the drums of the tab and the recording: turn the recording down (or solo the drums) to hear the drums over it; kept with the song for the play view as well</value></data>
+  <data name="AlignPins" xml:space="preserve"><value>Pinned bars</value></data>
+  <data name="AlignNoPins" xml:space="preserve"><value>No bar pinned yet: the nudge buttons move the whole song.</value></data>
+  <data name="AlignSuggest" xml:space="preserve"><value>Auto-align</value></data>
+  <data name="AlignSuggestTip" xml:space="preserve"><value>Listens to the recording's drums, follows the tab through them and pins the first bar and the bars where the recording drifts (speed 100 %). It replaces the pins; fine-tune them afterwards. Nothing is saved until "Save alignment".</value></data>
+  <data name="AlignSuggesting" xml:space="preserve"><value>Listening to the recording…</value></data>
+  <data name="AlignSuggestNone" xml:space="preserve"><value>No pins found: the tab's drums could not be followed through the recording.</value></data>
+  <data name="AlignSuggestSteady" xml:space="preserve"><value>The recording keeps the tab's tempo throughout: one pin is enough.</value></data>
+  <data name="AlignSuggestDrift" xml:space="preserve"><value>Bars {0}–{1}{2}: the recording gets {3:0.00} s {4}, about {5:0.#} BPM instead of {6:0.#}.</value></data>
+  <data name="AlignSuggestAhead" xml:space="preserve"><value>ahead</value></data>
+  <data name="AlignSuggestBehind" xml:space="preserve"><value>behind</value></data>
+  <data name="AlignSuggestPoor" xml:space="preserve"><value>The tab's drums fit the recording poorly in bars {0}: worth a look in the editor.</value></data>
+  <data name="AlignSuggested" xml:space="preserve"><value>suggested</value></data>
+  <data name="AutoAlignTolerance" xml:space="preserve"><value>Auto-align tolerance</value></data>
+  <data name="AutoAlignToleranceHint" xml:space="preserve"><value>How far a bar may be from the recording before Auto-align (on the alignment page) gives it a pin of its own. Smaller follows the recording more closely with more pins; 20 ms is a good start.</value></data>
+  <data name="AlignUnsaved" xml:space="preserve"><value>The alignment has changed. Save it before closing?</value></data>
+  <data name="AlignKeepAligning" xml:space="preserve"><value>Keep aligning</value></data>
+  <data name="AlignReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="AlignResetTip" xml:space="preserve"><value>Start over: removes every pinned bar, suggested or your own, sets the speed to 100 % and the start to 0:00 (asks first)</value></data>
+  <data name="AlignResetTitle" xml:space="preserve"><value>Reset the alignment?</value></data>
+  <data name="AlignResetMessage" xml:space="preserve"><value>All pinned bars, suggested and your own, are removed, the speed goes back to 100 % and the song starts at 0:00. Nothing is saved until "Save alignment".</value></data>
+  <data name="AlignLoading" xml:space="preserve"><value>Loading the recording…</value></data>
+  <data name="AlignOpen" xml:space="preserve"><value>Align…</value></data>
+  <data name="AlignRemove" xml:space="preserve"><value>Remove pin</value></data>
+  <data name="MixerDrums" xml:space="preserve"><value>Drums</value></data>
+  <data name="MixerDrumsPerform" xml:space="preserve"><value>You play</value></data>
+  <data name="MixerDrumsPerformTip" xml:space="preserve"><value>In Perform the notated drums are silent: you play them. Everything else sounds as set here.</value></data>
+  <data name="MixerMuteTip" xml:space="preserve"><value>Mute</value></data>
+  <data name="MixerSoloTip" xml:space="preserve"><value>Solo: only the soloed channels sound (the metronome too, unless it is muted)</value></data>
+  <data name="MixerBackingTip" xml:space="preserve"><value>The recording without its drums. Its drums are a channel of their own, "Rec. drums".</value></data>
+  <data name="MixerSetInEditor" xml:space="preserve"><value>Set in the editor</value></data>
+  <data name="MixerSetInEditorTip" xml:space="preserve"><value>While you edit, the editor's Recording switch (Full / No drums / Drums only, Ctrl+B) decides how much of the recording's drums you hear. This level applies in the play view.</value></data>
+  <data name="MixerBandTip" xml:space="preserve"><value>The band: the other instruments of the imported file, the strips in this group. Its volume, mute and solo act on all of them.</value></data>
+  <data name="MixerBandMemberTip" xml:space="preserve"><value>{0}: an instrument of the band (this group); the Band strip's volume, mute and solo apply on top.</value></data>
+  <data name="CommandMixer" xml:space="preserve"><value>Mixer</value></data>
+  <data name="CommandResetScore" xml:space="preserve"><value>Reset score</value></data>
+  <data name="CommandScoring" xml:space="preserve"><value>Score on/off (off: only the colours, no counters or summary)</value></data>
+  <data name="CommandStrictness" xml:space="preserve"><value>Lenient / strict pads (for songs or techniques, whichever plays)</value></data>
+  <data name="PlayPositionLabel" xml:space="preserve"><value>Position</value></data>
+  <data name="PlayTempoLabel" xml:space="preserve"><value>Tempo</value></data>
+  <data name="PlayMetronomeLabel" xml:space="preserve"><value>Metronome</value></data>
+  <data name="PlayLoopLabel" xml:space="preserve"><value>Loop</value></data>
+  <data name="PlayLoopOff" xml:space="preserve"><value>Off</value></data>
+  <data name="PlayLoopAB" xml:space="preserve"><value>A–B</value></data>
+  <data name="PlayLoopExercise" xml:space="preserve"><value>⟲ Whole exercise</value></data>
+  <data name="PlayPerformRound" xml:space="preserve"><value>Round {0} of {1}</value></data>
+  <data name="PlayLoopBar" xml:space="preserve"><value>bar {0}</value></data>
+  <data name="PlayLoopBars" xml:space="preserve"><value>bars {0}–{1}</value></data>
+  <data name="PlayLoopRound" xml:space="preserve"><value>Loop {0} · {1}</value></data>
+  <data name="PlayLoopCountIn" xml:space="preserve"><value>Count in before every loop</value></data>
+  <data name="PlayLoopSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="PlayLoopNoSections" xml:space="preserve"><value>This song has no sections.</value></data>
+  <data name="PlayLoopHint" xml:space="preserve"><value>Drag over bars in the notation to loop them, or press A and B on the bar the cursor is in.</value></data>
+  <data name="PlayLoopFrom" xml:space="preserve"><value>Bars</value></data>
+  <data name="PlayLoopTo" xml:space="preserve"><value>to</value></data>
+  <data name="CommandLoopStart" xml:space="preserve"><value>Loop starts at this bar (A)</value></data>
+  <data name="CommandLoopEnd" xml:space="preserve"><value>Loop ends at this bar (B)</value></data>
+  <data name="CommandLoopSection" xml:space="preserve"><value>Loop the next section</value></data>
+  <data name="PlayTempoTrainerLabel" xml:space="preserve"><value>Tempo trainer</value></data>
+  <data name="PlayTempoTrainerOff" xml:space="preserve"><value>Off</value></data>
+  <data name="PlayTrainerStep" xml:space="preserve"><value>↗ +{0} BPM after {1} clean loops → {2}</value></data>
+  <data name="PlayTrainerBurst" xml:space="preserve"><value>⇅ +{0} % ↔ {1}</value></data>
+  <data name="PlayTrainerModeStep" xml:space="preserve"><value>Step</value></data>
+  <data name="PlayTrainerModeBurst" xml:space="preserve"><value>Burst</value></data>
+  <data name="PlayTrainerStart" xml:space="preserve"><value>Start BPM</value></data>
+  <data name="PlayTrainerTarget" xml:space="preserve"><value>Target BPM</value></data>
+  <data name="PlayTrainerStepBy" xml:space="preserve"><value>Step + BPM</value></data>
+  <data name="PlayTrainerCleanLoops" xml:space="preserve"><value>After clean loops</value></data>
+  <data name="PlayTrainerCleanPerfect" xml:space="preserve"><value>Clean: Perfect at least %</value></data>
+  <data name="PlayTrainerSlowDown" xml:space="preserve"><value>Slow down − BPM (0 = off)</value></data>
+  <data name="PlayTrainerBurstPercent" xml:space="preserve"><value>Burst rounds + %</value></data>
+  <data name="PlayTrainerStatus" xml:space="preserve"><value>{0} BPM · {1} of {2} clean</value></data>
+  <data name="PlayPassStatus" xml:space="preserve"><value>Pass rule: {0} of {1} clean runs at {2} BPM</value></data>
+  <data name="PlayPassReached" xml:space="preserve"><value>✓ {0} BPM reached (pass rule)</value></data>
+  <data name="PlayGoal" xml:space="preserve"><value>Goal {0} BPM</value></data>
+  <data name="PlayBestClean" xml:space="preserve"><value>best clean {0} BPM</value></data>
+  <data name="SummaryPassTitle" xml:space="preserve"><value>Pass rule at {0} BPM</value></data>
+  <data name="SummaryPassDetail" xml:space="preserve"><value>≥ {0} % accuracy and at most {1} missed, {2} runs in a row</value></data>
+  <data name="SummaryPassProgress" xml:space="preserve"><value>{0} / {1} clean runs</value></data>
+  <data name="PlayTrainerGoal" xml:space="preserve"><value>Goal reached ✓</value></data>
+  <data name="PlayTrainerBurstRound" xml:space="preserve"><value>{0} BPM · burst round</value></data>
+  <data name="PlayTrainerTargetRound" xml:space="preserve"><value>{0} BPM · target round</value></data>
+  <data name="PlayTrainerHint" xml:space="preserve"><value>Works on the loop (without one, it loops the whole song). Clean: no note missed, no wrong pad, and at least the share of Perfect notes set above.</value></data>
+  <data name="CommandWaitMode" xml:space="preserve"><value>Wait mode on/off</value></data>
+  <data name="PlayWaitFor" xml:space="preserve"><value>Play: {0}</value></data>
+  <data name="CommandGapClick" xml:space="preserve"><value>Gap click on/off</value></data>
+  <data name="PlayGapPattern" xml:space="preserve"><value>{0} on · {1} off</value></data>
+  <data name="PlayGapRandom" xml:space="preserve"><value>Random {0} %</value></data>
+  <data name="PlayGapModePattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="PlayGapModeRandom" xml:space="preserve"><value>Random</value></data>
+  <data name="PlayGapModeProgressive" xml:space="preserve"><value>Progressive</value></data>
+  <data name="PlayGapModeBeats" xml:space="preserve"><value>Beats</value></data>
+  <data name="PlayGapBeatsTwoFour" xml:space="preserve"><value>Beats 2 &amp; 4</value></data>
+  <data name="PlayGapBeatsOne" xml:space="preserve"><value>Beat 1 only</value></data>
+  <data name="PlayGapBeatsOneThree" xml:space="preserve"><value>Beats 1 &amp; 3</value></data>
+  <data name="PlayGapTwoFour" xml:space="preserve"><value>2 &amp; 4</value></data>
+  <data name="PlayGapOne" xml:space="preserve"><value>1</value></data>
+  <data name="PlayGapOneThree" xml:space="preserve"><value>1 &amp; 3</value></data>
+  <data name="PlayGapBarsOn" xml:space="preserve"><value>Bars with clicks</value></data>
+  <data name="PlayGapBarsOff" xml:space="preserve"><value>Bars without</value></data>
+  <data name="PlayGapRandomPercent" xml:space="preserve"><value>Silent bars %</value></data>
+  <data name="PlayGapClickOn" xml:space="preserve"><value>Click on</value></data>
+  <data name="PlayGapHint" xml:space="preserve"><value>Silent bars test your inner clock: the summary compares your timing in them with the clicked bars. Progressive silences more of every four bars the better you stay in time.</value></data>
+  <data name="PlayGapStatus" xml:space="preserve"><value>silent {0} · clicked {1}</value></data>
+  <data name="PlayGapLevel" xml:space="preserve"><value>{0} of 4 silent</value></data>
+  <data name="CommandScrollMode" xml:space="preserve"><value>Page / scroll mode</value></data>
+  <data name="PlayNextSection" xml:space="preserve"><value>Next: {0} in {1} bars</value></data>
+  <data name="PlayNextSectionOne" xml:space="preserve"><value>Next: {0} in 1 bar</value></data>
+  <data name="PlayScrollSpeedLabel" xml:space="preserve"><value>Scroll speed</value></data>
+  <data name="PlayScrollCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="PlayScrollNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="PlayScrollWide" xml:space="preserve"><value>Wide</value></data>
+  <data name="CommandTempoTrainer" xml:space="preserve"><value>Tempo trainer on/off</value></data>
+  <data name="PlayWaitModeLabel" xml:space="preserve"><value>Wait mode</value></data>
+  <data name="PlayGapClickLabel" xml:space="preserve"><value>Gap click</value></data>
+  <data name="PlayDifficultyLabel" xml:space="preserve"><value>Difficulty</value></data>
+  <data name="PlayStrictnessLabel" xml:space="preserve"><value>Pads</value></data>
+  <data name="PlayLenient" xml:space="preserve"><value>Lenient</value></data>
+  <data name="PlayStrict" xml:space="preserve"><value>Strict</value></data>
+  <data name="PlayLenientTip" xml:space="preserve"><value>Lenient: the instrument group counts (any crash, snare head or rim, any tom; a hi-hat open, half-open or closed against the notes counts, with a warning)</value></data>
+  <data name="PlayStrictTip" xml:space="preserve"><value>Strict: the exact pad and zone count (crash 1 is not crash 2, rim is not head; the hi-hat open, half-open or closed as notated)</value></data>
+  <data name="PlayDifficultyEasy" xml:space="preserve"><value>Easy</value></data>
+  <data name="PlayDifficultyNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="PlayDifficultyHard" xml:space="preserve"><value>Hard</value></data>
+  <data name="PlayDifficultyPro" xml:space="preserve"><value>Pro</value></data>
+  <data name="PlayPractice" xml:space="preserve"><value>Practice</value></data>
+  <data name="PlayPerform" xml:space="preserve"><value>Perform</value></data>
+  <data name="PlayPage" xml:space="preserve"><value>Page</value></data>
+  <data name="PlayScroll" xml:space="preserve"><value>Scroll</value></data>
+  <data name="PlayResetScore" xml:space="preserve"><value>Reset score</value></data>
+  <data name="PlayHideScore" xml:space="preserve"><value>Hide score</value></data>
+  <data name="PlayShowScore" xml:space="preserve"><value>Show score</value></data>
+  <data name="PlayScoreHidden" xml:space="preserve"><value>Score hidden: the colours show how you play, nothing is counted.</value></data>
+  <data name="PlayMissed" xml:space="preserve"><value>Missed</value></data>
+  <data name="PlayEarly" xml:space="preserve"><value>Early</value></data>
+  <data name="PlayPerfect" xml:space="preserve"><value>Perfect</value></data>
+  <data name="PlayLate" xml:space="preserve"><value>Late</value></data>
+  <data name="PlayWrong" xml:space="preserve"><value>Wrong</value></data>
+  <data name="PlayHoverHint" xml:space="preserve"><value>Hover a note for its offset (ms) · click a bar to go there</value></data>
+  <data name="PlayAccuracy" xml:space="preserve"><value>Accuracy {0:0} %</value></data>
+  <data name="PlayStreak" xml:space="preserve"><value>Perfect streak {0}</value></data>
+  <data name="PlayOnTime" xml:space="preserve"><value>on time</value></data>
+  <data name="PlayRushing" xml:space="preserve"><value>rushing</value></data>
+  <data name="PlayDragging" xml:space="preserve"><value>dragging</value></data>
+  <data name="PlayTipPosition" xml:space="preserve"><value>bar {0}, beat {1}</value></data>
+  <data name="PlayCountSyllables" xml:space="preserve"><value>e|+|a|trip|let</value><comment>Counting syllables of the 16ths (e + a) and of triplets (trip let), separated by |</comment></data>
+  <data name="PlayNoKit" xml:space="preserve"><value>No kit connected: choose the MIDI input in Settings</value></data>
+  <data name="ImportFailedTitle" xml:space="preserve"><value>The file could not be imported</value></data>
+  <data name="ImportChooseAnother" xml:space="preserve"><value>Choose another file</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Import</value></data>
+  <data name="ImportHeading" xml:space="preserve"><value>Import: {0}</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>{0} · {1} tracks · {2} bars · {3}</value></data>
+  <data name="ImportOpenSounds" xml:space="preserve"><value>{0} sound(s) could not be mapped automatically: choose a voice or Ignore.</value></data>
+  <data name="ImportPreviewTitle" xml:space="preserve"><value>Preview · {0} (bars {1}–{2})</value></data>
+  <data name="ImportPreviewStart" xml:space="preserve"><value>from the start</value></data>
+  <data name="ImportSheetCheck" xml:space="preserve"><value>Read from the notation on the page. Check the bars in the preview before you add it: an unusual symbol can be misread.</value></data>
+  <data name="ImportSheetMisread" xml:space="preserve"><value>Read from the notation on the page. {0} bar(s) do not add up to their time signature: check them in the preview before you add it.</value></data>
+  <data name="ImportAlreadyInLibrary" xml:space="preserve"><value>“{0}” from this file is already in your library. Adding it again makes a second copy.</value></data>
+  <data name="ImportStartHint" xml:space="preserve"><value>The first {0} bars have no drums, so the song starts after them. Set 1 to keep them.</value></data>
+  <data name="ImportTempoFromFile" xml:space="preserve"><value>{0} BPM (from the file)</value></data>
+  <data name="CommandImport" xml:space="preserve"><value>Import a file (Guitar Pro, MusicXML, MIDI, PDF)</value></data>
+  <data name="CommandImportDiscard" xml:space="preserve"><value>Discard the import</value></data>
+  <data name="CommandImportAdd" xml:space="preserve"><value>Add to library</value></data>
+  <data name="CommandImportPractise" xml:space="preserve"><value>Practise without saving</value></data>
+  <data name="CommandImportPreview" xml:space="preserve"><value>Play / stop the preview</value></data>
+  <data name="ImportVoiceRimshot" xml:space="preserve"><value>Snare · rimshot</value></data>
+  <data name="ImportVoiceCrossStick" xml:space="preserve"><value>Cross-stick</value></data>
+  <data name="ImportVoiceOpenHiHat" xml:space="preserve"><value>Open hi-hat</value></data>
+  <data name="ImportVoiceRideBell" xml:space="preserve"><value>Ride bell</value></data>
+  <data name="ImportIgnore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="ImportChooseVoice" xml:space="preserve"><value>Choose…</value></data>
+  <data name="ImportGridAuto" xml:space="preserve"><value>Auto (1/32 and triplets)</value></data>
+  <data name="ImportGridSixteenthTriplet" xml:space="preserve"><value>1/16 triplet</value></data>
+  <data name="ImportGridEighthTriplet" xml:space="preserve"><value>1/8 triplet</value></data>
+  <data name="ImportTrackDrumsDetected" xml:space="preserve"><value>Percussion · auto-detected</value></data>
+  <data name="ImportTrackPercussion" xml:space="preserve"><value>Percussion</value></data>
+  <data name="ImportTrackOther" xml:space="preserve"><value>{0} notes · not drums</value></data>
+  <data name="ImportTracks" xml:space="preserve"><value>Tracks</value></data>
+  <data name="ImportNoDrumTrack" xml:space="preserve"><value>No drum track found in this file. If one of the tracks is the drums, pick it.</value></data>
+  <data name="ImportMetadata" xml:space="preserve"><value>Metadata</value></data>
+  <data name="ImportTitleLabel" xml:space="preserve"><value>Title</value></data>
+  <data name="ImportArtistLabel" xml:space="preserve"><value>Artist</value></data>
+  <data name="ImportTypeLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="ImportTempoLabel" xml:space="preserve"><value>Original tempo</value></data>
+  <data name="ImportTagsLabel" xml:space="preserve"><value>Tags (comma separated)</value></data>
+  <data name="ImportStartLabel" xml:space="preserve"><value>Start at bar</value></data>
+  <data name="ImportGridLabel" xml:space="preserve"><value>Quantize (MIDI)</value></data>
+  <data name="ImportSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="ImportClustersTitle" xml:space="preserve"><value>Notes that may not be playable</value></data>
+  <data name="ImportClustersText" xml:space="preserve"><value>{0} position(s) in {1} bar(s) need more than four limbs or several cymbals at once. They are from the original file and stay as they are; you can edit the song after import.</value></data>
+  <data name="ImportClustersMore" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="ImportClusterTooManyLimbs" xml:space="preserve"><value>more than four limbs</value></data>
+  <data name="ImportClusterStackedCymbals" xml:space="preserve"><value>several cymbals at once</value></data>
+  <data name="ImportClusterBar" xml:space="preserve"><value>Bar {0}</value></data>
+  <data name="ImportClusterPosition" xml:space="preserve"><value>Beat {0}: {1} ({2})</value></data>
+  <data name="ImportSoundsTitle" xml:space="preserve"><value>Instruments</value></data>
+  <data name="ImportSoundsHint" xml:space="preserve"><value>Sounds without a voice of their own. Defaults and your choices from earlier imports are shown; what you choose is remembered for the next files.</value></data>
+  <data name="ImportOriginDefault" xml:space="preserve"><value>default</value></data>
+  <data name="ImportOriginRemembered" xml:space="preserve"><value>remembered</value></data>
+  <data name="ImportForgetChoices" xml:space="preserve"><value>Forget remembered choices</value></data>
+  <data name="ImportDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="ImportPractise" xml:space="preserve"><value>Practise without saving</value></data>
+  <data name="ImportAdd" xml:space="preserve"><value>Add to library</value></data>
+  <data name="ImportPlayPreview" xml:space="preserve"><value>Play preview</value></data>
+  <data name="ImportStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="ImportStepOpen" xml:space="preserve"><value>Open file</value></data>
+  <data name="ImportStepReview" xml:space="preserve"><value>Review</value></data>
+  <data name="ImportStepSave" xml:space="preserve"><value>Save or practise</value></data>
+  <data name="ImportOtherTracks" xml:space="preserve"><value>Other tracks are kept in the stored file and play along as the band (see the mixer).</value></data>
+  <data name="ImportFileFilter" xml:space="preserve"><value>Music files</value></data>
+  <data name="VoicesButton" xml:space="preserve"><value>Voices</value></data>
+  <data name="VoicesTip" xml:space="preserve"><value>Extra voices of your kit (second crash, china, splash, more toms …): rows in the editor and the mapping. Songs that use a voice your kit lacks count any pad of the same kind.</value></data>
+  <data name="MidiConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="MidiDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="MidiDisconnectTip" xml:space="preserve"><value>Close the input so other apps can use it; it stays closed until Connect</value></data>
+  <data name="MidiConnectTip" xml:space="preserve"><value>Open the chosen input (after Disconnect, or when the module was switched on)</value></data>
+  <data name="MidiDisconnected" xml:space="preserve"><value>Disconnected: the input is free for other apps. Connect opens it again.</value></data>
+  <data name="SettingsBackToPlay" xml:space="preserve"><value>Back to the play view</value></data>
+  <data name="CommandSettingsBack" xml:space="preserve"><value>Back to the play view (when opened from there) / stop the learn wizard</value></data>
+  <data name="PlayTempoBoxTip" xml:space="preserve"><value>Type the tempo and press Enter (↑ / ↓: one BPM)</value></data>
+  <data name="DifficultyWindows" xml:space="preserve"><value>Perfect ±{0} ms · Early/Late ±{1} ms · missed beyond {2} ms</value></data>
+  <data name="DifficultyCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="CommandDifficulty" xml:space="preserve"><value>Next difficulty</value></data>
+  <data name="PracticeDifficultyTitle" xml:space="preserve"><value>Difficulty</value></data>
+  <data name="PracticeDifficultyIntro" xml:space="preserve"><value>How exact a hit must be. One choice for all songs and exercises; the play view switches it too (D).</value></data>
+  <data name="PracticeCustomTitle" xml:space="preserve"><value>Custom windows (ms)</value></data>
+  <data name="PracticePerfect" xml:space="preserve"><value>Perfect within ±</value></data>
+  <data name="PracticeHit" xml:space="preserve"><value>Early / late within ±</value></data>
+  <data name="PracticeMissed" xml:space="preserve"><value>Missed beyond</value></data>
+  <data name="PracticeCapNote" xml:space="preserve"><value>For fast notes the windows shrink automatically to 45 % of the gap to the neighbouring note of the same drum, so one hit never fits two notes.</value></data>
+  <data name="PracticeStrictnessTitle" xml:space="preserve"><value>Strictness</value></data>
+  <data name="PracticeStrictnessIntro" xml:space="preserve"><value>Lenient: the instrument group counts (any crash, snare head or rim, any tom). Strict: the exact pad and zone (crash 1 is not crash 2, the rim is not the head) and, on the hi-hat, open, half-open or closed as notated (the pedal at the hit). A hit on the right group but the wrong pad is then Wrong, and the note can still be hit right. The play view switches it for the type of the item it plays (Shift+D).</value></data>
+  <data name="PracticeSongs" xml:space="preserve"><value>Songs</value></data>
+  <data name="PracticeTechniques" xml:space="preserve"><value>Techniques</value></data>
+  <data name="PracticePresetColumn" xml:space="preserve"><value>Preset</value></data>
+  <data name="SummaryTitle" xml:space="preserve"><value>Run complete</value></data>
+  <data name="SummarySubtitle" xml:space="preserve"><value>{3} · {0} BPM · {1} · {2} min</value></data>
+  <data name="SummaryAccuracy" xml:space="preserve"><value>accuracy</value></data>
+  <data name="SuggestHarder" xml:space="preserve"><value>{0} runs in a row with 95 % Perfect or more on {1} at the goal tempo: ready for {2}?</value></data>
+  <data name="SuggestEasier" xml:space="preserve"><value>{0} runs in a row below 60 % Perfect on {1}: {2} gives you more room while the timing settles.</value></data>
+  <data name="SuggestSwitch" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="SummaryAccuracyAt" xml:space="preserve"><value>accuracy · {0}</value></data>
+  <data name="AccuracyWithDifficulty" xml:space="preserve"><value>{0:0} % ({1})</value></data>
+  <data name="SummaryTimingScore" xml:space="preserve"><value>Timing score</value></data>
+  <data name="SummaryDynamicsScore" xml:space="preserve"><value>Dynamics score</value></data>
+  <data name="SummaryMeanOffset" xml:space="preserve"><value>Mean offset</value></data>
+  <data name="SummarySpread" xml:space="preserve"><value>Spread (SD)</value></data>
+  <data name="SummaryNotesHits" xml:space="preserve"><value>Notes / hits</value></data>
+  <data name="SummaryTiming" xml:space="preserve"><value>Timing distribution</value></data>
+  <data name="SummaryMean" xml:space="preserve"><value>mean {0}</value></data>
+  <data name="SummaryEarly" xml:space="preserve"><value>early</value></data>
+  <data name="SummaryLate" xml:space="preserve"><value>late</value></data>
+  <data name="SummaryPerInstrument" xml:space="preserve"><value>Per instrument</value></data>
+  <data name="SummaryInstrument" xml:space="preserve"><value>Instrument</value></data>
+  <data name="SummaryAccuracyColumn" xml:space="preserve"><value>Accuracy</value></data>
+  <data name="SummaryMeanColumn" xml:space="preserve"><value>Mean</value></data>
+  <data name="SummarySdColumn" xml:space="preserve"><value>SD</value></data>
+  <data name="SummaryVelocityColumn" xml:space="preserve"><value>Velocity</value></data>
+  <data name="SummaryVelocityEven" xml:space="preserve"><value>even</value></data>
+  <data name="SummaryVelocityUneven" xml:space="preserve"><value>uneven</value></data>
+  <data name="SummaryDynamicsTitle" xml:space="preserve"><value>Dynamics</value></data>
+  <data name="SummaryDynamicsTip" xml:space="preserve"><value>{0} of {1} notes with the notated dynamic: accents at least 25 % louder and ghost notes at least 40 % softer than the normal hits of the same drum within one bar</value></data>
+  <data name="SummaryDynamicsNone" xml:space="preserve"><value>No note could be judged: dynamics need normal hits of the same drum within one bar</value></data>
+  <data name="SummaryAccents" xml:space="preserve"><value>Accents {0} louder than the normal hits (target {1})</value></data>
+  <data name="SummaryGhosts" xml:space="preserve"><value>ghost notes {0} (target {1})</value></data>
+  <data name="SummaryOrnamentsTitle" xml:space="preserve"><value>Ornaments</value></data>
+  <data name="SummaryOrnaments" xml:space="preserve"><value>{0} of {1} as notated</value></data>
+  <data name="SummaryGapTitle" xml:space="preserve"><value>Gap click</value></data>
+  <data name="PlayTipHiHatLevels" xml:space="preserve"><value>Played {0}, notated {1} (pedal)</value></data>
+  <data name="MidiPedalState" xml:space="preserve"><value> · {0} (pedal {1})</value></data>
+  <data name="HiHatStateOpen" xml:space="preserve"><value>open</value></data>
+  <data name="HiHatStateHalfOpen" xml:space="preserve"><value>half-open</value></data>
+  <data name="HiHatStateClosed" xml:space="preserve"><value>closed</value></data>
+  <data name="LearnClosedTitle" xml:space="preserve"><value>Learn mode: the closed hi-hat</value></data>
+  <data name="LearnClosedHint" xml:space="preserve"><value>play the hi-hat closed as you usually do, a few hits, then press Done</value></data>
+  <data name="LearnClosedDone" xml:space="preserve"><value>Hi-hat played closed at pedal {0}. Now half-open.</value></data>
+  <data name="LearnHalfOpenTitle" xml:space="preserve"><value>Learn mode: the half-open hi-hat</value></data>
+  <data name="LearnHalfOpenHint" xml:space="preserve"><value>hold the pedal where you play half-open and hit the hi-hat a few times, then press Done</value></data>
+  <data name="LearnHalfOpenHeard" xml:space="preserve"><value>{0} hit(s), pedal at {1} · press Done after a few hits</value></data>
+  <data name="LearnHalfOpenDone" xml:space="preserve"><value>Hi-hat: open below {0}, half-open {0}–{1}, closed from {1}.</value></data>
+  <data name="LearnHalfOpenTooClose" xml:space="preserve"><value>Half-open was too close to fully open or closed: half-open still counts as open.</value></data>
+  <data name="MappingHalfOpenBand" xml:space="preserve"><value>half-open {0}–{1}, closed from {1}</value></data>
+  <data name="MappingHalfOpenOff" xml:space="preserve"><value>half-open not calibrated: counts as open</value></data>
+  <data name="SummaryHiHatOpenClosed" xml:space="preserve"><value>⚠ Hi-hat: {0} note(s) played with the pedal in another position than notated (open, half-open or closed). They count under lenient judging; strict judging calls them wrong.</value></data>
+  <data name="PlayVelocity" xml:space="preserve"><value>Velocity {0}</value></data>
+  <data name="PlayVelocityAs" xml:space="preserve"><value>Velocity {0} · {1} ✓</value></data>
+  <data name="PlayVelocityNotated" xml:space="preserve"><value>Velocity {0} · {1}, notated {2}</value></data>
+  <data name="DynamicAccent" xml:space="preserve"><value>accent</value></data>
+  <data name="DynamicGhost" xml:space="preserve"><value>ghost</value></data>
+  <data name="DynamicNormal" xml:space="preserve"><value>normal</value></data>
+  <data name="OrnamentFlam" xml:space="preserve"><value>Flam</value></data>
+  <data name="OrnamentDrag" xml:space="preserve"><value>Drag</value></data>
+  <data name="OrnamentBuzz" xml:space="preserve"><value>Buzz</value></data>
+  <data name="OrnamentGraceOk" xml:space="preserve"><value>{0} ✓ · grace note {1} ms before</value></data>
+  <data name="OrnamentGraceMissing" xml:space="preserve"><value>{0}: {1} of {2} grace note(s)</value></data>
+  <data name="OrnamentGraceSpacing" xml:space="preserve"><value>{0}: grace note {1} ms before (15–{2} ms)</value></data>
+  <data name="OrnamentBuzzOk" xml:space="preserve"><value>{0} ✓ · {1} strokes ({2} needed)</value></data>
+  <data name="OrnamentBuzzStrokes" xml:space="preserve"><value>{0}: {1} strokes ({2} needed)</value></data>
+  <data name="SummaryGap" xml:space="preserve"><value>Clicked bars: {0} · silent bars: {1}</value></data>
+  <data name="SummaryLoopsTitle" xml:space="preserve"><value>Loop rounds</value></data>
+  <data name="SummaryLoops" xml:space="preserve"><value>{0} rounds · {1} clean · best {2}</value></data>
+  <data name="SummaryTodayTitle" xml:space="preserve"><value>Today on this item</value></data>
+  <data name="SummaryToday" xml:space="preserve"><value>Runs: {0} · accuracy {1} · best run {2}</value></data>
+  <data name="SummaryRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="SummaryWorstBars" xml:space="preserve"><value>Practise worst bars</value></data>
+  <data name="SummaryBack" xml:space="preserve"><value>Back to the notes</value></data>
+  <data name="GroupToms" xml:space="preserve"><value>Toms</value></data>
+  <data name="GroupCrashes" xml:space="preserve"><value>Crashes</value></data>
+  <data name="PlaySettingsTip" xml:space="preserve"><value>Settings (metronome, playback, audio)</value></data>
+  <data name="CommandPlayStop" xml:space="preserve"><value>Play / pause (hold: finish)</value></data>
+  <data name="CommandRestart" xml:space="preserve"><value>Back to the start</value></data>
+  <data name="CommandTempoUp" xml:space="preserve"><value>Tempo up</value></data>
+  <data name="CommandTempoDown" xml:space="preserve"><value>Tempo down</value></data>
+  <data name="CommandMetronome" xml:space="preserve"><value>Metronome on/off</value></data>
+  <data name="CommandStopOrBack" xml:space="preserve"><value>Stop / back to the library</value></data>
+  <data name="CommandPopOut" xml:space="preserve"><value>Play view in its own window (second monitor)</value></data>
+  <data name="CommandPractise" xml:space="preserve"><value>Practise the selected item</value></data>
+  <data name="DrumsEnabled" xml:space="preserve"><value>Play the notated drums while practising</value></data>
+  <data name="DrumsEnabledTip" xml:space="preserve"><value>Off (the default): you play the drums yourself, the song plays without them. For a song with its own mix, the mixer decides. The editor and the previews always play the notated drums.</value></data>
+  <data name="KitEnabled" xml:space="preserve"><value>Hear the kit through Drumpilot</value></data>
+  <data name="KitEnabledTip" xml:space="preserve"><value>Plays a sound for every hit from the kit, with the sounds chosen below, on the same clock as the click. Turn the module's own sound down.</value></data>
+  <data name="SoundLibrariesTitle" xml:space="preserve"><value>Sound libraries</value></data>
+  <data name="KitSounds" xml:space="preserve"><value>Song drum sounds</value></data>
+  <data name="KitOwnSounds" xml:space="preserve"><value>Your kit's sounds</value></data>
+  <data name="KitSoundsSame" xml:space="preserve"><value>Same as the song's drums</value></data>
+  <data name="KitOwnInstance" xml:space="preserve"><value>A second plug-in instance for your kit</value></data>
+  <data name="KitOwnInstanceTip" xml:space="preserve"><value>Two instances: the Drums and Kit volumes are independent, but the plug-in needs its memory and load time twice. Off: one instance plays both, and the two volumes are one.</value></data>
+  <data name="KitSoundFontSounds" xml:space="preserve"><value>SoundFont</value></data>
+  <data name="KitChoose" xml:space="preserve"><value>Sample kit (.sfz)…</value></data>
+  <data name="KitChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="VstInstruments" xml:space="preserve"><value>VST3 instrument</value></data>
+  <data name="VstOpenEditor" xml:space="preserve"><value>Plug-in window</value></data>
+  <data name="VstOpenEditorTip" xml:space="preserve"><value>Opens the plug-in's own window: choose its kit and sound there. Drumpilot keeps your choice when you close the window.</value></data>
+  <data name="VstLoading" xml:space="preserve"><value>Loading the plug-in…</value></data>
+  <data name="KitHintVst" xml:space="preserve"><value>Set the plug-in to your module's MIDI map, as when you play it on its own: your kit's MIDI goes to it unchanged, and the song's drums use your module's notes from your mapping profile (General MIDI without a module). The mixer's Drums and Kit strips set the volume of what they play.</value></data>
+  <data name="KitUseSoundFont" xml:space="preserve"><value>SoundFont</value></data>
+  <data name="KitBuiltIn" xml:space="preserve"><value>Naked Drums (built in)</value></data>
+  <data name="KitBuiltInTip" xml:space="preserve"><value>Made from Naked Drums by Wilkinson Audio (SFZ version by kinwie), CC BY 4.0</value></data>
+  <data name="KitUseBuiltIn" xml:space="preserve"><value>Built in</value></data>
+  <data name="KitFilter" xml:space="preserve"><value>Sample kit (SFZ)</value></data>
+  <data name="KitHint" xml:space="preserve"><value>A sample kit (.sfz) plays the song's drums and your hits with real recordings. The built-in kit is made from Naked Drums by Wilkinson Audio (CC BY 4.0). A kit you choose stays on your PC under its own licence; Drumpilot only reads it.</value></data>
+  <data name="KitVolume" xml:space="preserve"><value>Kit volume</value></data>
+  <data name="MixerKit" xml:space="preserve"><value>Kit</value></data>
+  <data name="MixerKitTip" xml:space="preserve"><value>Your hits, heard through Drumpilot</value></data>
+  <data name="DrumsVolume" xml:space="preserve"><value>Drums volume</value></data>
+  <data name="SoundFont" xml:space="preserve"><value>SoundFont</value></data>
+  <data name="SoundFontDefault" xml:space="preserve"><value>Sonivox (built in)</value></data>
+  <data name="SoundFontChoose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="SoundFontUseDefault" xml:space="preserve"><value>Built in</value></data>
+  <data name="SoundFontFilter" xml:space="preserve"><value>SoundFont</value></data>
+  <data name="ModelsTitle" xml:space="preserve"><value>Recordings &amp; models</value></data>
+  <data name="DrumRemovalTitle" xml:space="preserve"><value>Drum removal (backing tracks)</value></data>
+  <data name="DrumRemovalBuiltIn" xml:space="preserve"><value>Built in: Spleeter (basic)</value></data>
+  <data name="DrumRemovalChoose" xml:space="preserve"><value>Choose HTDemucs file…</value></data>
+  <data name="DrumRemovalUseBuiltIn" xml:space="preserve"><value>Built in</value></data>
+  <data name="DrumRemovalHigh" xml:space="preserve"><value>High quality (about 3× slower)</value></data>
+  <data name="DrumRemovalHint" xml:space="preserve"><value>Much better than the built-in model: the htdemucs_ft drums model (htdemucs_ft_drums_fp16weights.onnx, 166 MB). Its weights are licensed for research use only, so Drumpilot can't include it: download it yourself and choose it here.</value></data>
+  <data name="DrumRemovalLink" xml:space="preserve"><value>huggingface.co/StemSplitio/htdemucs-ft-onnx</value></data>
+  <data name="DrumRemovalFilter" xml:space="preserve"><value>ONNX model</value></data>
+  <data name="StickingBelow" xml:space="preserve"><value>Below the staff</value></data>
+  <data name="StickingAbove" xml:space="preserve"><value>Above the notes</value></data>
+  <data name="CheatSheetHint" xml:space="preserve"><value>Press Shift+F1, ? or Esc to close.</value></data>
+  <data name="EditorTitlePlaceholder" xml:space="preserve"><value>Title</value></data>
+  <data name="EditorUnsavedChanges" xml:space="preserve"><value>· unsaved changes</value></data>
+  <data name="EditorUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="EditorRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="EditorPlayBar" xml:space="preserve"><value>Play bar</value></data>
+  <data name="EditorPlayFromBar" xml:space="preserve"><value>Play from bar</value></data>
+  <data name="EditorPlaySong" xml:space="preserve"><value>Play song</value></data>
+  <data name="EditorPlayModeTip" xml:space="preserve"><value>Choose what Play plays</value></data>
+  <data name="EditorLoop" xml:space="preserve"><value>Loop</value></data>
+  <data name="EditorSaveToLibrary" xml:space="preserve"><value>Save to library</value></data>
+  <data name="EditorBar" xml:space="preserve"><value>Bar</value></data>
+  <data name="EditorAddBar" xml:space="preserve"><value>Add</value></data>
+  <data name="EditorCopyBar" xml:space="preserve"><value>Copy</value></data>
+  <data name="EditorDeleteBar" xml:space="preserve"><value>Delete bar</value></data>
+  <data name="EditorTimeSignature" xml:space="preserve"><value>Time sig.</value></data>
+  <data name="EditorGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="EditorTriplets" xml:space="preserve"><value>Triplets</value></data>
+  <data name="EditorTempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="EditorSection" xml:space="preserve"><value>Section</value></data>
+  <data name="EditorBpmGoal" xml:space="preserve"><value>BPM goal</value></data>
+  <data name="EditorNoteType" xml:space="preserve"><value>Note type</value></data>
+  <data name="EditorSticking" xml:space="preserve"><value>Sticking</value></data>
+  <data name="EditorSelectedBeat" xml:space="preserve"><value>Selected: {0} · bar {1} · beat {2}</value></data>
+  <data name="EditorSelectedStep" xml:space="preserve"><value>Selected: {0} · bar {1} · “{2}” of {3}</value></data>
+  <data name="EditorCellEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="ComingWithIssue" xml:space="preserve"><value>Coming with #{0}</value></data>
+  <data name="NoteNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="NoteAccent" xml:space="preserve"><value>Accent</value></data>
+  <data name="NoteGhost" xml:space="preserve"><value>Ghost</value></data>
+  <data name="NoteFlam" xml:space="preserve"><value>Flam</value></data>
+  <data name="NoteDrag" xml:space="preserve"><value>Drag</value></data>
+  <data name="NoteBuzz" xml:space="preserve"><value>Buzz</value></data>
+  <data name="NoteOpenHiHat" xml:space="preserve"><value>Open HH</value></data>
+  <data name="NoteClosedHiHat" xml:space="preserve"><value>Closed HH</value></data>
+  <data name="NoteRimshot" xml:space="preserve"><value>Rimshot</value></data>
+  <data name="NoteCrossStick" xml:space="preserve"><value>Cross-stick</value></data>
+  <data name="NoteBell" xml:space="preserve"><value>Bell</value></data>
+  <data name="NoteChoke" xml:space="preserve"><value>Choke</value></data>
+  <data name="NoteHalfOpenHiHat" xml:space="preserve"><value>Half-open HH</value></data>
+  <data name="NoteEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="StickingRight" xml:space="preserve"><value>Right</value></data>
+  <data name="StickingLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="InstrumentCrash1" xml:space="preserve"><value>Crash</value></data>
+  <data name="InstrumentCrash2" xml:space="preserve"><value>Crash 2</value></data>
+  <data name="InstrumentChina" xml:space="preserve"><value>China</value></data>
+  <data name="InstrumentSplash" xml:space="preserve"><value>Splash</value></data>
+  <data name="InstrumentRide" xml:space="preserve"><value>Ride</value></data>
+  <data name="InstrumentHiHat" xml:space="preserve"><value>Hi-hat</value></data>
+  <data name="InstrumentHiHatPedal" xml:space="preserve"><value>HH foot</value></data>
+  <data name="InstrumentSnare" xml:space="preserve"><value>Snare</value></data>
+  <data name="InstrumentTom1" xml:space="preserve"><value>Tom 1</value></data>
+  <data name="InstrumentTom2" xml:space="preserve"><value>Tom 2</value></data>
+  <data name="InstrumentTom3" xml:space="preserve"><value>Tom 3</value></data>
+  <data name="InstrumentTom4" xml:space="preserve"><value>Tom 4</value></data>
+  <data name="InstrumentFloorTom" xml:space="preserve"><value>Floor tom</value></data>
+  <data name="InstrumentKick" xml:space="preserve"><value>Kick</value></data>
+  <data name="InstrumentKick2" xml:space="preserve"><value>Kick 2 (left foot)</value></data>
+  <data name="InstrumentCowbell" xml:space="preserve"><value>Cowbell</value></data>
+  <data name="InstrumentTambourine" xml:space="preserve"><value>Tambourine</value></data>
+  <data name="InstrumentClap" xml:space="preserve"><value>Clap</value></data>
+  <data name="InstrumentOther" xml:space="preserve"><value>Other</value></data>
+  <data name="CommandCursorLeft" xml:space="preserve"><value>Move cursor left</value></data>
+  <data name="CommandCursorRight" xml:space="preserve"><value>Move cursor right</value></data>
+  <data name="CommandCursorUp" xml:space="preserve"><value>Move cursor up</value></data>
+  <data name="CommandCursorDown" xml:space="preserve"><value>Move cursor down</value></data>
+  <data name="CommandCursorFirstStep" xml:space="preserve"><value>Go to first step</value></data>
+  <data name="CommandCursorLastStep" xml:space="preserve"><value>Go to last step</value></data>
+  <data name="CommandToggleNote" xml:space="preserve"><value>Toggle note (with a brush: apply it)</value></data>
+  <data name="CommandClearNote" xml:space="preserve"><value>Clear note</value></data>
+  <data name="CommandUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="CommandRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="CommandPreviousBar" xml:space="preserve"><value>Previous bar</value></data>
+  <data name="CommandNextBar" xml:space="preserve"><value>Next bar</value></data>
+  <data name="CommandAddBar" xml:space="preserve"><value>Add bar</value></data>
+  <data name="CommandDuplicateBar" xml:space="preserve"><value>Duplicate bar</value></data>
+  <data name="CommandDeleteBar" xml:space="preserve"><value>Delete bar</value></data>
+  <data name="CommandCopyBar" xml:space="preserve"><value>Copy bar</value></data>
+  <data name="CommandPasteBar" xml:space="preserve"><value>Paste bar</value></data>
+  <data name="EditorGridTip" xml:space="preserve"><value>Division of every beat: eighths, sixteenths or thirty-seconds.</value></data>
+  <data name="CommandToggleTriplet" xml:space="preserve"><value>Switch beat between straight and triplets</value></data>
+  <data name="EditorTripletsTip" xml:space="preserve"><value>Triplets at the chosen division for every beat (1/8: 3 per beat, 1/16: 6, 1/32: 12). Switch a single beat by clicking its count or pressing T.</value></data>
+  <data name="CommandBrushOff" xml:space="preserve"><value>No brush (clicks only add plain notes or select)</value></data>
+  <data name="NoteClearTypes" xml:space="preserve"><value>Clear types</value></data>
+  <data name="EditorDeleteBarShort" xml:space="preserve"><value>Delete</value></data>
+  <data name="CommandStickingClear" xml:space="preserve"><value>Clear the sticking of this bar</value></data>
+  <data name="CommandKitInput" xml:space="preserve"><value>Step input from the kit on/off</value></data>
+  <data name="EditorKitInput" xml:space="preserve"><value>Kit</value></data>
+  <data name="EditorKitHint" xml:space="preserve"><value>Hit a pad: its note goes to the cursor step and the cursor moves on. Pads hit together make a chord.</value></data>
+  <data name="EditorKitLast" xml:space="preserve"><value>Last: {0} ({1})</value></data>
+  <data name="EditorKitNormal" xml:space="preserve"><value>normal</value></data>
+  <data name="CommandRecord" xml:space="preserve"><value>Record from the kit / stop</value></data>
+  <data name="EditorRecord" xml:space="preserve"><value>Record</value></data>
+  <data name="EditorRecordReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="EditorRecordAdd" xml:space="preserve"><value>Add (overdub)</value></data>
+  <data name="EditorOverdub" xml:space="preserve"><value>Overdub</value></data>
+  <data name="EditorRecordModeTip" xml:space="preserve"><value>Replace: the take rewrites the bars it passes. Add (overdub): its hits join the notes that are there.</value></data>
+  <data name="EditorTakeRecording" xml:space="preserve"><value>Recording · {0} · hits: {1}</value></data>
+  <data name="EditorTakeRecorded" xml:space="preserve"><value>Recorded {0} notes into {1}.</value></data>
+  <data name="EditorTakeRecordedOne" xml:space="preserve"><value>Recorded 1 note into {0}.</value></data>
+  <data name="EditorTakeCleared" xml:space="preserve"><value>Nothing recorded: {0} cleared.</value></data>
+  <data name="EditorTakeBar" xml:space="preserve"><value>bar {0}</value></data>
+  <data name="EditorTakeBars" xml:space="preserve"><value>bars {0}–{1}</value></data>
+  <data name="EditorTakeNothing" xml:space="preserve"><value>Nothing recorded.</value></data>
+  <data name="EditorKitUnmapped" xml:space="preserve"><value>Note {0} is not in the mapping (Settings → MIDI &amp; Mapping)</value></data>
+  <data name="StickingClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="EditorSectionPlaceholder" xml:space="preserve"><value>New section…</value></data>
+  <data name="EditorSectionTip" xml:space="preserve"><value>Type a name and press Enter: a section starts at this bar and runs until the next one. Pick “—” to end it here; type over the name to rename it.</value></data>
+  <data name="CommandStickingRight" xml:space="preserve"><value>Sticking right</value></data>
+  <data name="CommandStickingLeft" xml:space="preserve"><value>Sticking left</value></data>
+  <data name="CommandStickingAuto" xml:space="preserve"><value>Alternate sticking in this bar</value></data>
+  <data name="StickingNone" xml:space="preserve"><value>No sticking</value></data>
+  <data name="LibraryImport" xml:space="preserve"><value>Import file…</value></data>
+  <data name="LibraryNewExercise" xml:space="preserve"><value>New exercise</value></data>
+  <data name="LibraryAll" xml:space="preserve"><value>All {0}</value></data>
+  <data name="LibrarySongs" xml:space="preserve"><value>Songs {0}</value></data>
+  <data name="LibraryTechniques" xml:space="preserve"><value>Techniques {0}</value></data>
+  <data name="LibrarySearch" xml:space="preserve"><value>Search title, artist, tag…</value></data>
+  <data name="LibrarySortChanged" xml:space="preserve"><value>Sort: Last changed</value></data>
+  <data name="LibrarySortTitle" xml:space="preserve"><value>Sort: Title</value></data>
+  <data name="LibraryColTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="LibraryColType" xml:space="preserve"><value>Type</value></data>
+  <data name="LibraryColTempo" xml:space="preserve"><value>Tempo progress</value></data>
+  <data name="LibraryColAccuracy" xml:space="preserve"><value>Last accuracy</value></data>
+  <data name="LibraryColPractised" xml:space="preserve"><value>Last practised</value></data>
+  <data name="LibraryColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="LibraryNotStarted" xml:space="preserve"><value>not started</value></data>
+  <data name="LibraryBestCleanRow" xml:space="preserve"><value>best {0}</value></data>
+  <data name="LibraryGoalReached" xml:space="preserve"><value>✓ reached</value></data>
+  <data name="LibraryGoal" xml:space="preserve"><value>goal {0}</value></data>
+  <data name="LibraryOriginal" xml:space="preserve"><value>orig. {0}</value></data>
+  <data name="LibraryNever" xml:space="preserve"><value>never</value></data>
+  <data name="LibraryToday" xml:space="preserve"><value>today</value></data>
+  <data name="LibraryYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="LibraryDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="LibraryAccuracyValue" xml:space="preserve"><value>{0:0} %</value></data>
+  <data name="LibrarySessionsTip" xml:space="preserve"><value>Days practised · {0} runs in all</value></data>
+  <data name="LibraryOwnExercise" xml:space="preserve"><value>Own exercise</value></data>
+  <data name="LibrarySourceEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="LibraryBestClean" xml:space="preserve"><value>Best clean</value></data>
+  <data name="LibraryGoalTile" xml:space="preserve"><value>Goal</value></data>
+  <data name="LibraryOriginalTempo" xml:space="preserve"><value>Orig. tempo</value></data>
+  <data name="LibrarySessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="LibraryPassRuleText" xml:space="preserve"><value>Pass rule: ≥ {0} % · at most {1} missed · {2} runs in a row</value></data>
+  <data name="LibraryPractise" xml:space="preserve"><value>Practise</value></data>
+  <data name="LibraryPerform" xml:space="preserve"><value>Perform</value></data>
+  <data name="LibraryEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="LibraryExportSection" xml:space="preserve"><value>Export section as technique</value></data>
+  <data name="LibraryExportTip" xml:space="preserve"><value>A section or bars of this song as a technique of its own, with its own BPM goal and linked to the song</value></data>
+  <data name="LibraryExportWholeSong" xml:space="preserve"><value>Whole song</value></data>
+  <data name="LibraryExportSectionLabel" xml:space="preserve"><value>Section</value></data>
+  <data name="LibraryExportBars" xml:space="preserve"><value>Bars</value></data>
+  <data name="LibraryExportCreate" xml:space="preserve"><value>Create technique</value></data>
+  <data name="LibraryOrigin" xml:space="preserve"><value>From {0} · bars {1}–{2}</value></data>
+  <data name="LibraryOriginDeleted" xml:space="preserve"><value>a deleted song</value></data>
+  <data name="LibraryOpenOrigin" xml:space="preserve"><value>Show the song</value></data>
+  <data name="LibraryHistory" xml:space="preserve"><value>History</value></data>
+  <data name="LibraryExportFile" xml:space="preserve"><value>Export…</value></data>
+  <data name="LibraryExportFileTip" xml:space="preserve"><value>Save the song as a file for other programs (drums only), or print its notation</value></data>
+  <data name="LibraryExportGuitarPro" xml:space="preserve"><value>Guitar Pro (.gp)…</value></data>
+  <data name="LibraryExportMidi" xml:space="preserve"><value>MIDI (.mid)…</value></data>
+  <data name="LibraryExportGuitarProFilter" xml:space="preserve"><value>Guitar Pro 7</value></data>
+  <data name="LibraryExportMidiFilter" xml:space="preserve"><value>MIDI file</value></data>
+  <data name="LibraryExportMusicXml" xml:space="preserve"><value>MusicXML (.musicxml)…</value></data>
+  <data name="LibraryExportMusicXmlFilter" xml:space="preserve"><value>MusicXML</value></data>
+  <data name="LibraryExportPdf" xml:space="preserve"><value>PDF (.pdf)…</value></data>
+  <data name="LibraryExportPdfFilter" xml:space="preserve"><value>PDF document</value></data>
+  <data name="LibraryPrint" xml:space="preserve"><value>Print…</value></data>
+  <data name="LibraryPrintOpened" xml:space="preserve"><value>{0} is open in your PDF viewer: print it from there.</value></data>
+  <data name="LibraryExportSaved" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="LibraryDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="LibraryTags" xml:space="preserve"><value>Tags</value></data>
+  <data name="LibraryAddTag" xml:space="preserve"><value>Add tag…</value></data>
+  <data name="LibraryAddTagTip" xml:space="preserve"><value>Type a tag and press Enter, or pick one the library already has. Backspace in the empty box removes the last tag.</value></data>
+  <data name="LibraryRemoveTagTip" xml:space="preserve"><value>Remove tag</value></data>
+  <data name="LibraryInfo" xml:space="preserve"><value>{0} · {1} bars</value></data>
+  <data name="CommandRenameItem" xml:space="preserve"><value>Rename</value></data>
+  <data name="CommandSearchLibrary" xml:space="preserve"><value>Search the library</value></data>
+  <data name="LibraryTitleLabel" xml:space="preserve"><value>Title</value></data>
+  <data name="LibraryArtistLabel" xml:space="preserve"><value>Artist</value></data>
+  <data name="LibraryGoalLabel" xml:space="preserve"><value>BPM goal</value></data>
+  <data name="LibraryPassRule" xml:space="preserve"><value>Pass rule</value></data>
+  <data name="LibraryPassRuns" xml:space="preserve"><value>Clean runs in a row</value></data>
+  <data name="LibraryPassAccuracy" xml:space="preserve"><value>Min. accuracy %</value></data>
+  <data name="LibraryPassMissed" xml:space="preserve"><value>Missed at most</value></data>
+  <data name="LibraryStrictness" xml:space="preserve"><value>Strictness</value></data>
+  <data name="LibraryStrictnessByType" xml:space="preserve"><value>By type</value></data>
+  <data name="LibrarySongGoal" xml:space="preserve"><value>A song's goal is its original tempo: Perform plays at it.</value></data>
+  <data name="CommandPerformItem" xml:space="preserve"><value>Perform</value></data>
+  <data name="CommandPerformMode" xml:space="preserve"><value>Switch Practice / Perform</value></data>
+  <data name="PlayHoldToStop" xml:space="preserve"><value>Perform: hold Space to stop · Esc stops at once (no grade)</value></data>
+  <data name="PlayHolding" xml:space="preserve"><value>Keep holding Space to stop…</value></data>
+  <data name="PlayHoldingFinish" xml:space="preserve"><value>Keep holding Space to finish…</value></data>
+  <data name="PlayPaused" xml:space="preserve"><value>Paused · Space goes on · hold Space to finish</value></data>
+  <data name="PlayFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="PlayFinishTip" xml:space="preserve"><value>Ends the run and shows its summary (or hold Space)</value></data>
+  <data name="PlayTempoLocked" xml:space="preserve"><value>Perform plays at the goal tempo</value></data>
+  <data name="SummaryGrade" xml:space="preserve"><value>Perform grade</value></data>
+  <data name="PerformOverall" xml:space="preserve"><value>Overall {0}</value></data>
+  <data name="PerformTiming" xml:space="preserve"><value>timing {0}</value></data>
+  <data name="PerformDynamics" xml:space="preserve"><value>dynamics {0}</value></data>
+  <data name="PerformConsistency" xml:space="preserve"><value>consistency {0}</value></data>
+  <data name="PerformOrnaments" xml:space="preserve"><value>ornaments {0}</value></data>
+  <data name="PerformGradeTip" xml:space="preserve"><value>The grade comes from the overall score: timing 70 %, dynamics 15 %, consistency 10 %, ornaments 5 % (what the song has); S from 90 without a missed note, A from 80, B from 70, C from 60, D from 50.</value></data>
+  <data name="LibraryColGrade" xml:space="preserve"><value>Grade</value></data>
+  <data name="LibraryBestGrade" xml:space="preserve"><value>Best grade</value></data>
+  <data name="LibraryGradeTip" xml:space="preserve"><value>Best grade of a Perform run (F–S); courses need at least an A</value></data>
+  <data name="LibraryToReview" xml:space="preserve"><value>To review {0}</value></data>
+  <data name="LibraryReviewEmpty" xml:space="preserve"><value>Nothing to review. New Guitar Pro, MusicXML and MIDI files in your watch folders appear here.</value></data>
+  <data name="LibraryReviewNoFolders" xml:space="preserve"><value>Choose watch folders in Settings → Library: new files there appear here to review.</value></data>
+  <data name="WatchNew" xml:space="preserve"><value>New</value></data>
+  <data name="WatchChanged" xml:space="preserve"><value>Changed · in your library as “{0}”</value></data>
+  <data name="WatchReview" xml:space="preserve"><value>Review</value></data>
+  <data name="WatchDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="WatchDismissTip" xml:space="preserve"><value>Hide the file until it changes again</value></data>
+  <data name="WatchAddAllReady" xml:space="preserve"><value>Add all ready</value></data>
+  <data name="WatchAddAllReadyTip" xml:space="preserve"><value>Adds every new file that needs no decision (drum track found, every sound has a voice by default or by an earlier choice) as a song</value></data>
+  <data name="WatchAddAllResult" xml:space="preserve"><value>{0} added · {1} need a review · {2} could not be read</value></data>
+  <data name="WatchColFile" xml:space="preserve"><value>File</value></data>
+  <data name="WatchColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="WatchColSeen" xml:space="preserve"><value>Seen</value></data>
+  <data name="WatchStatus" xml:space="preserve"><value>{0} files in the folders · {1} to review</value></data>
+  <data name="WatchNoFolders" xml:space="preserve"><value>No watch folder yet.</value></data>
+  <data name="WatchAddFolder" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="WatchRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="WatchScanNow" xml:space="preserve"><value>Scan now</value></data>
+  <data name="SettingsTabLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="SettingsWatchFolders" xml:space="preserve"><value>Watch folders</value></data>
+  <data name="SettingsWatchHint" xml:space="preserve"><value>New or changed Guitar Pro, MusicXML and MIDI files directly in these folders appear in the library under “To review”. Subfolders are not watched; the folders are checked while Drumpilot runs. Removing a file from a folder keeps its library item.</value></data>
+  <data name="ImportUpdateItem" xml:space="preserve"><value>Update item</value></data>
+  <data name="ImportAddAsNew" xml:space="preserve"><value>Add as new item</value></data>
+  <data name="ImportChangedFile" xml:space="preserve"><value>This file changed since it was imported as “{0}”. Update item replaces its song and keeps its progress; or add it as a new item.</value></data>
+  <data name="ImportBarsChanged" xml:space="preserve"><value>The bar count changed ({0} → {1}): progress per bar may no longer match.</value></data>
+  <data name="CommandImportUpdate" xml:space="preserve"><value>Update the library item</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>Nothing here yet. Import a Guitar Pro, MusicXML, MIDI or PDF file (Ctrl+O), or write your first exercise with “New exercise” (Ctrl+N).</value></data>
+  <data name="LibraryNoMatch" xml:space="preserve"><value>No item matches the search or the tags.</value></data>
+  <data name="TypeTechnique" xml:space="preserve"><value>Technique</value></data>
+  <data name="TypeSong" xml:space="preserve"><value>Song</value></data>
+  <data name="DialogUnsavedTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="DialogUnsavedMessage" xml:space="preserve"><value>“{0}” has unsaved changes. Save them to the library first?</value></data>
+  <data name="DialogSave" xml:space="preserve"><value>Save</value></data>
+  <data name="DialogDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="DialogCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DialogDeleteTitle" xml:space="preserve"><value>Delete from the library</value></data>
+  <data name="DialogDeleteMessage" xml:space="preserve"><value>Delete “{0}”? This cannot be undone.</value></data>
+  <data name="DialogHint" xml:space="preserve"><value>Enter = {0} · Esc = {1}</value></data>
+  <data name="EditorNewExerciseTitle" xml:space="preserve"><value>New exercise</value></data>
+  <data name="CommandSave" xml:space="preserve"><value>Save to library</value></data>
+  <data name="CommandNewExercise" xml:space="preserve"><value>New exercise</value></data>
+  <data name="CommandEditItem" xml:space="preserve"><value>Edit selected item</value></data>
+  <data name="CommandDeleteItem" xml:space="preserve"><value>Delete selected item</value></data>
+  <data name="CoursesProgress" xml:space="preserve"><value>{0} / {1} done</value></data>
+  <data name="CoursesContinue" xml:space="preserve"><value>Continue at {0} BPM</value></data>
+  <data name="CoursesStart" xml:space="preserve"><value>Start practising</value></data>
+  <data name="CoursesGoal" xml:space="preserve"><value>Goal {0} BPM</value></data>
+  <data name="CoursesNoGoal" xml:space="preserve"><value>No goal tempo</value></data>
+  <data name="CoursesBestClean" xml:space="preserve"><value>Best clean {0} BPM</value></data>
+  <data name="CoursesGrade" xml:space="preserve"><value>Best grade {0} · {1} or better passes</value></data>
+  <data name="CoursesLockedHint" xml:space="preserve"><value>Locked: pass “{0}” first, or unlock it anyway.</value></data>
+  <data name="CoursesDeleteTitle" xml:space="preserve"><value>Delete course</value></data>
+  <data name="CoursesDeleteMessage" xml:space="preserve"><value>Delete the course “{0}”? Its exercises stay in the library.</value></data>
+  <data name="CoursesNewName" xml:space="preserve"><value>New course</value></data>
+  <data name="CoursesHeader" xml:space="preserve"><value>Your own courses use exercises from the Library; the courses of a book bring theirs.</value></data>
+  <data name="CoursesDescription" xml:space="preserve"><value>About this course</value></data>
+  <data name="CoursesDescriptionPlaceholder" xml:space="preserve"><value>What the course is about and what to look out for</value></data>
+  <data name="CoursesEmpty" xml:space="preserve"><value>No courses yet. Create one and add exercises from the library.</value></data>
+  <data name="CoursesNoSteps" xml:space="preserve"><value>No exercises yet. Add them from the library below.</value></data>
+  <data name="CoursesAddPlaceholder" xml:space="preserve"><value>Add an exercise from the library…</value></data>
+  <data name="CoursesAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="CoursesUnlock" xml:space="preserve"><value>Unlock anyway</value></data>
+  <data name="CoursesRemove" xml:space="preserve"><value>Remove from course</value></data>
+  <data name="CoursesShowInLibrary" xml:space="preserve"><value>Show in library</value></data>
+  <data name="CoursesRule" xml:space="preserve"><value>An exercise is done with an A or better in Perform (played at its goal tempo); the next one unlocks then.</value></data>
+  <data name="CoursesPath" xml:space="preserve"><value>Path</value></data>
+  <data name="CoursesName" xml:space="preserve"><value>Name</value></data>
+  <data name="CoursesSelectStep" xml:space="preserve"><value>Select an exercise of the path.</value></data>
+  <data name="CommandNewCourse" xml:space="preserve"><value>New course</value></data>
+  <data name="CommandCourseContinue" xml:space="preserve"><value>Continue the selected exercise</value></data>
+  <data name="CommandCourseMoveUp" xml:space="preserve"><value>Move exercise up</value></data>
+  <data name="CommandCourseMoveDown" xml:space="preserve"><value>Move exercise down</value></data>
+  <data name="SummaryAll" xml:space="preserve"><value>All</value></data>
+  <data name="SummaryWorstBarTitle" xml:space="preserve"><value>Bar {0} · {1}</value></data>
+  <data name="SummaryWorstBarsTitle" xml:space="preserve"><value>Worst bars</value></data>
+  <data name="SummaryWorstBarsHint" xml:space="preserve"><value>The bars with the lowest timing score, coloured as you played them last. Click a bar to loop it at {0} BPM.</value></data>
+  <data name="SummaryPractiseBar" xml:space="preserve"><value>Loop bar {0} at {1} BPM</value></data>
+  <data name="SummaryNoWorstBars" xml:space="preserve"><value>No bar went badly enough to practise on its own.</value></data>
+  <data name="SummaryDriftTitle" xml:space="preserve"><value>Offset over the run</value></data>
+  <data name="SummaryDriftAxis" xml:space="preserve"><value>mean per bar · ms</value></data>
+  <data name="SummaryDriftRound" xml:space="preserve"><value>loop {0}</value></data>
+  <data name="SummaryDriftChange" xml:space="preserve"><value>{0}: {1} from start to end</value></data>
+  <data name="SummaryDriftEarly" xml:space="preserve"><value>Drifting early</value></data>
+  <data name="SummaryDriftLate" xml:space="preserve"><value>Drifting late</value></data>
+  <data name="SummaryDriftSteady" xml:space="preserve"><value>Steady over the run</value></data>
+  <data name="SummaryBeat" xml:space="preserve"><value>beat {0}</value></data>
+  <data name="SummaryBeatAnd" xml:space="preserve"><value>the “and” of {0}</value></data>
+  <data name="SummaryBeatE" xml:space="preserve"><value>the “e” of {0}</value></data>
+  <data name="SummaryBeatA" xml:space="preserve"><value>the “a” of {0}</value></data>
+  <data name="SummaryBeatTriplet" xml:space="preserve"><value>triplet {0} of beat {1}</value></data>
+  <data name="SummaryInsightsTitle" xml:space="preserve"><value>Insights</value></data>
+  <data name="SummaryInsightsNone" xml:space="preserve"><value>Nothing stood out: no position rushed, dragged or was missed again and again.</value></data>
+  <data name="SummaryInsightRushes" xml:space="preserve"><value>{0} rushes on {1}</value></data>
+  <data name="SummaryInsightDrags" xml:space="preserve"><value>{0} drags on {1}</value></data>
+  <data name="SummaryInsightBy" xml:space="preserve"><value> by {0} ms on average.</value></data>
+  <data name="SummaryInsightMissedAt" xml:space="preserve"><value>{0} on {1}</value></data>
+  <data name="SummaryInsightMissedTimes" xml:space="preserve"><value> was missed {0}×.</value></data>
+  <data name="SummaryInsightDrift" xml:space="preserve"><value>: {0} from the start to the end of the run.</value></data>
+  <data name="SummaryInsightAccentsBold" xml:space="preserve"><value>Accents too weak</value></data>
+  <data name="SummaryInsightAccents" xml:space="preserve"><value>: accented notes only {0} louder than the notes around them (target: {1} louder).</value></data>
+  <data name="SummaryInsightAccentsSofter" xml:space="preserve"><value>: accented notes {0} softer than the notes around them (target: {1} louder).</value></data>
+  <data name="SummaryInsightGhostsBold" xml:space="preserve"><value>Ghost notes too loud</value></data>
+  <data name="SummaryInsightGhosts" xml:space="preserve"><value>: only {0} softer than the notes around them (target: {1} softer).</value></data>
+  <data name="SummaryInsightGhostsLouder" xml:space="preserve"><value>: {0} louder than the notes around them (target: {1} softer).</value></data>
+  <data name="StatsHours" xml:space="preserve"><value>{0} h {1}</value></data>
+  <data name="StatsMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="StatsUnderAMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="StatsChangePercent" xml:space="preserve"><value>{0} {1} % vs previous {2} days</value></data>
+  <data name="StatsChangeCount" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="StatsChangePoints" xml:space="preserve"><value>{0} {1} pts</value></data>
+  <data name="StatsGoalsDetail" xml:space="preserve"><value>{0} techniques · {1} songs</value></data>
+  <data name="StatsTempo" xml:space="preserve"><value>{0:0.#} / {1:0.#} BPM</value></data>
+  <data name="StatsBpmChange" xml:space="preserve"><value>+{0:0.#} BPM</value></data>
+  <data name="StatsNew" xml:space="preserve"><value>new</value></data>
+  <data name="StatsDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="StatsAll" xml:space="preserve"><value>All</value></data>
+  <data name="StatsAllItems" xml:space="preserve"><value>All items</value></data>
+  <data name="StatsTempoOverTime" xml:space="preserve"><value>Best clean tempo over time · {0}</value></data>
+  <data name="StatsPracticeTime" xml:space="preserve"><value>Practice time</value></data>
+  <data name="StatsSessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="StatsSessionsTip" xml:space="preserve"><value>Days you practised in the period</value></data>
+  <data name="StatsAccuracy" xml:space="preserve"><value>Avg accuracy</value></data>
+  <data name="StatsGoals" xml:space="preserve"><value>Goals reached</value></data>
+  <data name="StatsChartTitle" xml:space="preserve"><value>Accuracy &amp; timing over time</value></data>
+  <data name="StatsLegendAccuracy" xml:space="preserve"><value>accuracy %</value></data>
+  <data name="StatsLegendOffset" xml:space="preserve"><value>mean offset ms</value></data>
+  <data name="StatsLegendMinutes" xml:space="preserve"><value>minutes practised (tallest bar {0} min)</value></data>
+  <data name="StatsDayTip" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="StatsWeekTip" xml:space="preserve"><value>Week of {0}: {1}</value></data>
+  <data name="StatsTempoTitle" xml:space="preserve"><value>Best clean tempo per item</value></data>
+  <data name="StatsTempoHint" xml:space="preserve"><value>progress toward the goal</value></data>
+  <data name="StatsColItem" xml:space="preserve"><value>Item</value></data>
+  <data name="StatsColType" xml:space="preserve"><value>Type</value></data>
+  <data name="StatsColTempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="StatsColChange" xml:space="preserve"><value>Change in the period</value></data>
+  <data name="StatsEmpty" xml:space="preserve"><value>No runs in this period yet. Practise something and come back.</value></data>
+  <data name="StatsNoTempo" xml:space="preserve"><value>No best clean tempo yet: it is stored when an exercise is played cleanly in Practice.</value></data>
+  <data name="StatsGoalLine" xml:space="preserve"><value>goal</value></data>
+  <data name="StatsStreak" xml:space="preserve"><value>Streak</value></data>
+  <data name="StatsStreakTip" xml:space="preserve"><value>Days in a row with practice (today or yesterday ends it)</value></data>
+  <data name="StatsStreakDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="StatsStreakBest" xml:space="preserve"><value>best: {0} days</value></data>
+  <data name="StatsStreakDay" xml:space="preserve"><value>{0} day</value></data>
+  <data name="StatsStreakBestDay" xml:space="preserve"><value>best: {0} day</value></data>
+  <data name="StatsGoalsTitle" xml:space="preserve"><value>Goals</value></data>
+  <data name="StatsNoGoals" xml:space="preserve"><value>No goals yet. A daily practice time is a good start.</value></data>
+  <data name="StatsAddGoal" xml:space="preserve"><value>Add goal</value></data>
+  <data name="StatsRemoveGoal" xml:space="preserve"><value>Remove goal</value></data>
+  <data name="StatsCalendarTitle" xml:space="preserve"><value>Practice calendar</value></data>
+  <data name="StatsCalendarLess" xml:space="preserve"><value>less</value></data>
+  <data name="StatsCalendarMore" xml:space="preserve"><value>more</value></data>
+  <data name="StatsCalendarTip" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="StatsMilestonesTitle" xml:space="preserve"><value>Milestones</value></data>
+  <data name="StatsMilestoneTempo" xml:space="preserve"><value>✓ {0} at {1:0.#} BPM · {2}</value></data>
+  <data name="StatsMilestoneOriginal" xml:space="preserve"><value>✓ {0} mastered at original tempo · {2}</value></data>
+  <data name="GoalKindDaily" xml:space="preserve"><value>Daily practice time</value></data>
+  <data name="GoalKindWeekly" xml:space="preserve"><value>Weekly practice time</value></data>
+  <data name="GoalKindItem" xml:space="preserve"><value>Tempo of an item</value></data>
+  <data name="GoalKindTiming" xml:space="preserve"><value>Timing of an instrument</value></data>
+  <data name="GoalKindLabel" xml:space="preserve"><value>Goal</value></data>
+  <data name="GoalItemLabel" xml:space="preserve"><value>Item</value></data>
+  <data name="GoalGroupLabel" xml:space="preserve"><value>Instrument</value></data>
+  <data name="GoalTargetLabel" xml:space="preserve"><value>Target</value></data>
+  <data name="GoalDailyTitle" xml:space="preserve"><value>Daily practice {0:0} min</value></data>
+  <data name="GoalWeeklyTitle" xml:space="preserve"><value>Weekly practice {0:0} min</value></data>
+  <data name="GoalTodayProgress" xml:space="preserve"><value>{0:0} / {1:0} today</value></data>
+  <data name="GoalWeekProgress" xml:space="preserve"><value>{0:0} / {1:0} this week</value></data>
+  <data name="GoalTimeDetail" xml:space="preserve"><value>Practice time goal</value></data>
+  <data name="GoalItemTitle" xml:space="preserve"><value>{0} at {1:0.#} BPM</value></data>
+  <data name="GoalItemOriginal" xml:space="preserve"><value>{0} at original tempo</value></data>
+  <data name="GoalItemProgress" xml:space="preserve"><value>{0:0.#} / {1:0.#}</value></data>
+  <data name="GoalTechniqueDetail" xml:space="preserve"><value>Technique goal · best clean tempo</value></data>
+  <data name="GoalSongDetail" xml:space="preserve"><value>Song goal · best clean tempo</value></data>
+  <data name="GoalTimingTitle" xml:space="preserve"><value>{0} mean offset within ±{1:0} ms</value></data>
+  <data name="GoalTimingDetail" xml:space="preserve"><value>Timing goal · last 7 days</value></data>
+  <data name="GoalNoHits" xml:space="preserve"><value>no hits yet</value></data>
+  <data name="BackupTitle" xml:space="preserve"><value>Backup</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Everything in one file: the library with the original files, the history, goals, courses, settings, mapping and device profiles and the media. A restore replaces all of it and restarts Drumpilot.</value></data>
+  <data name="BackupNow" xml:space="preserve"><value>Back up now…</value></data>
+  <data name="BackupNowShort" xml:space="preserve"><value>Back up now</value></data>
+  <data name="BackupRestore" xml:space="preserve"><value>Restore from backup…</value></data>
+  <data name="BackupLater" xml:space="preserve"><value>Later</value></data>
+  <data name="BackupFilter" xml:space="preserve"><value>Drumpilot backup</value></data>
+  <data name="BackupFileName" xml:space="preserve"><value>Drumpilot backup {0}.zip</value></data>
+  <data name="BackupLast" xml:space="preserve"><value>Last backup: {0}</value></data>
+  <data name="BackupNever" xml:space="preserve"><value>No backup yet</value></data>
+  <data name="BackupSaved" xml:space="preserve"><value>Backup saved: {0}</value></data>
+  <data name="BackupFailed" xml:space="preserve"><value>The backup failed:</value></data>
+  <data name="BackupRestoreTitle" xml:space="preserve"><value>Restore backup</value></data>
+  <data name="BackupRestoreMessage" xml:space="preserve"><value>Restore the backup of {0} (Drumpilot {1})? The library, history, goals, courses, settings and media are replaced by the backup; the current files are kept next to them as *.before-restore. Drumpilot restarts.</value></data>
+  <data name="BackupRestoreConfirm" xml:space="preserve"><value>Restore and restart</value></data>
+  <data name="BackupRestarting" xml:space="preserve"><value>Drumpilot restarts to restore the backup…</value></data>
+  <data name="BackupRestored" xml:space="preserve"><value>The backup of {0} was restored.</value></data>
+  <data name="BackupRestoreFailed" xml:space="preserve"><value>The backup could not be restored, your data is as it was:</value></data>
+  <data name="BackupReminder" xml:space="preserve"><value>Your last backup was {0} days ago.</value></data>
+  <data name="BackupReminderNever" xml:space="preserve"><value>You have not made a backup yet.</value></data>
+  <data name="BackupReminderLabel" xml:space="preserve"><value>Remind me after</value></data>
+  <data name="BackupReminderUnit" xml:space="preserve"><value>days without a backup (0 = never)</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>About</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="AboutBuild" xml:space="preserve"><value>Build</value></data>
+  <data name="AboutBuilt" xml:space="preserve"><value>built {0}</value></data>
+  <data name="AboutCopyVersion" xml:space="preserve"><value>Copy version info</value></data>
+  <data name="AboutCopyVersionTip" xml:space="preserve"><value>Copies the version, Windows, the audio output and the MIDI input, for a bug report</value></data>
+  <data name="AboutCopied" xml:space="preserve"><value>Copied to the clipboard</value></data>
+  <data name="AboutLinks" xml:space="preserve"><value>Links</value></data>
+  <data name="AboutRepository" xml:space="preserve"><value>Repository</value></data>
+  <data name="AboutIssues" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="AboutCredits" xml:space="preserve"><value>Credits and licences</value></data>
+  <data name="AboutCreditsHint" xml:space="preserve"><value>Drumpilot is built with these projects. Thank you! Hover a row for its website.</value></data>
+  <data name="AboutSupport" xml:space="preserve"><value>Support Drumpilot</value></data>
+  <data name="AboutSupportText" xml:space="preserve"><value>Drumpilot is free and made in spare time. If it helps your drumming, a donation keeps it going. Thank you!</value></data>
+  <data name="AboutDonatePayPal" xml:space="preserve"><value>Donate with PayPal</value></data>
+  <data name="AboutSponsor" xml:space="preserve"><value>Sponsor on GitHub</value></data>
+  <data name="AboutLicenceText" xml:space="preserve"><value>© 2026 Stefan Härer. Drumpilot is free software: you can share and change it under the GNU General Public License, version 3 or later. It comes with no warranty.</value></data>
+  <data name="AboutLicence" xml:space="preserve"><value>Licence</value></data>
+  <data name="AboutNotices" xml:space="preserve"><value>Third-party notices</value></data>
+  <data name="AboutNoMidi" xml:space="preserve"><value>none open</value></data>
+  <data name="SplashStarting" xml:space="preserve"><value>Starting audio and MIDI…</value></data>
+  <data name="SplashOpening" xml:space="preserve"><value>Opening the library…</value></data>
+  <data name="SplashPlugin" xml:space="preserve"><value>Loading the drum plug-in {0}…</value></data>
+  <data name="CommandHelp" xml:space="preserve"><value>Help for this view</value></data>
+  <data name="HelpTitle" xml:space="preserve"><value>Help</value></data>
+  <data name="HelpOpenOverview" xml:space="preserve"><value>Open the help</value></data>
+  <data name="HelpSearch" xml:space="preserve"><value>Search the help</value></data>
+  <data name="HelpHint" xml:space="preserve"><value>Each topic opens in your browser. F1 opens the topic of the view you are in; Shift+F1 or ? shows its keyboard shortcuts.</value></data>
+  <data name="HelpMissing" xml:space="preserve"><value>The help is missing from this copy of Drumpilot.</value></data>
+  <data name="HelpNothingFound" xml:space="preserve"><value>No topic matches the search.</value></data>
+  <data name="HelpOpensInBrowser" xml:space="preserve"><value>Opens in your browser</value></data>
+  <data name="CheatSheetHelp" xml:space="preserve"><value>Help for this view (F1)</value></data>
+  <data name="SidebarKeysTip" xml:space="preserve"><value>F1: help for this view · Shift+F1 or ?: its keyboard shortcuts</value></data>
+  <data name="MetronomeTitle" xml:space="preserve"><value>Metronome</value></data>
+  <data name="MetronomeStart" xml:space="preserve"><value>Start</value></data>
+  <data name="MetronomeStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="MetronomeStartStop" xml:space="preserve"><value>Start / stop the metronome</value></data>
+  <data name="MetronomeTap" xml:space="preserve"><value>Tap tempo</value></data>
+  <data name="MetronomeFaster" xml:space="preserve"><value>Metronome faster</value></data>
+  <data name="MetronomeSlower" xml:space="preserve"><value>Metronome slower</value></data>
+  <data name="MetronomeBpm" xml:space="preserve"><value>Tempo (BPM)</value></data>
+  <data name="MetronomeTimeSignature" xml:space="preserve"><value>Time signature</value></data>
+  <data name="MetronomeAccent" xml:space="preserve"><value>Accent on the first beat</value></data>
+  <data name="MetronomeHint" xml:space="preserve"><value>Play along with just a click, no song. BPM counts the beat note: in 6/8, eighths. A song that starts playing stops it. Sounds and volume as in Settings → Audio.</value></data>
+  <data name="DialogOk" xml:space="preserve"><value>OK</value></data>
+  <data name="BooksMine" xml:space="preserve"><value>My courses</value></data>
+  <data name="BooksMineTip" xml:space="preserve"><value>The courses you made yourself. You can rename, change and delete them.</value></data>
+  <data name="BooksInfo" xml:space="preserve"><value>Version {0} · {1}</value></data>
+  <data name="BooksCourse" xml:space="preserve"><value>1 course</value></data>
+  <data name="BooksCourses" xml:space="preserve"><value>{0} courses</value></data>
+  <data name="BooksAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="BooksBy" xml:space="preserve"><value>by {0}</value></data>
+  <data name="BooksProgress" xml:space="preserve"><value>{0} of {1} exercises done</value></data>
+  <data name="BooksNoCourses" xml:space="preserve"><value>Start one with New course</value></data>
+  <data name="BooksMineByline" xml:space="preserve"><value>Your own courses</value></data>
+  <data name="BooksShelfHeader" xml:space="preserve"><value>Choose a book to see its courses and carry on where you left off.</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Clear history…</value></data>
+  <data name="ClearHistoryTip" xml:space="preserve"><value>Removes the runs, best clean tempo and grade of this item and starts its course progress again; your practice time stays</value></data>
+  <data name="ClearHistoryTitle" xml:space="preserve"><value>Clear history</value></data>
+  <data name="ClearHistoryConfirm" xml:space="preserve"><value>Clear history</value></data>
+  <data name="ClearHistoryMessage" xml:space="preserve"><value>Clear the practice history of “{0}”? Its runs with their hits, its best clean tempo and its best grade are removed, and its course progress starts again. Your practice time on those days stays. This can't be undone.</value></data>
+  <data name="CommandBookshelf" xml:space="preserve"><value>Bookshelf</value></data>
+  <data name="BooksReadOnly" xml:space="preserve"><value>From the book “{0}” (version {1}): its courses come as they are; a newer version of the book updates them.</value></data>
+  <data name="BooksImport" xml:space="preserve"><value>Import book…</value></data>
+  <data name="BooksImportTip" xml:space="preserve"><value>Adds a book of courses from a .dpbook file, or updates one you have</value></data>
+  <data name="BooksImportTitle" xml:space="preserve"><value>Import book</value></data>
+  <data name="BooksFilter" xml:space="preserve"><value>Drumpilot book</value></data>
+  <data name="BooksImportAdd" xml:space="preserve"><value>Add the book “{0}” (version {1}){4}? It has {2} courses with {3} exercises.</value></data>
+  <data name="BooksImportUpdate" xml:space="preserve"><value>Update “{0}” from version {1} to {2}? It has {3} courses now. Your progress stays.</value></data>
+  <data name="BooksImportAgain" xml:space="preserve"><value>You have “{0}” in version {1}; this file is version {2}. Import it anyway? Your progress stays.</value></data>
+  <data name="BooksImportFailed" xml:space="preserve"><value>“{0}” could not be imported: {1}</value></data>
+  <data name="BooksImportBuiltIn" xml:space="preserve"><value>This is the book that comes with Drumpilot. It is updated with the app.</value></data>
+  <data name="BooksAdd" xml:space="preserve"><value>Add book</value></data>
+  <data name="BooksUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="BooksRemove" xml:space="preserve"><value>Remove book</value></data>
+  <data name="BooksRemoveTitle" xml:space="preserve"><value>Remove book</value></data>
+  <data name="BooksRemoveMessage" xml:space="preserve"><value>Remove the book “{0}” and its {1} courses? Your progress on its exercises stays: importing the book again brings it back.</value></data>
+  <data name="BooksMore" xml:space="preserve"><value>Book options</value></data>
+  <data name="ImportSuggestionsTitle" xml:space="preserve"><value>Suggestions from your assistant</value></data>
+  <data name="ImportSuggestionsText" xml:space="preserve"><value>{0} · {1} accepted · {2} rejected</value></data>
+  <data name="ImportSuggestionsHint" xml:space="preserve"><value>Accepted changes are applied when you add the song. Highlighted notes: blue sure, orange likely, grey only to check.</value></data>
+  <data name="ImportSuggestionPlace" xml:space="preserve"><value>Bar {0}, beat {1}: {2}</value></data>
+  <data name="ImportSuggestionRemove" xml:space="preserve"><value>remove</value></data>
+  <data name="ImportSuggestionAccept" xml:space="preserve"><value>Accept</value></data>
+  <data name="ImportSuggestionReject" xml:space="preserve"><value>Reject</value></data>
+  <data name="ImportSuggestionDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="ImportSuggestionAcceptAll" xml:space="preserve"><value>Accept all</value></data>
+  <data name="ImportSuggestionRejectAll" xml:space="preserve"><value>Reject all</value></data>
+  <data name="ImportSuggestionShow" xml:space="preserve"><value>Show this bar in the preview</value></data>
+</root>

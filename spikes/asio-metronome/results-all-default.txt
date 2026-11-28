@@ -1,0 +1,20 @@
+ASIO drivers: ASIO4ALL v2 | Realtek ASIO | UMC ASIO Driver
+
+=== ASIO4ALL v2
+  channels in/out 2/2, sample rate 44100, buffer min/pref/max 64/512/2048 (granularity 8)
+  running at 44100 Hz, 512 frames/buffer (11,61 ms), reported latency in/out 600/600 samples (13,6/13,6 ms), silent
+  callbacks 839: interval mean 11,610 ms (expected 11,610), SD 0,159 ms, min 8,592, p99 11,646, max 14,680 ms, >1.5x late: 0
+  audio clock vs QPC: drift 0,1 ppm, mapping residual SD 0,114 ms, max |residual| 3,077 ms
+  first 4 s of the generated stream: C:\Gitea\Drumpilot\spikes\asio-metronome\bin\Debug\net10.0-windows\metronome-ASIO4ALLv2.wav
+  click onsets found: 8, max deviation from ideal beat position: 0 samples
+
+=== Realtek ASIO
+  channels in/out 2/2, sample rate 48000, buffer min/pref/max 384/384/384 (granularity 0)
+  running at 48000 Hz, 384 frames/buffer (8,00 ms), reported latency in/out 384/768 samples (8,0/16,0 ms), silent
+  callbacks 1234: interval mean 8,000 ms (expected 8,000), SD 0,411 ms, min 7,431, p99 8,585, max 8,619 ms, >1.5x late: 0
+  audio clock vs QPC: drift -0,3 ppm, mapping residual SD 0,240 ms, max |residual| 0,435 ms
+  first 4 s of the generated stream: C:\Gitea\Drumpilot\spikes\asio-metronome\bin\Debug\net10.0-windows\metronome-RealtekASIO.wav
+  click onsets found: 8, max deviation from ideal beat position: 0 samples
+
+=== UMC ASIO Driver
+  open failed: InvalidOperationException: No device is connected to the PC.

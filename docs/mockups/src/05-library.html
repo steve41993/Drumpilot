@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>05 Library</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .content { display: grid; grid-template-columns: 1fr 400px; gap: 16px; flex: 1; min-height: 0; }
+  td .t { font-weight: 600; }
+  td .sub { font-size: 12px; color: var(--muted); }
+  tr.sel td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .fmt { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+  .tempo-cell { width: 150px; }
+  .tempo-cell .small { display: flex; justify-content: space-between; }
+  .detail .preview { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; padding: 4px 8px 0; background: #fff; }
+  .stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; }
+  .grade { display: inline-block; min-width: 18px; text-align: center; padding: 0 5px; border: 1.5px solid var(--muted); border-radius: 6px; color: var(--muted); font-weight: 700; font-size: 12px; }
+  .grade.good { border-color: var(--perfect); color: var(--perfect); }
+</style>
+<script src="staff.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">●</span>Drumpilot</div>
+    <nav class="nav">
+      <a class="active"><span class="ico">▦</span>Library <span style="margin-left:6px;background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:600">3</span></a>
+      <a><span class="ico">↗</span>Courses</a>
+      <a><span class="ico">✎</span>Editor</a>
+      <a><span class="ico">▤</span>Statistics</a>
+      <a><span class="ico">⚙</span>Settings</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="card" style="padding:10px 12px;box-shadow:none;border:1px solid var(--line)">
+      <div class="small"><span class="dot" style="background:var(--perfect)"></span> Crimson II connected</div>
+      <div class="small"><span class="dot" style="background:var(--perfect)"></span> ASIO · 128 smp · 48 kHz</div>
+      <div class="tiny muted" style="margin-top:4px">🔥 5-day streak · 18 / 30 min today</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="row between">
+      <h1>Library</h1>
+      <div class="row"><span class="btn outline"><svg viewBox="0 0 16 16"><path d="M8,1.5 L8,9.5 M4.5,6 L8,9.5 L11.5,6 M1.5,10 L1.5,14.5 L14.5,14.5 L14.5,10"/></svg>Import file…</span><span class="btn primary">＋ New exercise</span></div>
+    </div>
+    <div class="row">
+      <div class="seg"><span class="on">All 46</span><span>Songs 12</span><span>Techniques 34</span><span>To review 3</span></div>
+      <span class="input grow muted">🔍 Search title, artist, tag…</span>
+      <span class="chip on">Rock</span><span class="chip">Funk</span><span class="chip">Rudiments</span><span class="chip">Fills</span><span class="chip">Odd time</span>
+      <span class="btn ghost select">Sort: Last practised</span>
+    </div>
+
+    <div class="content">
+      <div class="card" style="padding:6px 10px;overflow:hidden">
+        <table>
+          <tr><th>Title</th><th>Type</th><th>Tempo progress</th><th>Last accuracy</th><th>Last practised</th><th>Grade</th><th>Source</th></tr>
+          <tr class="sel"><td><div class="t">Basic Rock Groove 2</div><div class="sub">Groove Basics · lesson 2</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:84%"></i></div><div class="small muted"><span>76 BPM</span><span>goal 90</span></div></td><td>91 %</td><td>Today</td><td><span class="grade">B</span></td><td><span class="fmt">Editor</span></td></tr>
+          <tr><td><div class="t">Midnight Drive</div><div class="sub">Sample Artist</div></td><td><span class="badge song">Song</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:80%"></i></div><div class="small muted"><span>74 BPM</span><span>orig. 92</span></div></td><td>87 %</td><td>Today</td><td><span class="grade good">A</span></td><td><span class="fmt">GP5</span></td></tr>
+          <tr><td><div class="t">Single Stroke Roll</div><div class="sub">Hand Technique 1 · PAS #1</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress ok"><i style="width:100%"></i></div><div class="small muted"><span>124 BPM ✓</span><span>goal 120</span></div></td><td>96 %</td><td>Yesterday</td><td><span class="grade good">S</span></td><td><span class="fmt">Bundled</span></td></tr>
+          <tr><td><div class="t">Double Stroke Roll</div><div class="sub">Hand Technique 1 · PAS #6</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:80%"></i></div><div class="small muted"><span>96 BPM</span><span>goal 120</span></div></td><td>89 %</td><td>Yesterday</td><td></td><td><span class="fmt">Bundled</span></td></tr>
+          <tr><td><div class="t">Midnight Drive – Fill bar 48</div><div class="sub">Exported from “Midnight Drive”</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:65%"></i></div><div class="small muted"><span>60 BPM</span><span>goal 92</span></div></td><td>78 %</td><td>2 days ago</td><td></td><td><span class="fmt">Section</span></td></tr>
+          <tr><td><div class="t">Shuffle Groove</div><div class="sub">Sample Artist</div></td><td><span class="badge song">Song</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:55%"></i></div><div class="small muted"><span>66 BPM</span><span>orig. 120</span></div></td><td>81 %</td><td>4 days ago</td><td><span class="grade">C</span></td><td><span class="fmt">MusicXML</span></td></tr>
+          <tr><td><div class="t">Paradiddle Groove</div><div class="sub">Groove Basics · lesson 6</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:30%"></i></div><div class="small muted"><span>40 BPM</span><span>goal 130</span></div></td><td>—</td><td>1 week ago</td><td></td><td><span class="fmt">Bundled</span></td></tr>
+          <tr><td><div class="t">Funk Study 7/8</div><div class="sub">Own exercise</div></td><td><span class="badge tech">Technique</span></td>
+            <td class="tempo-cell"><div class="progress"><i style="width:0%"></i></div><div class="small muted"><span>not started</span><span>goal 100</span></div></td><td>—</td><td>never</td><td></td><td><span class="fmt">Editor</span></td></tr>
+          <tr><td><div class="t">Slow Ballad</div><div class="sub">Sample Artist</div></td><td><span class="badge song">Song</span></td>
+            <td class="tempo-cell"><div class="progress ok"><i style="width:100%"></i></div><div class="small muted"><span>72 BPM ✓</span><span>orig. 72</span></div></td><td>94 %</td><td>2 weeks ago</td><td><span class="grade good">A</span></td><td><span class="fmt">MIDI</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card col detail">
+        <div class="row between"><h2>Basic Rock Groove 2</h2><span class="badge tech">Technique</span></div>
+        <div class="small muted">Course “Groove Basics” · lesson 2 · 4/4 · 8 bars · tags: Rock, Beginner</div>
+        <div class="preview" id="prev"></div>
+        <div class="stat">
+          <div><span class="tiny muted">BEST CLEAN</span><b>76 BPM</b></div>
+          <div><span class="tiny muted">GOAL</span><b>90 BPM</b></div>
+          <div><span class="tiny muted">SESSIONS</span><b>14</b></div>
+          <div><span class="tiny muted">BEST GRADE</span><b>B</b></div>
+        </div>
+        <div class="small">Pass rule: ≥ 90 % · 0 missed · 3 runs in a row</div>
+        <div class="row" style="flex-wrap:wrap">
+          <span class="btn primary">▶ Practise</span><span class="btn">● Perform</span><span class="btn">✎ Edit</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <span class="btn ghost small">⧉ Export section as technique</span><span class="btn ghost small">▤ History</span><span class="btn ghost small">🗑</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="callout" style="left:455px;top:84px">1</div>
+<div class="callout" style="left:650px;top:128px">2</div>
+<div class="callout" style="left:1060px;top:240px">3</div>
+
+<div class="caption">
+  <b>05 · Library</b>
+  <span><span class="n">1</span>Songs & Techniques, search, tags</span>
+  <span><span class="n">2</span>Progress = best clean tempo vs goal (Technique) / original tempo (Song)</span>
+  <span><span class="n">3</span>Detail with preview, Practise / Perform / Edit / export section</span>
+</div>
+<script>
+  document.getElementById('prev').innerHTML = drumSystem({ width: 360, top: 52, height: 132, clef: true, measures: [{ notes: groove() }] });
+</script>
+</body>
+</html>

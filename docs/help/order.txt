@@ -1,0 +1,10 @@
+setup
+library
+play
+judging
+courses
+statistics
+backing
+sounds
+editor
+shortcuts

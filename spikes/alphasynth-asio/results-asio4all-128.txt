@@ -1,0 +1,6 @@
+ASIO4ALL v2: 44100 Hz, 128 frames, out latency 216 samples, silent
+soundfont loaded: 18 ms
+midi generated + loaded: 61 ms, ready for playback: True
+synth render calls 256: mean 0,242 ms, max 1,516 ms; ASIO underruns: 0
+synth TimePosition − audio clock: mean -0,9 ms, range -2,9 … 0,0 ms (synth position is updated per rendered chunk)
+synth onsets in first 10 s: 29; offset to 16th grid (click grid subdivided): mean -0,35 ms, SD 1,47 ms, max |error| 6,88 ms (detection resolution 0,7 ms)

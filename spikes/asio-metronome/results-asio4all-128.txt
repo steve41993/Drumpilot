@@ -1,0 +1,9 @@
+ASIO drivers: ASIO4ALL v2 | Realtek ASIO | UMC ASIO Driver
+
+=== ASIO4ALL v2
+  channels in/out 2/2, sample rate 44100, buffer min/pref/max 64/512/2048 (granularity 8)
+  running at 44100 Hz, 128 frames/buffer (2,90 ms), reported latency in/out 216/216 samples (4,9/4,9 ms), silent
+  callbacks 3414: interval mean 2,902 ms (expected 2,902), SD 0,023 ms, min 2,465, p99 2,935, max 3,349 ms, >1.5x late: 0
+  audio clock vs QPC: drift 0,2 ppm, mapping residual SD 0,016 ms, max |residual| 0,442 ms
+  first 4 s of the generated stream: C:\Gitea\Drumpilot\spikes\asio-metronome\bin\Debug\net10.0-windows\metronome-ASIO4ALLv2.wav
+  click onsets found: 8, max deviation from ideal beat position: 0 samples

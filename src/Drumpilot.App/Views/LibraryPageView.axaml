@@ -1,0 +1,466 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:controls="using:Drumpilot.App.Controls"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:data="using:Drumpilot.Data"
+             x:Class="Drumpilot.App.Views.LibraryPageView"
+             x:DataType="vm:LibraryPageViewModel">
+  <!-- Layout of docs/mockups/05-library.png. Practice values and actions of later issues are in place but disabled. -->
+  <UserControl.Styles>
+    <Style Selector="Border.libraryTable.narrow :is(Control).colSource, Border.libraryTable.narrow :is(Control).colPractised, Border.libraryTable.narrower :is(Control).colType">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.changed">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource MissedBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+      <!-- #88: the backup reminder -->
+      <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="card" Padding="14,10" Margin="0,12,0,0" IsVisible="{Binding HasBackupReminder}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <TextBlock Text="⛁" FontSize="16" Foreground="{DynamicResource LateBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding BackupReminder}" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock primary small" Content="{x:Static res:Strings.BackupNowShort}" Command="{Binding BackupNowCommand}" />
+            <Button Classes="mock ghost small" Content="{x:Static res:Strings.BackupLater}" Command="{Binding PutOffBackupCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Classes="mock outline" Command="{Binding ImportCommand}" ToolTip.Tip="{Binding ImportTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <!-- Arrow into a tray: the file comes into the library. -->
+            <Path Classes="icon" Stroke="{DynamicResource AccentBrush}" Data="M8,1.5 L8,9.5 M4.5,6 L8,9.5 L11.5,6 M1.5,10 L1.5,14.5 L14.5,14.5 L14.5,10" />
+            <TextBlock Text="{x:Static res:Strings.LibraryImport}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="mock primary" Command="{Binding NewExerciseCommand}" ToolTip.Tip="{Binding NewExerciseTip}">
+          <TextBlock><Run Text="＋ " /><Run Text="{x:Static res:Strings.LibraryNewExercise}" /></TextBlock>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Filter, search, tags, sort -->
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+      <Border Classes="seg">
+        <UniformGrid Rows="1">
+          <Button Classes="segItem" Content="{Binding AllText}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:LibraryFilter.All}"
+                  Classes.segOn="{Binding Filter, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:LibraryFilter.All}}" />
+          <Button Classes="segItem" Content="{Binding SongsText}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:LibraryFilter.Songs}"
+                  Classes.segOn="{Binding Filter, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:LibraryFilter.Songs}}" />
+          <Button Classes="segItem" Content="{Binding TechniquesText}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:LibraryFilter.Techniques}"
+                  Classes.segOn="{Binding Filter, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:LibraryFilter.Techniques}}" />
+          <Button Classes="segItem" Content="{Binding ToReviewText}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:LibraryFilter.ToReview}"
+                  IsVisible="{Binding ShowToReview}"
+                  Classes.segOn="{Binding Filter, Converter={x:Static conv:EqualsParameter.Instance}, ConverterParameter={x:Static vm:LibraryFilter.ToReview}}" />
+        </UniformGrid>
+      </Border>
+      <TextBox x:Name="SearchBox" Grid.Column="1" Text="{Binding SearchText}" PlaceholderText="{x:Static res:Strings.LibrarySearch}" VerticalContentAlignment="Center" />
+      <ItemsControl Grid.Column="2" ItemsSource="{Binding Tags}" VerticalAlignment="Center">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TagChip">
+            <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Name}"
+                    Command="{Binding $parent[ItemsControl].((vm:LibraryPageViewModel)DataContext).ToggleTagCommand}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ComboBox Grid.Column="3" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" VerticalAlignment="Center" MinWidth="170">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LibrarySortOption">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <!-- Files of the watch folders waiting for their review (#121) -->
+    <Border Grid.Row="2" Classes="card" Padding="10,6" IsVisible="{Binding IsToReview}">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,8">
+          <TextBlock Text="{Binding AddAllText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="mock outline" Command="{Binding AddAllReadyCommand}" IsEnabled="{Binding ShowToReview}"
+                  ToolTip.Tip="{x:Static res:Strings.WatchAddAllReadyTip}" Content="{x:Static res:Strings.WatchAddAllReady}" />
+        </Grid>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*,140,190" Margin="10,4,10,8">
+          <Grid.Styles>
+            <Style Selector="TextBlock">
+              <Setter Property="FontSize" Value="11" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+              <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            </Style>
+          </Grid.Styles>
+          <TextBlock Text="{Binding Source={x:Static res:Strings.WatchColFile}, Converter={x:Static conv:TextCase.Upper}}" />
+          <TextBlock Grid.Column="1" Text="{Binding Source={x:Static res:Strings.WatchColStatus}, Converter={x:Static conv:TextCase.Upper}}" />
+          <TextBlock Grid.Column="2" Text="{Binding Source={x:Static res:Strings.WatchColSeen}, Converter={x:Static conv:TextCase.Upper}}" />
+        </Grid>
+        <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource LineBrush}" />
+        <Panel>
+          <TextBlock Text="{Binding ReviewEmptyText}" IsVisible="{Binding ReviewEmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Foreground="{DynamicResource MutedBrush}" Margin="10,16" TextWrapping="Wrap" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Pending}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WatchRow">
+                  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="10,10">
+                    <Grid ColumnDefinitions="2*,*,140,190">
+                      <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Folder}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"
+                                 Foreground="{DynamicResource InkBrush}" Classes.changed="{Binding IsChanged}" Classes.error="{Binding HasError}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Seen}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Classes="mock ghost small" Content="{x:Static res:Strings.WatchDismiss}" ToolTip.Tip="{x:Static res:Strings.WatchDismissTip}"
+                                Command="{Binding $parent[UserControl].((vm:LibraryPageViewModel)DataContext).DismissEntryCommand}" CommandParameter="{Binding}" />
+                        <Button Classes="mock primary small" Content="{x:Static res:Strings.WatchReview}" IsVisible="{Binding !HasError}"
+                                Command="{Binding $parent[UserControl].((vm:LibraryPageViewModel)DataContext).ReviewEntryCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,370" ColumnSpacing="16" IsVisible="{Binding !IsToReview}">
+      <!-- Table; #173: a narrow table drops the source and last-practised columns, a narrower one the type as well. -->
+      <Border x:Name="Table" Classes="card libraryTable" Padding="10,6">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,130,100,Auto,48,Auto" Margin="10,8,10,8">
+            <Grid.Styles>
+              <Style Selector="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+              </Style>
+            </Grid.Styles>
+            <TextBlock Text="{Binding Source={x:Static res:Strings.LibraryColTitle}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="1" Classes="colType" Width="76" Text="{Binding Source={x:Static res:Strings.LibraryColType}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="2" Text="{Binding Source={x:Static res:Strings.LibraryColTempo}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="3" Text="{Binding Source={x:Static res:Strings.LibraryColAccuracy}, Converter={x:Static conv:TextCase.Upper}}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="4" Classes="colPractised" Width="82" Text="{Binding Source={x:Static res:Strings.LibraryColPractised}, Converter={x:Static conv:TextCase.Upper}}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="5" Text="{Binding Source={x:Static res:Strings.LibraryColGrade}, Converter={x:Static conv:TextCase.Upper}}" ToolTip.Tip="{x:Static res:Strings.LibraryGradeTip}" />
+            <TextBlock Grid.Column="6" Classes="colSource" Width="62" Text="{Binding Source={x:Static res:Strings.LibraryColSource}, Converter={x:Static conv:TextCase.Upper}}" />
+          </Grid>
+          <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource LineBrush}" />
+          <Panel>
+            <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Foreground="{DynamicResource MutedBrush}" Margin="10,16" TextWrapping="Wrap" />
+            <ListBox x:Name="Rows" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LibraryRow">
+                  <Grid ColumnDefinitions="*,Auto,130,100,Auto,48,Auto" Background="Transparent">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                      <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    </StackPanel>
+                    <Panel Grid.Column="1" Classes="colType" Width="84"><Border Classes="badge" Classes.technique="{Binding IsTechnique}"><TextBlock Text="{Binding TypeText}" /></Border></Panel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0" Spacing="3">
+                      <ProgressBar Classes="tempo" Minimum="0" Maximum="1" Value="{Binding TempoShare}" Height="6" MinWidth="0" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding TempoLeft}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding TempoRight}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                      </Grid>
+                    </StackPanel>
+                    <!-- #149: the last accuracy with its difficulty, and a bar in the colour of its grade band -->
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,8,0" Spacing="3">
+                      <ProgressBar Classes="accuracy" Tag="{Binding AccuracyGrade}" Minimum="0" Maximum="1" Value="{Binding AccuracyShare}" Height="6" MinWidth="0"
+                                   IsVisible="{Binding HasAccuracy}" />
+                      <TextBlock Text="{Binding Accuracy}" FontSize="12" Foreground="{DynamicResource InkBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="4" Classes="colPractised" Width="90" Text="{Binding LastPractised}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+                    <Border Grid.Column="5" Classes="grade" Tag="{Binding GradeText}" IsVisible="{Binding HasGrade}"><TextBlock Text="{Binding GradeText}" /></Border>
+                    <Panel Grid.Column="6" Classes="colSource" Width="70"><Border Classes="fmt" VerticalAlignment="Center"><TextBlock Text="{Binding Source}" /></Border></Panel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- Detail of the selected item -->
+      <Border Grid.Column="1" Classes="card">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="10" Margin="0,0,8,0"> <!-- #189: room for the scrollbar -->
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Selected.Title, FallbackValue=''}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+              <Border Grid.Column="1" Classes="badge" Classes.technique="{Binding Selected.IsTechnique, FallbackValue=False}" VerticalAlignment="Top">
+                <TextBlock Text="{Binding Selected.TypeText, FallbackValue=''}" />
+              </Border>
+            </Grid>
+            <TextBlock Text="{Binding DetailInfo}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <!-- #55: the song an exercise was cut from -->
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasOrigin}">
+              <TextBlock Text="{Binding OriginText}" FontSize="12" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Classes="mock ghost small" Content="{x:Static res:Strings.LibraryOpenOrigin}" Command="{Binding OpenOriginCommand}" />
+            </StackPanel>
+            <Border Background="{DynamicResource PaperBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8"
+                    Padding="8,4,8,0" ClipToBounds="True" Height="150">
+              <controls:NotationView Song="{Binding PreviewSong}" Zoom="0.8" BarsPerRow="1" />
+            </Border>
+            <UniformGrid Columns="4">
+              <Border Classes="stat" Margin="0,0,8,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding Source={x:Static res:Strings.LibraryBestClean}, Converter={x:Static conv:TextCase.Upper}}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                  <TextBlock Text="{Binding BestCleanValue}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" Margin="0,0,8,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding TempoTileLabel}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                  <TextBlock Text="{Binding TempoTileValue}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" Margin="0,0,8,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding Source={x:Static res:Strings.LibrarySessions}, Converter={x:Static conv:TextCase.Upper}}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                  <TextBlock Text="{Binding SessionsValue}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" ToolTip.Tip="{Binding SessionsTip}" />
+                </StackPanel>
+              </Border>
+              <!-- The best Perform grade (#40) -->
+              <Border Classes="stat" ToolTip.Tip="{x:Static res:Strings.LibraryGradeTip}">
+                <StackPanel>
+                  <TextBlock Text="{Binding Source={x:Static res:Strings.LibraryBestGrade}, Converter={x:Static conv:TextCase.Upper}}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                  <Border Classes="grade" Tag="{Binding Selected.GradeText, FallbackValue=''}" IsVisible="{Binding Selected.HasGrade, FallbackValue=False}" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding Selected.GradeText, FallbackValue=''}" FontSize="16" />
+                  </Border>
+                  <TextBlock Text="—" IsVisible="{Binding !Selected.HasGrade, FallbackValue=True}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <TextBlock Text="{Binding PassRuleText}" FontSize="12" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding IsTechniqueSelected}" />
+
+            <!-- Title and artist (#39, F2), type and tags (owner decision #17) and the goal of a technique are edited here. -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel>
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryTitleLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                <TextBox x:Name="TitleBox" Text="{Binding TitleText, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{Binding RenameTip}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryArtistLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                <TextBox Text="{Binding ArtistText, UpdateSourceTrigger=LostFocus}" />
+              </StackPanel>
+            </Grid>
+            <StackPanel>
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryColType}, Converter={x:Static conv:TextCase.Upper}}" />
+              <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" MinWidth="120">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="data:LibraryItemType">
+                    <TextBlock Text="{Binding Converter={x:Static conv:ItemTypeText.Instance}}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <!-- #161: the tags as chips (× on hover removes one), the box at the end adds one with suggestions by use -->
+            <StackPanel>
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryTags}, Converter={x:Static conv:TextCase.Upper}}" />
+              <Border Classes="tagField">
+                <WrapPanel ItemSpacing="4" LineSpacing="4">
+                  <ItemsControl ItemsSource="{Binding ItemTags}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="tagChip">
+                          <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                            <Button Classes="chipRemove" Content="×" ToolTip.Tip="{x:Static res:Strings.LibraryRemoveTagTip}"
+                                    AutomationProperties.Name="{x:Static res:Strings.LibraryRemoveTagTip}"
+                                    Command="{Binding $parent[ItemsControl].((vm:LibraryPageViewModel)DataContext).RemoveTagCommand}" CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <AutoCompleteBox x:Name="TagBox" Classes="tagInput" ItemsSource="{Binding TagSuggestions}" FilterMode="Contains" MinimumPrefixLength="1"
+                                   MinimumPopulateDelay="0" PlaceholderText="{x:Static res:Strings.LibraryAddTag}" MinWidth="110" MaxDropDownHeight="220"
+                                   AutomationProperties.Name="{x:Static res:Strings.LibraryAddTag}" ToolTip.Tip="{x:Static res:Strings.LibraryAddTagTip}">
+                    <AutoCompleteBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TagSuggestion">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Count}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </AutoCompleteBox.ItemTemplate>
+                  </AutoCompleteBox>
+                </WrapPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsTechniqueSelected}" Spacing="8">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <StackPanel>
+                  <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryGoalLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                  <NumericUpDown Value="{Binding GoalValue}" Minimum="20" Maximum="400" Increment="5" FormatString="0" Width="140" HorizontalAlignment="Left" />
+                </StackPanel>
+                <!-- #52: the exercise's own strictness, or its type's (mockup 06) -->
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryStrictness}, Converter={x:Static conv:TextCase.Upper}}" />
+                  <ComboBox ItemsSource="{Binding StrictnessChoices}" SelectedItem="{Binding SelectedStrictness}" MinWidth="120">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StrictnessChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+              </Grid>
+              <!-- #52: the pass rule (docs/judging.md#pass-rule-technique-m7) -->
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryPassRule}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,4,0,0" />
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                <TextBlock Text="{x:Static res:Strings.LibraryPassRuns}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{x:Static res:Strings.LibraryPassAccuracy}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2" Text="{x:Static res:Strings.LibraryPassMissed}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                <NumericUpDown Grid.Row="1" Value="{Binding PassRuns}" Minimum="1" Maximum="10" Increment="1" FormatString="0" />
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding PassAccuracy}" Minimum="50" Maximum="100" Increment="5" FormatString="0" />
+                <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding PassMaxMissed}" Minimum="0" Maximum="20" Increment="1" FormatString="0" />
+              </Grid>
+            </StackPanel>
+            <TextBlock Text="{x:Static res:Strings.LibrarySongGoal}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding !IsTechniqueSelected}" />
+
+            <!-- #142, #180: the drumless intro of an imported file, with or without a recording -->
+            <StackPanel Spacing="2" IsVisible="{Binding HasIntroOption}">
+              <CheckBox Content="{x:Static res:Strings.BackingIntro}" IsChecked="{Binding PlayIntro}" ToolTip.Tip="{x:Static res:Strings.BackingIntroTip}" />
+              <TextBlock Text="{Binding IntroText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         IsVisible="{Binding IntroText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+
+            <!-- #63: a recording to play along with -->
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.BackingTitle}, Converter={x:Static conv:TextCase.Upper}}" ToolTip.Tip="{x:Static res:Strings.BackingHint}" />
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{Binding BackingText}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding BackingText}" />
+                <Button Grid.Column="1" Classes="mock ghost small" Content="{x:Static res:Strings.BackingAttach}" Click="AttachBacking" ToolTip.Tip="{x:Static res:Strings.BackingHint}" />
+                <Button Grid.Column="2" Classes="mock ghost small" Content="{x:Static res:Strings.AlignOpen}" Command="{Binding AlignCommand}" IsVisible="{Binding HasBacking}" ToolTip.Tip="{x:Static res:Strings.AlignHint}" />
+                <Button Grid.Column="3" Classes="mock ghost small" Content="{x:Static res:Strings.BackingRemove}" Command="{Binding RemoveBackingCommand}" IsVisible="{Binding HasBacking}" />
+              </Grid>
+              <!-- #157: the recording's own drums: removed once, in the background, with progress -->
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding HasBacking}" Margin="0,4,0,0">
+                <Panel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding DrumsText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" IsVisible="{Binding !DrumsFailed}" />
+                  <TextBlock Text="{Binding DrumsText}" FontSize="12" Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap" IsVisible="{Binding DrumsFailed}" />
+                </Panel>
+                <Panel Grid.Column="1" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding !IsRemovingDrums}">
+                    <Button Classes="mock ghost small" Content="{Binding RemoveDrumsLabel}" Command="{Binding RemoveDrumsCommand}" ToolTip.Tip="{Binding RemoveDrumsTip}"
+                            ToolTip.ShowOnDisabled="True" CornerRadius="6,0,0,6" />
+                    <!-- #169: a drumless file made elsewhere (aligned on its own page), and deleting the drumless versions -->
+                    <Button Classes="mock ghost small" Content="▾" CornerRadius="0,6,6,0" ToolTip.Tip="{x:Static res:Strings.DrumsMore}"
+                            AutomationProperties.Name="{x:Static res:Strings.DrumsMore}">
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem Header="{x:Static res:Strings.DrumsUseOwn}" Click="UseOwnDrumless" />
+                          <MenuItem Header="{x:Static res:Strings.DrumsAlignOwn}" Command="{Binding AlignOwnDrumlessCommand}" IsVisible="{Binding HasOwnDrumless}" />
+                          <MenuItem Header="{x:Static res:Strings.DrumsDelete}" Command="{Binding DeleteDrumlessCommand}" IsVisible="{Binding HasDrumless}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                  <Button Classes="mock ghost small" Content="{x:Static res:Strings.DrumsCancel}" Command="{Binding CancelDrumsCommand}" IsVisible="{Binding IsRemovingDrums}" />
+                </Panel>
+              </Grid>
+              <ProgressBar Minimum="0" Maximum="100" Value="{Binding DrumsProgress}" Height="4" MinWidth="0" IsVisible="{Binding IsRemovingDrums}" />
+              <TextBlock Text="{Binding BackingStatus}" FontSize="12" Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap"
+                         IsVisible="{Binding BackingStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Classes="mock primary" Command="{Binding PractiseCommand}" ToolTip.Tip="{Binding PractiseTip}">
+                <TextBlock><Run Text="▶ " /><Run Text="{x:Static res:Strings.LibraryPractise}" /></TextBlock>
+              </Button>
+              <Button Classes="mock" Command="{Binding PerformCommand}" ToolTip.Tip="{Binding PerformTip}">
+                <TextBlock><Run Text="● " /><Run Text="{x:Static res:Strings.LibraryPerform}" /></TextBlock>
+              </Button>
+              <Button Classes="mock" Command="{Binding EditCommand}" ToolTip.Tip="{Binding EditTip}">
+                <TextBlock><Run Text="✎ " /><Run Text="{x:Static res:Strings.LibraryEdit}" /></TextBlock>
+              </Button>
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <!-- #55: a section or bars of this song as a technique of its own -->
+              <Button Classes="mock ghost small" ToolTip.Tip="{Binding ExportTip}" IsEnabled="{Binding SelectedSong, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock><Run Text="⧉ " /><Run Text="{x:Static res:Strings.LibraryExportSection}" /></TextBlock>
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedLeft">
+                    <StackPanel Spacing="8" Width="320">
+                      <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryExportSectionLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <ComboBox ItemsSource="{Binding ExportChoices}" SelectedItem="{Binding ExportChoice}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ExportChoice">
+                            <TextBlock Text="{Binding Text}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryExportBars}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <NumericUpDown Value="{Binding ExportFirstBar}" Minimum="1" Maximum="{Binding ExportBarCount}" Increment="1" FormatString="0" Width="110" />
+                        <TextBlock Text="–" VerticalAlignment="Center" />
+                        <NumericUpDown Value="{Binding ExportLastBar}" Minimum="1" Maximum="{Binding ExportBarCount}" Increment="1" FormatString="0" Width="110" />
+                      </StackPanel>
+                      <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryTitleLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <TextBox Text="{Binding ExportTitle}" />
+                      <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LibraryGoalLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <NumericUpDown Value="{Binding ExportGoal}" Minimum="20" Maximum="400" Increment="5" FormatString="0" Width="140" HorizontalAlignment="Left" />
+                      <Button Classes="mock primary" HorizontalAlignment="Right" Command="{Binding ExportSectionCommand}" Content="{x:Static res:Strings.LibraryExportCreate}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <!-- #80: the song as a file for other programs -->
+              <Button Classes="mock ghost small" ToolTip.Tip="{x:Static res:Strings.LibraryExportFileTip}" IsEnabled="{Binding SelectedSong, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock><Run Text="⇪ " /><Run Text="{x:Static res:Strings.LibraryExportFile}" /></TextBlock>
+                <Button.Flyout>
+                  <MenuFlyout Placement="TopEdgeAlignedLeft">
+                    <MenuItem Header="{x:Static res:Strings.LibraryExportGuitarPro}" Click="ExportGuitarPro" />
+                    <MenuItem Header="{x:Static res:Strings.LibraryExportMidi}" Click="ExportMidi" />
+                    <MenuItem Header="{x:Static res:Strings.LibraryExportMusicXml}" Click="ExportMusicXml" />
+                    <MenuItem Header="{x:Static res:Strings.LibraryExportPdf}" Click="ExportPdf" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.LibraryPrint}" Click="Print" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <Button Classes="mock ghost small" Command="{Binding HistoryCommand}">
+                <TextBlock><Run Text="▤ " /><Run Text="{x:Static res:Strings.LibraryHistory}" /></TextBlock>
+              </Button>
+              <!-- #210: the practice history of the item -->
+              <Button x:Name="ClearHistoryButton" Classes="mock ghost small" Command="{Binding ClearHistoryCommand}" ToolTip.Tip="{x:Static res:Strings.ClearHistoryTip}">
+                <TextBlock><Run Text="⟲ " /><Run Text="{x:Static res:Strings.ClearHistory}" /></TextBlock>
+              </Button>
+              <!-- #211: a clear, red Delete -->
+              <Button x:Name="DeleteButton" Classes="mock ghost small danger" Command="{Binding DeleteCommand}" ToolTip.Tip="{Binding DeleteTip}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Classes="icon" Text="&#xE74D;" FontSize="13" /><TextBlock Text="{x:Static res:Strings.LibraryDelete}" VerticalAlignment="Center" /></StackPanel>
+              </Button>
+            </WrapPanel>
+            <Panel IsVisible="{Binding FileExportText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding FileExportText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" IsVisible="{Binding !FileExportFailed}" />
+              <TextBlock Text="{Binding FileExportText}" FontSize="12" Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap" IsVisible="{Binding FileExportFailed}" />
+            </Panel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

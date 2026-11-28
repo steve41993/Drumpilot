@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:ctl="using:Drumpilot.App.Controls"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:views="using:Drumpilot.App.Views"
+             x:Class="Drumpilot.App.Views.AlignPageView"
+             x:DataType="vm:AlignPageViewModel">
+  <!-- #64: the song's bar lines over the waveform of its recording; pins make the song follow a drifting recording. -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+        <TextBlock FontSize="13" Foreground="{DynamicResource MutedBrush}">
+          <Run Text="{Binding SongTitle}" /><Run Text=" · " /><Run Text="{Binding BackingName}" />
+        </TextBlock>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="mock" Content="{x:Static res:Strings.DialogCancel}" Command="{Binding CancelCommand}" ToolTip.Tip="Esc" />
+        <Button Classes="mock primary" Content="{x:Static res:Strings.AlignSave}" Command="{Binding SaveCommand}" ToolTip.Tip="Ctrl+S" />
+      </StackPanel>
+    </Grid>
+
+    <TextBlock Grid.Row="1" Text="{x:Static res:Strings.AlignHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+
+    <Border Grid.Row="2" Classes="card" Padding="14">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
+          <Button Classes="mock primary" Command="{Binding PlayStopCommand}" ToolTip.Tip="{Binding PlayTip}">
+            <Panel>
+              <TextBlock Text="▶" IsVisible="{Binding !IsPlaying}" />
+              <TextBlock Text="■" IsVisible="{Binding IsPlaying}" />
+            </Panel>
+          </Button>
+          <Button Grid.Column="1" Classes="mock outline" Content="{x:Static res:Strings.AlignTap}" Click="TapClicked" ToolTip.Tip="{Binding TapTip}" IsEnabled="{Binding IsPlaying}" />
+          <!-- #180, #181: pins from the recording's drums; start over (asks first) -->
+          <Button Grid.Column="2" Classes="mock outline" Content="{x:Static res:Strings.AlignSuggest}" Command="{Binding AutoAlignCommand}" ToolTip.Tip="{x:Static res:Strings.AlignSuggestTip}" />
+          <Button Grid.Column="3" Classes="mock ghost" Content="{x:Static res:Strings.AlignReset}" Command="{Binding ResetAlignmentCommand}" ToolTip.Tip="{x:Static res:Strings.AlignResetTip}" />
+          <TextBlock Grid.Column="4" Text="{Binding StartText}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4">
+            <views:MixerControl DataContext="{Binding Mixer}" Tip="{x:Static res:Strings.AlignMixerTip}" Placement="BottomEdgeAlignedRight" Margin="0,0,12,0" />
+            <Button Classes="mock ghost small" Content="−" Command="{Binding ZoomCommand}" CommandParameter="2" ToolTip.Tip="Zoom out" />
+            <Button Classes="mock ghost small" Content="+" Command="{Binding ZoomCommand}" CommandParameter="0.5" ToolTip.Tip="Zoom in" />
+          </StackPanel>
+        </Grid>
+        <Panel Height="200">
+          <ctl:WaveformView x:Name="Wave" Track="{Binding Track}" ViewStartMs="{Binding ViewStartMs}" ViewLengthMs="{Binding ViewLengthMs}"
+                            BarLines="{Binding BarLines}" PlayheadMs="{Binding PlayheadMs}" CursorMs="{Binding CursorMs}" SelectedBar="{Binding SelectedAnchor.Bar, FallbackValue={x:Null}}" />
+          <TextBlock Text="{x:Static res:Strings.AlignLoading}" IsVisible="{Binding Track, Converter={x:Static ObjectConverters.IsNull}}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+        </Panel>
+        <!-- #145: the notation of the same bars, one long line; a click on a bar starts playback there -->
+        <ScrollViewer x:Name="NotationScroll" Height="170" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                      Background="{DynamicResource PaperBrush}">
+          <Panel>
+            <ctl:NotationView x:Name="Notation" Song="{Binding NotationSong}" Mode="Horizontal" Zoom="0.8" />
+            <Canvas IsHitTestVisible="False">
+              <Border x:Name="PlayCursor" Width="4" CornerRadius="2" Background="{DynamicResource MissedBrush}" Opacity="0.85" IsVisible="False" />
+              <Border x:Name="StartCursor" Width="2" Background="{DynamicResource PerfectBrush}" Opacity="0.85" IsVisible="False" />
+            </Canvas>
+          </Panel>
+        </ScrollViewer>
+        <ScrollBar Orientation="Horizontal" Minimum="{Binding ViewMinMs}" Maximum="{Binding DurationMs}" ViewportSize="{Binding ViewLengthMs}" Value="{Binding ViewStartMs}"
+                   AllowAutoHide="False" />
+        <!-- #139: the song's relative speed, so the bar lines can be lined up at the end of the song -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding SpeedText}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.AlignSpeedTip}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="mock ghost small" Content="−1 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="-1" />
+            <Button Classes="mock ghost small" Content="−0.1 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="-0.1" />
+            <Button Classes="mock ghost small" Content="−0.01 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="-0.01" />
+            <Button Classes="mock ghost small" Content="+0.01 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="0.01" />
+            <Button Classes="mock ghost small" Content="+0.1 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="0.1" />
+            <Button Classes="mock ghost small" Content="+1 %" Command="{Binding ChangeSpeedCommand}" CommandParameter="1" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="3" Classes="card" Padding="14" VerticalAlignment="Top">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{x:Static res:Strings.AlignPins}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="mock ghost small" Content="−10 ms" Command="{Binding NudgeCommand}" CommandParameter="-10" />
+            <Button Classes="mock ghost small" Content="−1 ms" Command="{Binding NudgeCommand}" CommandParameter="-1" />
+            <Button Classes="mock ghost small" Content="+1 ms" Command="{Binding NudgeCommand}" CommandParameter="1" />
+            <Button Classes="mock ghost small" Content="+10 ms" Command="{Binding NudgeCommand}" CommandParameter="10" />
+          </StackPanel>
+        </Grid>
+        <TextBlock Text="{Binding SuggestText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding SuggestText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Text="{x:Static res:Strings.AlignNoPins}" FontSize="12" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !Anchors.Count}" />
+        <ListBox ItemsSource="{Binding Anchors}" SelectedItem="{Binding SelectedAnchor}" Background="Transparent" MaxHeight="220">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AnchorRow">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Text}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="mock ghost small" Content="✕" ToolTip.Tip="{x:Static res:Strings.AlignRemove}"
+                        Command="{Binding $parent[UserControl].((vm:AlignPageViewModel)DataContext).RemoveAnchorCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Protocol between the Drumpilot MCP server and the in-app dev bridge (Debug builds). No UI dependency. -->
+</Project>

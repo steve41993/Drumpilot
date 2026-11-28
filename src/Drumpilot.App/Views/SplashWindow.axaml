@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Drumpilot.App.Resources"
+        xmlns:controls="using:Drumpilot.App.Controls"
+        x:Class="Drumpilot.App.Views.SplashWindow"
+        Title="{x:Static res:Strings.AppTitle}"
+        Icon="/Assets/drumpilot.ico"
+        Width="420" Height="260" CanResize="False" WindowStartupLocation="CenterScreen"
+        WindowDecorations="None" Background="{DynamicResource SurfaceBrush}">
+  <!-- #170: while Drumpilot starts (only when the last start took longer than half a second): the logo, the version, what it does. -->
+  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+      <controls:LogoMark Width="88" Height="88" HorizontalAlignment="Center" />
+      <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+      <TextBlock x:Name="VersionText" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+      <TextBlock x:Name="StatusText" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}" Margin="0,8,0,0" />
+    </StackPanel>
+  </Border>
+</Window>

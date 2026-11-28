@@ -1,0 +1,11 @@
+\title "Spike Groove"
+\tempo 80
+.
+\track "Drums"
+\instrument percussion
+\articulation defaults
+\clef neutral
+:8 (KickHit HiHatClosed) HiHatClosed (SnareHit HiHatClosed) HiHatClosed (KickHit HiHatClosed) (KickHit HiHatClosed) (SnareHit HiHatClosed) HiHatClosed |
+:8 (KickHit HiHatClosed) HiHatClosed (SnareHit HiHatClosed) HiHatClosed (KickHit HiHatClosed) (KickHit HiHatClosed) (SnareHit HiHatClosed) HiHatOpen |
+:16 SnareHit SnareHit SnareHit SnareHit HighTomHit HighTomHit HighTomHit HighTomHit MidTomHit MidTomHit MidTomHit MidTomHit LowTomHit LowTomHit LowTomHit LowTomHit |
+:4 (KickHit CrashMediumHit) SnareHit (KickHit RideBell) SnareHit

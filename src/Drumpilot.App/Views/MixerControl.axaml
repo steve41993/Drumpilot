@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:views="using:Drumpilot.App.Views"
+             x:Class="Drumpilot.App.Views.MixerControl"
+             x:DataType="vm:MixerViewModel">
+  <!-- Mixer (#108): a button that unfolds channel strips like the Windows volume mixer; the play view and the alignment page (#147). -->
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.strip">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.mute:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MissedBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <!-- #166: the band and its instruments as one group: a shaded panel from the Band strip to the last instrument -->
+    <Style Selector="Border.strip">
+      <Setter Property="Padding" Value="5,6" />
+    </Style>
+    <Style Selector="Border.strip.group">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.strip.group.groupStart">
+      <Setter Property="CornerRadius" Value="8,0,0,8" />
+    </Style>
+    <Style Selector="Border.strip.group.groupEnd">
+      <Setter Property="CornerRadius" Value="0,8,8,0" />
+    </Style>
+    <Style Selector="Border.strip.group.groupStart.groupEnd">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ToggleButton.solo:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LateBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Button x:Name="MixerButton" Classes="mock" Classes.on="{Binding IsOpen}" Command="{Binding ToggleCommand}"
+            ToolTip.Tip="{Binding $parent[views:MixerControl].Tip}">
+      <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE9E9;" /><TextBlock Text="{x:Static res:Strings.PlayMixerLabel}" VerticalAlignment="Center" /></StackPanel>
+    </Button>
+    <Popup IsOpen="{Binding IsOpen, Mode=TwoWay}" PlacementTarget="{Binding #MixerButton}" Placement="{Binding $parent[views:MixerControl].Placement}"
+           VerticalOffset="{Binding $parent[views:MixerControl].PopupOffset}" IsLightDismissEnabled="True" OverlayDismissEventPassThrough="False" ShouldUseOverlayLayer="True">
+      <Border Classes="card" Padding="14,12" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" BoxShadow="0 4 16 0 #33000000">
+        <StackPanel Spacing="10">
+          <!-- #66: a library song keeps its own mix -->
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSongMix}">
+            <TextBlock Text="{x:Static res:Strings.MixerSongMix}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="mock ghost small" Content="{x:Static res:Strings.MixerReset}" Command="{Binding ResetCommand}" ToolTip.Tip="{x:Static res:Strings.MixerResetTip}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Strips}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MixerStripViewModel">
+                <Border Classes="strip" Classes.group="{Binding InGroup}" Classes.groupStart="{Binding GroupStart}" Classes.groupEnd="{Binding GroupEnd}">
+                <StackPanel Width="76" Spacing="6">
+                  <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}"
+                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                  <Panel Height="150">
+                    <Slider Orientation="Vertical" Height="150" Minimum="0" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="{Binding Name, StringFormat=Volume {0}}"
+                            HorizontalAlignment="Center" IsVisible="{Binding HasVolume}" />
+                  </Panel>
+                  <TextBlock Text="{Binding Volume, StringFormat={}{0:0}}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding HasVolume}" />
+                  <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                    <ToggleButton Classes="strip mute" IsChecked="{Binding IsMuted}" Content="M" IsVisible="{Binding HasMute}" AutomationProperties.Name="{Binding Name, StringFormat=Mute {0}}" ToolTip.Tip="{x:Static res:Strings.MixerMuteTip}" />
+                    <ToggleButton Classes="strip solo" IsChecked="{Binding IsSolo}" Content="S" AutomationProperties.Name="{Binding Name, StringFormat=Solo {0}}" IsVisible="{Binding CanSolo}" ToolTip.Tip="{x:Static res:Strings.MixerSoloTip}" />
+                  </StackPanel>
+                  <!-- #167: a Perform run silences the notated drums; everything else plays as set here -->
+                  <TextBlock Text="{x:Static res:Strings.MixerDrumsPerform}" FontSize="11" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                             IsVisible="{Binding IsSilenced}" ToolTip.Tip="{x:Static res:Strings.MixerDrumsPerformTip}" />
+                  <!-- #190: e.g. the backing track being prepared for the tempo -->
+                  <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                             Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <!-- #166: in the editor its Recording switch sets the recording's drums; this level is the play view's -->
+                  <TextBlock Text="{x:Static res:Strings.MixerSetInEditor}" FontSize="11" FontStyle="Italic" HorizontalAlignment="Center" TextAlignment="Center"
+                             TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding IsOverridden}" ToolTip.Tip="{x:Static res:Strings.MixerSetInEditorTip}" />
+                </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Popup>
+  </Panel>
+</UserControl>

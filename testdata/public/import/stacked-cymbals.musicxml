@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test file for the unplayable-cluster warning (#127): a drum part of three bars, 100 BPM. Bar 1 beat 1: crash 1 + crash 2 + splash
+     + kick (three hands); bar 2 beat 1: crash 1 + ride + kick (two cymbals at once); bar 3 can be played. Written by hand for Drumpilot. -->
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <work><work-title>Stacked Cymbals</work-title></work>
+  <movement-title>Stacked Cymbals</movement-title>
+  <identification><creator type="composer">Drumpilot Tests</creator></identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Drums</part-name>
+      <score-instrument id="P1-I36"><instrument-name>Bass Drum</instrument-name></score-instrument>
+      <score-instrument id="P1-I38"><instrument-name>Acoustic Snare</instrument-name></score-instrument>
+      <score-instrument id="P1-I42"><instrument-name>Closed Hi-Hat</instrument-name></score-instrument>
+      <score-instrument id="P1-I49"><instrument-name>Crash Cymbal 1</instrument-name></score-instrument>
+      <score-instrument id="P1-I51"><instrument-name>Ride Cymbal 1</instrument-name></score-instrument>
+      <score-instrument id="P1-I55"><instrument-name>Splash Cymbal</instrument-name></score-instrument>
+      <score-instrument id="P1-I57"><instrument-name>Crash Cymbal 2</instrument-name></score-instrument>
+      <midi-instrument id="P1-I36"><midi-channel>10</midi-channel><midi-unpitched>37</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I38"><midi-channel>10</midi-channel><midi-unpitched>39</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I42"><midi-channel>10</midi-channel><midi-unpitched>43</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I49"><midi-channel>10</midi-channel><midi-unpitched>50</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I51"><midi-channel>10</midi-channel><midi-unpitched>52</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I55"><midi-channel>10</midi-channel><midi-unpitched>56</midi-unpitched></midi-instrument>
+      <midi-instrument id="P1-I57"><midi-channel>10</midi-channel><midi-unpitched>58</midi-unpitched></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef></attributes>
+      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>100</per-minute></metronome></direction-type><sound tempo="100"/></direction>
+      <note><unpitched><display-step>A</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I49"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>B</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I57"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>G</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I55"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P1-I36"/><type>quarter</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+      <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P1-I36"/><type>quarter</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+    </measure>
+    <measure number="2">
+      <note><unpitched><display-step>A</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I49"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>F</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I51"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P1-I36"/><type>quarter</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+      <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P1-I36"/><type>quarter</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+    </measure>
+    <measure number="3">
+      <note><unpitched><display-step>A</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I49"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P1-I36"/><type>quarter</type></note>
+      <note><unpitched><display-step>G</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I42"/><type>quarter</type></note>
+      <note><chord/><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I38"/><type>quarter</type></note>
+      <note><unpitched><display-step>G</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I42"/><type>quarter</type></note>
+      <note><unpitched><display-step>G</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><instrument id="P1-I42"/><type>quarter</type></note>
+      <barline location="right"><bar-style>light-heavy</bar-style></barline>
+    </measure>
+  </part>
+</score-partwise>

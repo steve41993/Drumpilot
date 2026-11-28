@@ -1,0 +1,838 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             xmlns:audio="using:Drumpilot.Audio"
+             xmlns:judging="using:Drumpilot.Core.Judging"
+             x:Class="Drumpilot.App.Views.SettingsPageView"
+             x:DataType="vm:SettingsPageViewModel">
+  <!-- Esc (the settings.back command) ends the learn wizard (#26) or goes back to the play view (#117). -->
+  <!-- Mockup 08: title left, tabs right; the Audio tab holds the "Audio output (ASIO)" card (#18). -->
+  <UserControl.Styles>
+    <Style Selector="DockPanel.midiTab > Border.midiInput">
+      <Setter Property="DockPanel.Dock" Value="Left" />
+      <Setter Property="Width" Value="370" />
+      <Setter Property="Margin" Value="0,0,16,0" />
+    </Style>
+    <Style Selector="Border.hitMonitor">
+      <Setter Property="Height" Value="300" />
+    </Style>
+    <Style Selector="DockPanel.midiTab.narrow Border.hitMonitor">
+      <Setter Property="Height" Value="140" />
+    </Style>
+    <Style Selector="DockPanel.midiTab.narrow > Border.midiInput">
+      <Setter Property="DockPanel.Dock" Value="Top" />
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <!-- Opened from the play view: the way back (#117). -->
+        <Button Classes="mock" IsVisible="{Binding CanReturnToPlay}" Command="{Binding BackToPlayCommand}" ToolTip.Tip="Esc" VerticalAlignment="Center">
+          <TextBlock><Run Text="← " /><Run Text="{x:Static res:Strings.SettingsBackToPlay}" /></TextBlock>
+        </Button>
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+      <Border Grid.Column="1" Classes="seg">
+        <ItemsControl ItemsSource="{Binding Tabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SettingsTabOption">
+              <Button Classes="segItem" Classes.segOn="{Binding IsSelected}" Content="{Binding Label}" IsEnabled="{Binding IsEnabled}"
+                      ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True"
+                      Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).SelectTabCommand}" CommandParameter="{Binding Tab}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Grid>
+
+    <Panel>
+      <!-- Audio -->
+      <!-- The cards wrap under each other and scroll on a small window, so nothing is cut off. -->
+      <ScrollViewer IsVisible="{Binding IsAudioTab}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <WrapPanel ItemSpacing="16" LineSpacing="16" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Border Classes="card" Padding="20,18" Width="400" VerticalAlignment="Top" DataContext="{Binding Audio}" x:DataType="vm:AudioSettingsViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.AudioOutputTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.AudioDriver}, Converter={x:Static conv:TextCase.Upper}}" />
+            <ComboBox ItemsSource="{Binding Drivers}" SelectedItem="{Binding SelectedDriver}" HorizontalAlignment="Stretch" />
+            <Grid ColumnDefinitions="4*,10,6*" Margin="0,8,0,0">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.AudioSampleRate}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate}" DisplayMemberBinding="{Binding Label, x:DataType=vm:AudioOption}" HorizontalAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.AudioBuffer}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding SelectedBufferSize}" DisplayMemberBinding="{Binding Label, x:DataType=vm:AudioOption}" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.AudioOutputChannels}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,8,0,0" />
+            <ComboBox ItemsSource="{Binding OutputChannels}" SelectedItem="{Binding SelectedOutputChannels}" DisplayMemberBinding="{Binding Label, x:DataType=vm:AudioOption}" HorizontalAlignment="Stretch" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+              <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" Classes="status" Classes.error="{Binding HasError}" />
+              <Button Grid.Column="1" Classes="mock" Command="{Binding TestToneCommand}" ToolTip.Tip="{x:Static res:Strings.AudioTestToneTip}" VerticalAlignment="Top">
+                <TextBlock><Run Text="♪ " /><Run Text="{x:Static res:Strings.AudioTestTone}" /></TextBlock>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <!-- Metronome & playback (#20, #21) -->
+        <Border Classes="card" Padding="20,18" Width="400" VerticalAlignment="Top" DataContext="{Binding Playback}" x:DataType="vm:PlaybackSettingsViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.PlaybackTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8" />
+            <Grid ColumnDefinitions="*,10,*">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeSound}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding Sounds}" SelectedItem="{Binding SelectedSound}" DisplayMemberBinding="{Binding Label, x:DataType=vm:Choice}" HorizontalAlignment="Stretch" />
+                <StackPanel IsVisible="{Binding IsCustomSound}" Spacing="4">
+                  <TextBlock Text="{Binding CustomSoundName}" FontSize="12" Classes="status" TextTrimming="CharacterEllipsis" />
+                  <Button Classes="mock small" Content="{x:Static res:Strings.MetronomeChooseWav}" Click="ChooseCustomSound" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeAccentSound}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding Sounds}" SelectedItem="{Binding SelectedAccentSound}" DisplayMemberBinding="{Binding Label, x:DataType=vm:Choice}" HorizontalAlignment="Stretch" />
+                <StackPanel IsVisible="{Binding IsCustomAccent}" Spacing="4">
+                  <TextBlock Text="{Binding CustomAccentName}" FontSize="12" Classes="status" TextTrimming="CharacterEllipsis" />
+                  <Button Classes="mock small" Content="{x:Static res:Strings.MetronomeChooseWav}" Click="ChooseCustomAccent" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,10,*" Margin="0,8,0,0">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeSubdivision}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding Subdivisions}" SelectedItem="{Binding SelectedSubdivision}" DisplayMemberBinding="{Binding Label, x:DataType=vm:Choice}" HorizontalAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeCountIn}, Converter={x:Static conv:TextCase.Upper}}" />
+                <ComboBox ItemsSource="{Binding CountIns}" SelectedItem="{Binding SelectedCountIn}" DisplayMemberBinding="{Binding Label, x:DataType=vm:Choice}" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+            <CheckBox IsChecked="{Binding MetronomeEnabled}" Content="{x:Static res:Strings.MetronomeEnabled}" Margin="0,6,0,0" />
+            <CheckBox IsChecked="{Binding SpokenCountIn}" Content="{x:Static res:Strings.MetronomeSpokenCountIn}" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeVolume}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding MetronomeVolume}" />
+            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4,0,6" />
+            <CheckBox IsChecked="{Binding DrumsEnabled}" Content="{x:Static res:Strings.DrumsEnabled}" ToolTip.Tip="{x:Static res:Strings.DrumsEnabledTip}" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.DrumsVolume}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding DrumsVolume}" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+              <TextBlock Text="{Binding Audio.Error}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" Classes="status error" />
+              <Button Grid.Column="1" Classes="mock primary" Command="{Binding PreviewCommand}" ToolTip.Tip="{x:Static res:Strings.PreviewTip}">
+                <TextBlock><Run Text="{Binding PreviewIcon}" /><Run Text="{Binding PreviewLabel}" /></TextBlock>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <!-- Sound libraries: the SoundFont, a sample kit (#86) and the kit heard through Drumpilot (#75), on a card of their own. -->
+        <Border Classes="card" Padding="20,18" Width="400" VerticalAlignment="Top" DataContext="{Binding Playback}" x:DataType="vm:PlaybackSettingsViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.SoundLibrariesTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.SoundFont}, Converter={x:Static conv:TextCase.Upper}}" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding SoundFontName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkBrush}" />
+              <Button Grid.Column="1" Classes="mock small" Content="{x:Static res:Strings.SoundFontChoose}" Click="ChooseSoundFont" Margin="8,0,0,0" />
+              <Button Grid.Column="2" Classes="mock ghost small" Content="{x:Static res:Strings.SoundFontUseDefault}" Command="{Binding UseDefaultSoundFontCommand}" Margin="4,0,0,0" />
+            </Grid>
+            <!-- #86, #110: the drum sounds of the playback and the kit: the built-in kit, the SoundFont, an own sample kit or a VST3 instrument -->
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.KitSounds}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding KitName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkBrush}" ToolTip.Tip="{Binding KitTip}" />
+              <Button Grid.Column="1" Classes="mock ghost small" Content="{x:Static res:Strings.VstOpenEditor}" Command="{Binding OpenVstEditorCommand}" Margin="8,0,0,0" IsVisible="{Binding IsVstKit}" IsEnabled="{Binding Audio.VstName, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{x:Static res:Strings.VstOpenEditorTip}" />
+              <Button Grid.Column="2" Classes="mock small" Content="{x:Static res:Strings.KitChange}" Margin="4,0,0,0" AutomationProperties.Name="{x:Static res:Strings.KitChange}">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="{x:Static res:Strings.KitBuiltIn}" Command="{Binding UseBuiltInKitCommand}" ToolTip.Tip="{x:Static res:Strings.KitBuiltInTip}" />
+                    <MenuItem Header="{x:Static res:Strings.KitSoundFontSounds}" Command="{Binding UseSoundFontSoundsCommand}" />
+                    <MenuItem Header="{x:Static res:Strings.KitChoose}" Click="ChooseKit" />
+                    <Separator />
+                    <MenuItem Header="{x:Static res:Strings.VstInstruments}" ItemsSource="{Binding VstPlugins}" IsEnabled="{Binding HasVstPlugins}">
+                      <MenuItem.ItemContainerTheme>
+                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:VstOption">
+                          <Setter Property="Header" Value="{Binding Name}" />
+                          <Setter Property="Command" Value="{Binding Command}" />
+                          <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+                        </ControlTheme>
+                      </MenuItem.ItemContainerTheme>
+                    </MenuItem>
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </Grid>
+            <TextBlock Text="{x:Static res:Strings.VstLoading}" FontSize="12" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding Audio.VstLoading}" />
+            <TextBlock Text="{Binding KitHintText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+            <TextBlock Text="{Binding Audio.KitError}" FontSize="12" TextWrapping="Wrap" Classes="status error" IsVisible="{Binding Audio.KitError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4,0,6" />
+            <!-- #75: the kit through Drumpilot -->
+            <CheckBox IsChecked="{Binding KitEnabled}" Content="{x:Static res:Strings.KitEnabled}" ToolTip.Tip="{x:Static res:Strings.KitEnabledTip}" />
+            <!-- #200: the kit's own sounds (or the song's), and with the same plug-in one instance or two -->
+            <StackPanel Spacing="6" IsVisible="{Binding KitEnabled}">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.KitOwnSounds}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" />
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding KitSoundsName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkBrush}" ToolTip.Tip="{Binding KitSoundsTip}" />
+                <Button Grid.Column="1" Classes="mock ghost small" Content="{x:Static res:Strings.VstOpenEditor}" Command="{Binding OpenKitVstEditorCommand}" Margin="8,0,0,0"
+                        IsVisible="{Binding IsKitVst}" ToolTip.Tip="{x:Static res:Strings.VstOpenEditorTip}" />
+                <Button x:Name="KitSoundsChange" Grid.Column="2" Classes="mock small" Content="{x:Static res:Strings.KitChange}" Margin="4,0,0,0" AutomationProperties.Name="{x:Static res:Strings.KitOwnSounds}">
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                      <MenuItem Header="{x:Static res:Strings.KitSoundsSame}" Command="{Binding UseSameKitSoundsCommand}" />
+                      <Separator />
+                      <MenuItem Header="{x:Static res:Strings.KitBuiltIn}" Command="{Binding UseBuiltInKitSoundsCommand}" ToolTip.Tip="{x:Static res:Strings.KitBuiltInTip}" />
+                      <MenuItem Header="{x:Static res:Strings.KitSoundFontSounds}" Command="{Binding UseSoundFontKitSoundsCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.KitChoose}" Click="ChooseKitSounds" />
+                      <Separator />
+                      <MenuItem Header="{x:Static res:Strings.VstInstruments}" ItemsSource="{Binding KitVstPlugins}" IsEnabled="{Binding HasVstPlugins}">
+                        <MenuItem.ItemContainerTheme>
+                          <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:VstOption">
+                            <Setter Property="Header" Value="{Binding Name}" />
+                            <Setter Property="Command" Value="{Binding Command}" />
+                            <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+                          </ControlTheme>
+                        </MenuItem.ItemContainerTheme>
+                      </MenuItem>
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+              <CheckBox x:Name="KitOwnInstanceBox" IsChecked="{Binding KitOwnInstance}" Content="{x:Static res:Strings.KitOwnInstance}" ToolTip.Tip="{x:Static res:Strings.KitOwnInstanceTip}"
+                        IsVisible="{Binding IsSamePlugin}" />
+              <TextBlock Text="{x:Static res:Strings.KitOwnInstanceTip}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding IsSamePlugin}" />
+            </StackPanel>
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.KitVolume}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,6,0,0" IsVisible="{Binding KitEnabled}" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding KitVolume}" IsVisible="{Binding KitEnabled}" />
+          </StackPanel>
+        </Border>
+        <!-- Recordings & models: drum removal (#157) and Auto-align (#180), on a card of their own. -->
+        <Border Classes="card" Padding="20,18" Width="400" VerticalAlignment="Top" DataContext="{Binding Playback}" x:DataType="vm:PlaybackSettingsViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.ModelsTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8" />
+            <!-- #157, ADR-0008: the model that removes the drums from backing tracks -->
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.DrumRemovalTitle}, Converter={x:Static conv:TextCase.Upper}}" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding DrumRemovalModelName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkBrush}"
+                         ToolTip.Tip="{Binding DrumRemovalModelPath}" />
+              <Button Grid.Column="1" Classes="mock small" Content="{x:Static res:Strings.DrumRemovalChoose}" Click="ChooseDrumRemovalModel" Margin="8,0,0,0" />
+              <Button Grid.Column="2" Classes="mock ghost small" Content="{x:Static res:Strings.DrumRemovalUseBuiltIn}" Command="{Binding UseBuiltInDrumRemovalCommand}" Margin="4,0,0,0"
+                      IsVisible="{Binding HasDrumRemovalModel}" />
+            </Grid>
+            <CheckBox IsChecked="{Binding DrumRemovalHighQuality}" Content="{x:Static res:Strings.DrumRemovalHigh}" IsEnabled="{Binding HasDrumRemovalModel}" />
+            <TextBlock Text="{x:Static res:Strings.DrumRemovalHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+            <Button Classes="mock ghost small" Content="{x:Static res:Strings.DrumRemovalLink}" Click="OpenDrumRemovalLink" HorizontalAlignment="Left" />
+            <!-- #180: how closely Auto-align on the alignment page follows the recording -->
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.AutoAlignTolerance}, Converter={x:Static conv:TextCase.Upper}}" Margin="0,8,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <NumericUpDown Value="{Binding AutoAlignToleranceMs}" Minimum="5" Maximum="100" Increment="5" FormatString="0" Width="120" />
+              <TextBlock Text="ms" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+            </StackPanel>
+            <TextBlock Text="{x:Static res:Strings.AutoAlignToleranceHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+      </ScrollViewer>
+
+      <!-- MIDI & Mapping: the "MIDI input" card with the hit monitor (#24); the mapping profile follows with #25. -->
+      <!-- #173: the MIDI input beside the mapping; in a narrow page above it, so the mapping table keeps its width. -->
+      <ScrollViewer IsVisible="{Binding IsMidiTab}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <DockPanel x:Name="MidiTab" Classes="midiTab" VerticalAlignment="Top">
+        <Border Classes="card midiInput" Padding="20,18" VerticalAlignment="Top" DataContext="{Binding Midi}" x:DataType="vm:MidiSettingsViewModel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.MidiInputTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8" />
+            <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MidiDevice}, Converter={x:Static conv:TextCase.Upper}}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Static res:Strings.MidiDevice}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MidiPortOption">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource PerfectBrush}" IsVisible="{Binding IsOpen}" />
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource LineBrush}" IsVisible="{Binding !IsOpen}" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Grid.Column="1" Classes="mock" Margin="6,0,0,0" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static res:Strings.MidiRefreshTip}"
+                      AutomationProperties.Name="{x:Static res:Strings.MidiRefreshTip}">
+                <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
+              </Button>
+            </Grid>
+            <!-- #120: free the input for other apps, or take it back. -->
+            <Panel HorizontalAlignment="Left" Margin="0,4,0,0">
+              <Button Classes="mock small" Content="{x:Static res:Strings.MidiDisconnect}" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}"
+                      ToolTip.Tip="{x:Static res:Strings.MidiDisconnectTip}" />
+              <Button Classes="mock small" Content="{x:Static res:Strings.MidiConnect}" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}"
+                      IsEnabled="{Binding SelectedPort, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{x:Static res:Strings.MidiConnectTip}" />
+            </Panel>
+            <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" Classes="status" Classes.error="{Binding HasError}" Margin="0,4,0,0" />
+            <TextBlock Text="{x:Static res:Strings.MidiExclusiveHint}" FontSize="12" TextWrapping="Wrap" Classes="status" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+              <TextBlock Classes="heading" Padding="0" VerticalAlignment="Center"
+                         Text="{Binding Source={x:Static res:Strings.MidiHitMonitor}, Converter={x:Static conv:TextCase.Upper}}" />
+              <Button Grid.Column="1" Classes="mock ghost small" Content="{x:Static res:Strings.MidiClear}" Command="{Binding ClearMonitorCommand}" />
+            </Grid>
+            <Border Classes="hitMonitor" Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,8">
+              <Panel>
+                <TextBlock Text="{x:Static res:Strings.MidiMonitorEmpty}" FontSize="12" Classes="status" IsVisible="{Binding !Monitor.Count}" />
+                <ScrollViewer>
+                  <ItemsControl ItemsSource="{Binding Monitor}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:HitMonitorEntry">
+                        <TextBlock FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource InkBrush}">
+                          <Run Text="{Binding Time}" Foreground="{DynamicResource MutedBrush}" />
+                          <Run Text="{Binding Message}" />
+                          <Run Text="{Binding TargetText}" FontWeight="SemiBold"
+                               Foreground="{Binding IsUnmapped, Converter={x:Static conv:BoolBrush.MissedOrAccent}}" />
+                        </TextBlock>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Panel>
+            </Border>
+            <TextBlock Text="{x:Static res:Strings.MidiMappingHint}" FontSize="11" TextWrapping="Wrap" Classes="status" />
+          </StackPanel>
+        </Border>
+
+        <!-- Mapping profile (#25); the learn wizard (#26) fills the same table. -->
+        <Border Classes="card" Padding="20,18" VerticalAlignment="Top" DataContext="{Binding Mapping}" x:DataType="vm:MappingViewModel">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+              <TextBlock Text="{x:Static res:Strings.MappingTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <Panel Grid.Column="1" Width="230" HorizontalAlignment="Left">
+                <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberBinding="{Binding Label, x:DataType=vm:ProfileOption}"
+                          HorizontalAlignment="Stretch" IsVisible="{Binding !IsRenaming}" AutomationProperties.Name="{x:Static res:Strings.MappingTitle}" />
+                <TextBox Text="{Binding RenameText}" IsVisible="{Binding IsRenaming}" AutomationProperties.Name="{x:Static res:Strings.MappingRename}" x:Name="RenameBox">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding CommitRenameCommand}" />
+                    <KeyBinding Gesture="Escape" Command="{Binding CancelRenameCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+              </Panel>
+              <Button Grid.Column="2" Classes="mock primary" Command="{Binding LearnAllCommand}" HorizontalAlignment="Right" ToolTip.Tip="{x:Static res:Strings.LearnAllTip}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE7C8;" /><TextBlock Text="{x:Static res:Strings.MappingLearnAll}" VerticalAlignment="Center" /></StackPanel>
+              </Button>
+              <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6" Margin="0,10,0,0">
+                <Button Classes="mock" Content="{x:Static res:Strings.MappingExport}" Click="ExportMapping" />
+                <Button Classes="mock" Content="…" ToolTip.Tip="{x:Static res:Strings.MappingMoreTip}" AutomationProperties.Name="{x:Static res:Strings.MappingMoreTip}">
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                      <MenuItem Header="{x:Static res:Strings.MappingDuplicate}" Command="{Binding DuplicateCommand}" />
+                      <MenuItem Header="{x:Static res:Strings.MappingRename}" Command="{Binding RenameCommand}" Click="FocusRename" />
+                      <MenuItem Header="{x:Static res:Strings.MappingImport}" Click="ImportMapping" />
+                      <!-- #76: presets for common modules, from the makers' default note maps. -->
+                      <MenuItem Header="{x:Static res:Strings.MappingNewFromPreset}" ItemsSource="{Binding Presets}">
+                        <MenuItem.ItemContainerTheme>
+                          <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:PresetOption">
+                            <Setter Property="Header" Value="{Binding Name}" />
+                            <Setter Property="Command" Value="{Binding Command}" />
+                            <Setter Property="ToolTip.Tip" Value="{Binding Tip}" />
+                          </ControlTheme>
+                        </MenuItem.ItemContainerTheme>
+                      </MenuItem>
+                      <Separator />
+                      <MenuItem Header="{x:Static res:Strings.MappingDelete}" Command="{Binding DeleteCommand}" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+                <Button Classes="mock" Content="{x:Static res:Strings.MappingResetGm}" Command="{Binding ResetToGeneralMidiCommand}" ToolTip.Tip="{x:Static res:Strings.MappingResetTip}" />
+                <!-- #119: the kit's optional voices as extra rows; shared with the editor. -->
+                <Button Classes="mock" ToolTip.Tip="{x:Static res:Strings.VoicesTip}"
+                        IsVisible="{Binding Voices, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock><Run Text="{x:Static res:Strings.VoicesButton}" /><Run Text=" ⌄" /></TextBlock>
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft" ItemsSource="{Binding Voices.Options}">
+                      <MenuFlyout.ItemContainerTheme>
+                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:VoiceOption">
+                          <Setter Property="Header" Value="{Binding Label}" />
+                          <Setter Property="ToggleType" Value="CheckBox" />
+                          <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
+                          <Setter Property="StaysOpenOnClick" Value="True" />
+                        </ControlTheme>
+                      </MenuFlyout.ItemContainerTheme>
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <!-- Learn wizard banner (#26): what to hit now, Skip / Done, Stop. -->
+            <Border DockPanel.Dock="Top" IsVisible="{Binding IsLearning}" Margin="0,12,0,0" Padding="14,10" CornerRadius="8"
+                    Background="{DynamicResource SelectedRowBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Ellipse Width="12" Height="12" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding LearnTitle}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                  <TextBlock Text="{Binding LearnDetail}" FontSize="12" Classes="status" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+                  <Button x:Name="SkipLearnButton" Classes="mock" Content="{Binding LearnNextLabel}" Command="{Binding SkipLearnCommand}" IsVisible="{Binding !IsPedalStep}" />
+                  <Button x:Name="FinishPedalButton" Classes="mock primary" Content="{x:Static res:Strings.LearnDone}" Command="{Binding FinishPedalCommand}" IsVisible="{Binding IsPedalStep}" />
+                  <Button Classes="mock" Content="{x:Static res:Strings.LearnStop}" Command="{Binding StopLearnCommand}" ToolTip.Tip="{x:Static res:Strings.LearnStopTip}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" Classes="status" Classes.error="{Binding HasError}"
+                       IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="0,10,0,0" />
+
+            <!-- Hi-hat pedal: live position and the open/closed threshold. -->
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,14,0,0">
+              <TextBlock Text="{x:Static res:Strings.MappingHiHatPedal}" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+              <TextBlock Text="{Binding PedalText}" FontSize="12" Classes="status" HorizontalAlignment="Right" />
+              <ProgressBar Grid.Row="1" Minimum="0" Maximum="127" Value="{Binding PedalValue}" Height="6" MinHeight="6" Margin="0,8,0,0"
+                           Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource Surface2Brush}" />
+              <Slider Grid.Row="2" Minimum="0" Maximum="127" Value="{Binding HiHatOpenBelow}" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                      AutomationProperties.Name="{x:Static res:Strings.MappingHiHatPedal}" ToolTip.Tip="{Binding ThresholdText}" />
+              <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="{x:Static res:Strings.MappingPedalOpen}" FontSize="12" Classes="status" />
+                <TextBlock Grid.Column="1" Text="{Binding ThresholdText}" FontSize="12" Classes="status" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{x:Static res:Strings.MappingPedalClosed}" FontSize="12" Classes="status" />
+              </Grid>
+              <!-- #77: the calibrated half-open band -->
+              <TextBlock Grid.Row="4" Text="{Binding HalfOpenText}" FontSize="12" Classes="status" Margin="0,2,0,0" />
+              <Button Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" Classes="mock" Content="{x:Static res:Strings.MappingCalibratePedal}" Margin="16,0,0,0"
+                      VerticalAlignment="Center" Command="{Binding CalibratePedalCommand}" ToolTip.Tip="{x:Static res:Strings.LearnPedalTip}" />
+            </Grid>
+
+            <!-- Table (#118): voice (the editor's, plus rimshot, cross-stick, ride bell), notes, velocity range, last hit, learn -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="112,*,106,80,64" Margin="8,16,8,4">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MappingColInstrument}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="1" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MappingColNotes}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="2" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MappingColVelocity}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="3" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MappingColLastHit}, Converter={x:Static conv:TextCase.Upper}}" />
+            </Grid>
+            <ScrollViewer MaxHeight="430">
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PadRowViewModel">
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="8,2" Classes.learning="{Binding IsLearning}" IsVisible="{Binding IsShown}">
+                      <Grid ColumnDefinitions="112,*,106,80,64">
+                        <TextBlock Text="{Binding Voice}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                        <!-- #118: every note that counts as this voice, as chips; × removes one, the box adds one (Enter). -->
+                        <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip.Tip="{x:Static res:Strings.MappingNotesTip}">
+                          <TextBox DockPanel.Dock="Right" Classes="cell" Width="38" Text="{Binding NewNote}" PlaceholderText="+" FontFamily="Consolas" Margin="2,1" VerticalAlignment="Center"
+                                   ToolTip.Tip="{x:Static res:Strings.MappingAddNoteTip}" KeyDown="AddNoteOnEnter">
+                            <AutomationProperties.Name>
+                              <MultiBinding StringFormat="{}{0} {1} {2}">
+                                <Binding Source="{x:Static res:Strings.MappingColNotes}" />
+                                <Binding Path="Instrument" />
+                                <Binding Path="Zone" />
+                              </MultiBinding>
+                            </AutomationProperties.Name>
+                          </TextBox>
+                          <ItemsControl ItemsSource="{Binding NoteList}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:Int32">
+                                <Border Classes="noteChip">
+                                  <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <TextBlock Text="{Binding}" FontFamily="Consolas" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+                                    <Button Classes="chipRemove" Content="×" ToolTip.Tip="{x:Static res:Strings.MappingRemoveNoteTip}"
+                                            Command="{Binding $parent[ItemsControl].((vm:PadRowViewModel)DataContext).RemoveNoteCommand}" CommandParameter="{Binding}" />
+                                  </StackPanel>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </DockPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.MappingVelocityTip}">
+                          <TextBox Classes="cell" Width="42" Text="{Binding VelocityMin, UpdateSourceTrigger=LostFocus}" KeyDown="CommitOnEnter" />
+                          <TextBlock Text="–" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                          <TextBox Classes="cell" Width="42" Text="{Binding VelocityMax, UpdateSourceTrigger=LostFocus}" KeyDown="CommitOnEnter" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <ProgressBar Minimum="0" Maximum="127" Value="{Binding LastValue}" Width="50" Height="5" MinHeight="5" MinWidth="50"
+                                       Foreground="{DynamicResource PerfectBrush}" Background="Transparent" IsVisible="{Binding ShowLastHit}" />
+                          <TextBlock Text="{Binding LastVelocity}" FontSize="12" Foreground="{DynamicResource InkBrush}" IsVisible="{Binding ShowLastHit}" />
+                          <TextBlock Text="—" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding ShowNoHit}" />
+                          <TextBlock Text="{x:Static res:Strings.LearnWaiting}" FontSize="12" Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsLearning}" />
+                        </StackPanel>
+                        <Button Grid.Column="4" Classes="mock ghost small" BorderThickness="0" ToolTip.Tip="{x:Static vm:MappingViewModel.LearnTip}"
+                                Command="{Binding $parent[ItemsControl].((vm:MappingViewModel)DataContext).LearnRowCommand}" CommandParameter="{Binding}">
+                          <Panel>
+                            <TextBlock Text="{x:Static res:Strings.MappingLearn}" IsVisible="{Binding !IsLearning}" />
+                            <TextBlock Text="{x:Static res:Strings.LearnLearning}" Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsLearning}" />
+                          </Panel>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </DockPanel>
+      </ScrollViewer>
+
+      <!-- Latency (mockup 09, #28): optional play-along test left; measurement, compensation and fine-tune right. -->
+      <Grid IsVisible="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).IsLatencyTab}" ColumnDefinitions="*,16,380" VerticalAlignment="Top" DataContext="{Binding Latency}" x:DataType="vm:LatencyViewModel">
+        <Border Classes="card" Padding="20,18" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{x:Static res:Strings.LatencyWizardTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{x:Static res:Strings.LatencyStepCheck}" Classes="step" Classes.on="{Binding IsCheckStep}" />
+                <TextBlock Text="—" Foreground="{DynamicResource MutedBrush}" />
+                <TextBlock Text="{x:Static res:Strings.LatencyStepPlay}" Classes="step" Classes.on="{Binding IsPlayStep}" />
+                <TextBlock Text="—" Foreground="{DynamicResource MutedBrush}" />
+                <TextBlock Text="{x:Static res:Strings.LatencyStepApply}" Classes="step" Classes.on="{Binding IsApplyStep}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{x:Static res:Strings.LatencyHitHeading}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,10,0,0" />
+            <TextBlock Text="{Binding Instruction}" FontSize="13" Classes="status" TextWrapping="Wrap" />
+
+            <!-- Check sound: what is ready, then Start. -->
+            <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsCheckStep}" Margin="0,4,0,0">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CheckStatus}" FontSize="12" TextWrapping="Wrap" Classes="status" Classes.error="{Binding !IsReady}" />
+                <TextBlock Text="{Binding Devices}" FontSize="12" Classes="status" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="mock" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static res:Strings.LatencyRefreshTip}"
+                      AutomationProperties.Name="{x:Static res:Strings.LatencyRefreshTip}">
+                <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" />
+              </Button>
+              <Button Grid.Column="2" Classes="mock primary" Margin="6,0,0,0" Content="{x:Static res:Strings.LatencyStart}" Command="{Binding StartCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Circles}" Margin="0,8,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemWidth="70" ItemHeight="70" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ClickCircle">
+                  <Border Classes="click" Classes.countIn="{Binding IsCountIn}" Classes.hit="{Binding IsHit}" Classes.current="{Binding IsCurrent}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding Number}" FontWeight="SemiBold" HorizontalAlignment="Center" Classes="clickNumber" />
+                      <TextBlock Text="{Binding Caption}" FontSize="10" HorizontalAlignment="Center" Classes="status" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Offsets of the hits around the click, −60 … +60 ms; green = Normal's Perfect window. -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+              <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.LatencyPlotTitle}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Grid.Column="1" Text="{x:Static res:Strings.LatencyPlotHint}" FontSize="11" Classes="status" />
+            </Grid>
+            <StackPanel HorizontalAlignment="Center" Spacing="2">
+              <Canvas Width="390" Height="92" ClipToBounds="False">
+                <Border Canvas.Left="97.5" Canvas.Top="14" Width="195" Height="78" Background="{DynamicResource PerfectBrush}" Opacity="0.12" />
+                <Border Canvas.Left="194.5" Canvas.Top="14" Width="1" Height="78" Background="{DynamicResource MutedBrush}" />
+                <Border Canvas.Left="{Binding MeanLeft}" Canvas.Top="14" Width="2" Height="78" Background="{DynamicResource EarlyBrush}" IsVisible="{Binding HasMean}" />
+                <TextBlock Canvas.Left="{Binding MeanLeft}" Canvas.Top="0" Margin="6,0,0,0" Text="{Binding MeanLabel}" IsVisible="{Binding HasMean}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource EarlyBrush}" />
+                <ItemsControl ItemsSource="{Binding Dots}" Canvas.Top="14" Width="390" Height="78">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <Canvas />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.Styles>
+                    <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:PlotDot">
+                      <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                      <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlotDot">
+                      <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentBrush}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Canvas>
+              <Canvas Width="390" Height="16">
+                <TextBlock Canvas.Left="0" Text="−60" FontSize="11" Classes="status" />
+                <TextBlock Canvas.Left="85" Text="−30" FontSize="11" Classes="status" />
+                <TextBlock Canvas.Left="181" Text="{x:Static res:Strings.LatencyClick}" FontSize="11" Classes="status" />
+                <TextBlock Canvas.Left="281" Text="+30" FontSize="11" Classes="status" />
+                <TextBlock Canvas.Left="368" Text="+60" FontSize="11" Classes="status" />
+              </Canvas>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+              <Button Classes="mock" Content="{x:Static res:Strings.LatencyStop}" Command="{Binding StopTestCommand}" IsVisible="{Binding IsRunning}" />
+              <Button Classes="mock" Command="{Binding RestartCommand}" IsVisible="{Binding IsApplyStep}">
+                <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Classes="icon" Text="&#xE72C;" /><TextBlock Text="{x:Static res:Strings.LatencyRestart}" VerticalAlignment="Center" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2" Spacing="16">
+          <!-- Measurement of the test and the split into hardware and player (owner decision on #28). -->
+          <Border Classes="card" Padding="20,18">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Padding="0" Text="{Binding Source={x:Static res:Strings.LatencyMeasurement}, Converter={x:Static conv:TextCase.Upper}}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,4">
+                <TextBlock Text="{Binding MeanText}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Text="{Binding MeanHint}" FontSize="13" Classes="status" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Text="{x:Static res:Strings.LatencySpread}" FontSize="12" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Grid.Column="1" Text="{Binding SpreadText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Grid.Row="1" Text="{x:Static res:Strings.LatencyValidHits}" FontSize="12" Foreground="{DynamicResource InkBrush}" Margin="0,4,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ValidText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,4,0,0" />
+              </Grid>
+              <TextBlock Text="{Binding SplitText}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" Margin="0,8,0,0"
+                         IsVisible="{Binding SplitText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <Button Classes="mock primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                      Content="{x:Static res:Strings.LatencyApplyAll}" Command="{Binding ApplyAllCommand}" />
+              <TextBlock Text="{x:Static res:Strings.LatencyApplyHint}" FontSize="11" TextWrapping="Wrap" Classes="status" />
+            </StackPanel>
+          </Border>
+
+          <!-- What is compensated: reported output latency + the input's latency + fine-tune. -->
+          <Border Classes="card" Padding="20,18">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Padding="0" Text="{Binding Source={x:Static res:Strings.LatencyCompensation}, Converter={x:Static conv:TextCase.Upper}}" />
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
+                <TextBlock Text="{x:Static res:Strings.LatencyOutput}" FontSize="12" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding OutputLatencyText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Grid.Row="1" Text="{x:Static res:Strings.LatencyInput}" FontSize="12" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" Margin="0,6,0,0" />
+                <TextBox Grid.Row="1" Grid.Column="1" Classes="cell" Width="64" Margin="0,6,0,0" HorizontalContentAlignment="Right"
+                         Text="{Binding InputLatency, UpdateSourceTrigger=LostFocus}" PlaceholderText="3" KeyDown="CommitOnEnter"
+                         AutomationProperties.Name="{x:Static res:Strings.LatencyInput}" />
+              </Grid>
+              <TextBlock Text="{Binding InputLatencyHint}" FontSize="11" TextWrapping="Wrap" Classes="status" />
+              <TextBlock Text="{Binding TotalText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="20,18">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Padding="0" Text="{Binding Source={x:Static res:Strings.LatencyFineTune}, Converter={x:Static conv:TextCase.Upper}}" />
+              <TextBlock Text="{x:Static res:Strings.LatencyFineTuneHint}" FontSize="12" TextWrapping="Wrap" Classes="status" />
+              <Slider Minimum="-50" Maximum="50" Value="{Binding FineTuneMs}" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"
+                      AutomationProperties.Name="{x:Static res:Strings.LatencyFineTune}" />
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="−50 ms" FontSize="12" Classes="status" />
+                <TextBlock Grid.Column="1" Text="{Binding FineTuneText}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+                <TextBlock Grid.Column="2" Text="+50 ms" FontSize="12" Classes="status" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,4,0,0">
+                <Button Classes="mock" Content="−1" Command="{Binding NudgeCommand}" CommandParameter="-1" />
+                <Button Grid.Column="1" Classes="mock" Content="+1" Command="{Binding NudgeCommand}" CommandParameter="1" Margin="6,0,0,0" />
+                <Button Grid.Column="3" Classes="mock" Content="{x:Static res:Strings.LatencyReset}" Command="{Binding ResetFineTuneCommand}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- Appearance -->
+      <!-- Settings → Practice (#31): the difficulty of judging, shared with the play view. -->
+      <StackPanel IsVisible="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).IsPracticeTab}" Spacing="16" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top"
+                  DataContext="{Binding Difficulty}" x:DataType="vm:DifficultyViewModel">
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.PracticeDifficultyTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.PracticeDifficultyIntro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <Border Classes="seg" HorizontalAlignment="Left">
+              <ItemsControl ItemsSource="{Binding Options}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DifficultyOption">
+                    <Button Classes="segItem" Classes.segOn="{Binding IsSelected}" Content="{Binding Label}"
+                            Command="{Binding $parent[ItemsControl].((vm:DifficultyViewModel)DataContext).SelectCommand}" CommandParameter="{Binding Difficulty}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <TextBlock Text="{Binding WindowsText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <!-- The presets of docs/judging.md -->
+            <ItemsControl ItemsSource="{Binding Options}" Margin="0,4,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DifficultyOption">
+                  <Grid ColumnDefinitions="90,*" IsVisible="{Binding Windows, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="0,2">
+                    <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Windows}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Static res:Strings.PracticeCapNote}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="20,18" IsEnabled="{Binding IsCustom}">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.PracticeCustomTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <Grid ColumnDefinitions="180,120" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Text="{x:Static res:Strings.PracticePerfect}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+              <NumericUpDown Grid.Column="1" Value="{Binding CustomPerfectMs}" Minimum="5" Maximum="298" Increment="1" FormatString="0"
+                             AutomationProperties.Name="{x:Static res:Strings.PracticePerfect}" />
+              <TextBlock Grid.Row="1" Text="{x:Static res:Strings.PracticeHit}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+              <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding CustomHitMs}" Minimum="6" Maximum="299" Increment="1" FormatString="0"
+                             AutomationProperties.Name="{x:Static res:Strings.PracticeHit}" />
+              <TextBlock Grid.Row="2" Text="{x:Static res:Strings.PracticeMissed}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+              <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding CustomMissedBeyondMs}" Minimum="7" Maximum="300" Increment="1" FormatString="0"
+                             AutomationProperties.Name="{x:Static res:Strings.PracticeMissed}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Strictness by practice type (#47) -->
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.PracticeStrictnessTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.PracticeStrictnessIntro}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="120,Auto" RowDefinitions="Auto,Auto" RowSpacing="8">
+              <TextBlock Text="{x:Static res:Strings.PracticeSongs}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+              <Border Grid.Column="1" Classes="seg">
+                <UniformGrid Rows="1">
+                  <Button Classes="segItem" Classes.segOn="{Binding !IsSongStrict}" Content="{x:Static res:Strings.PlayLenient}"
+                          Command="{Binding SetSongStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Lenient}" />
+                  <Button Classes="segItem" Classes.segOn="{Binding IsSongStrict}" Content="{x:Static res:Strings.PlayStrict}"
+                          Command="{Binding SetSongStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Strict}" />
+                </UniformGrid>
+              </Border>
+              <TextBlock Grid.Row="1" Text="{x:Static res:Strings.PracticeTechniques}" VerticalAlignment="Center" Foreground="{DynamicResource InkBrush}" />
+              <Border Grid.Row="1" Grid.Column="1" Classes="seg">
+                <UniformGrid Rows="1">
+                  <Button Classes="segItem" Classes.segOn="{Binding !IsTechniqueStrict}" Content="{x:Static res:Strings.PlayLenient}"
+                          Command="{Binding SetTechniqueStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Lenient}" />
+                  <Button Classes="segItem" Classes.segOn="{Binding IsTechniqueStrict}" Content="{x:Static res:Strings.PlayStrict}"
+                          Command="{Binding SetTechniqueStrictnessCommand}" CommandParameter="{x:Static judging:Strictness.Strict}" />
+                </UniformGrid>
+              </Border>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Settings → Library: watch folders (#121) -->
+      <StackPanel IsVisible="{Binding IsLibraryTab}" Spacing="16" MaxWidth="720" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.SettingsWatchFolders}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsWatchHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding WatchFolders.Folders, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                      <TextBlock Text="▦" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding}" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                      <Button Grid.Column="2" Classes="mock ghost small" Content="{x:Static res:Strings.WatchRemove}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).WatchFolders.RemoveCommand, FallbackValue={x:Null}}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding WatchFolders.Status, FallbackValue=''}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="mock outline" Content="{x:Static res:Strings.WatchAddFolder}" Click="AddWatchFolder" />
+              <Button Classes="mock" Content="{x:Static res:Strings.WatchScanNow}" Command="{Binding WatchFolders.ScanCommand, FallbackValue={x:Null}}"
+                      IsEnabled="{Binding WatchFolders.HasFolders, FallbackValue=False}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- #88: backup and restore -->
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.BackupTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.BackupHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Backup.LastBackupText, FallbackValue=''}" FontSize="13" Foreground="{DynamicResource InkBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="mock primary" Content="{x:Static res:Strings.BackupNow}" Click="BackupNow" IsEnabled="{Binding !Backup.IsBusy, FallbackValue=False}" />
+              <Button Classes="mock outline" Content="{x:Static res:Strings.BackupRestore}" Click="RestoreBackup" IsEnabled="{Binding !Backup.IsBusy, FallbackValue=False}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Backup.Status, FallbackValue=''}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       IsVisible="{Binding Backup.Status, FallbackValue=False, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static res:Strings.BackupReminderLabel}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="BackupReminderBox" Value="{Binding Backup.ReminderDays, FallbackValue={x:Null}}" Minimum="0" Maximum="365" Increment="5"
+                             FormatString="0" Width="130" />
+              <TextBlock Text="{x:Static res:Strings.BackupReminderUnit}" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- #195: the MCP server installed with the app: the switch, and what to add to the assistant's configuration. -->
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.SettingsAssistant}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsAssistantHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <CheckBox x:Name="AssistantSwitch" IsChecked="{Binding AssistantEnabled}" Content="{x:Static res:Strings.SettingsAssistantEnable}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsAssistantSnippet}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Background="{DynamicResource SurfaceBrush}">
+              <SelectableTextBlock x:Name="AssistantSnippetText" Text="{x:Static vm:SettingsPageViewModel.AssistantSnippet}" FontFamily="Consolas" FontSize="12"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button x:Name="CopyAssistantSnippet" Classes="mock outline" Content="{x:Static res:Strings.SettingsAssistantCopy}" Click="CopyAssistantSnippetClick" />
+              <TextBlock x:Name="AssistantCopied" Text="{x:Static res:Strings.SettingsAssistantCopied}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                         VerticalAlignment="Center" IsVisible="False" />
+            </StackPanel>
+            <TextBlock Text="{x:Static res:Strings.SettingsAssistantMissing}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       IsVisible="{x:Static vm:SettingsPageViewModel.AssistantMissing}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel IsVisible="{Binding IsAppearanceTab}" Spacing="16" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.SettingsAppearance}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsTheme}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" />
+            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" MinWidth="200">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ThemeOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{x:Static res:Strings.SettingsThemeHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsFeedbackColours}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" />
+            <CheckBox IsChecked="{Binding ColourBlindFeedback}" Content="{x:Static res:Strings.SettingsColourBlind}" />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <TextBlock Text="{Binding Source={x:Static res:Strings.PlayPerfect}, StringFormat='● {0}'}" Foreground="{DynamicResource PerfectBrush}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Source={x:Static res:Strings.PlayEarly}, StringFormat='◀ {0}'}" Foreground="{DynamicResource EarlyBrush}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Source={x:Static res:Strings.PlayLate}, StringFormat='{}{0} ▶'}" Foreground="{DynamicResource LateBrush}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Source={x:Static res:Strings.PlayMissed}, StringFormat='● {0}'}" Foreground="{DynamicResource MissedBrush}" FontSize="12" FontWeight="SemiBold" />
+            </StackPanel>
+            <TextBlock Text="{x:Static res:Strings.SettingsColourBlindHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.SettingsNotation}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsSticking}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" />
+            <ComboBox ItemsSource="{Binding StickingOptions}" SelectedItem="{Binding SelectedSticking}" MinWidth="200">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:StickingOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{x:Static res:Strings.SettingsStickingHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="20,18">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.SettingsWindow}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+            <TextBlock Text="{x:Static res:Strings.SettingsWindowHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

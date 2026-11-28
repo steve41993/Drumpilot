@@ -1,0 +1,399 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             x:Class="Drumpilot.App.Views.StatisticsPageView"
+             x:DataType="vm:StatisticsPageViewModel">
+  <!-- Layout of docs/mockups/11-statistics.png (#60): KPIs, accuracy and timing over time, best clean tempo per item. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.kpiLabel">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.kpi">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="LineHeight" Value="34" /> <!-- #189: the streak's flame must not push its value below the others -->
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.change">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource MissedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.change.up">
+      <Setter Property="Foreground" Value="{DynamicResource PerfectBrush}" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.axis">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg">
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem">
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- #61: the practice calendar -->
+    <Style Selector="Border.day"><Setter Property="Background" Value="{DynamicResource Surface2Brush}" /></Style>
+    <Style Selector="Border.day.l1"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /><Setter Property="Opacity" Value="0.25" /></Style>
+    <Style Selector="Border.day.l2"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Border.day.l3"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /><Setter Property="Opacity" Value="0.7" /></Style>
+    <Style Selector="Border.day.l4"><Setter Property="Background" Value="{DynamicResource PerfectBrush}" /></Style>
+  </UserControl.Styles>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+        <ListBox Grid.Column="1" Classes="seg" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatsRange">
+              <TextBlock Text="{Binding Label}" FontSize="13" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ComboBox x:Name="ItemBox" Grid.Column="2" ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding SelectedItem}" MinWidth="180" VerticalAlignment="Center">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatsItemChoice">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+
+      <!-- KPIs -->
+      <UniformGrid Columns="5">
+        <Border Classes="card" Margin="0,0,12,0">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsPracticeTime}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Classes="kpi" Text="{Binding PracticeTime}" />
+            <TextBlock Classes="change" Classes.up="{Binding PracticeTimeUp}" Text="{Binding PracticeTimeChange}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <!-- #61: days in a row with practice -->
+        <Border Classes="card" Margin="0,0,12,0" ToolTip.Tip="{x:Static res:Strings.StatsStreakTip}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsStreak}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Classes="kpi"><Run Text="🔥 " /><Run Text="{Binding StreakText}" /></TextBlock>
+            <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" Text="{Binding StreakBest}" IsVisible="{Binding HasStreak}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,0,12,0" ToolTip.Tip="{x:Static res:Strings.StatsSessionsTip}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsSessions}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Classes="kpi" Text="{Binding Sessions}" />
+            <TextBlock Classes="change" Classes.up="{Binding SessionsUp}" Text="{Binding SessionsChange}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,0,12,0">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsAccuracy}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Classes="kpi" Text="{Binding Accuracy}" />
+            <TextBlock Classes="change" Classes.up="{Binding AccuracyUp}" Text="{Binding AccuracyChange}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsGoals}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Classes="kpi" Text="{Binding GoalsReached}" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" Text="{Binding GoalsDetail}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <Grid ColumnDefinitions="*,16,380">
+      <StackPanel Spacing="16">
+      <!-- Accuracy (left axis) and mean offset (right axis) per day, minutes practised as bars; as wide as the card (#154) -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.StatsChartTitle}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Ellipse Width="9" Height="9" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="axis" FontSize="12" Text="{x:Static res:Strings.StatsLegendAccuracy}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Rectangle Width="7" Height="7" Fill="{DynamicResource ChartOffsetBrush}" VerticalAlignment="Center" RenderTransform="rotate(45deg)" />
+                <TextBlock Classes="axis" FontSize="12" Text="{x:Static res:Strings.StatsLegendOffset}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasRuns}">
+                <Border Width="10" Height="10" CornerRadius="2,2,0,0" Background="{DynamicResource AccentBrush}" Opacity="0.35" VerticalAlignment="Center" />
+                <TextBlock Classes="axis" FontSize="12" Text="{Binding MinutesLegend}" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{x:Static res:Strings.StatsEmpty}" FontSize="13" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasRuns}" />
+          <Grid ColumnDefinitions="40,*,44" IsVisible="{Binding HasRuns}">
+            <Canvas Width="40" Height="200">
+              <TextBlock Canvas.Top="-6" Classes="axis" Text="{Binding AccuracyTopLabel}" />
+              <TextBlock Canvas.Top="84" Classes="axis" Text="{Binding AccuracyMidLabel}" />
+              <TextBlock Canvas.Top="174" Classes="axis" Text="{Binding AccuracyBottomLabel}" />
+            </Canvas>
+            <!-- #168: every item is placed by its container (Canvas.Left/Top on the ContentPresenter); the panels are as large as the plot -->
+            <Border x:Name="ChartHost" Grid.Column="1" Height="200">
+              <Canvas Width="{Binding ChartWidth}" Height="200" HorizontalAlignment="Left">
+                <Canvas.Styles>
+                  <Style Selector="ItemsControl.plot">
+                    <Setter Property="Width" Value="{Binding ChartWidth}" />
+                    <Setter Property="Height" Value="200" />
+                  </Style>
+                  <Style Selector="ItemsControl.bars > ContentPresenter" x:DataType="vm:ChartBar">
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                  </Style>
+                  <Style Selector="ItemsControl.points > ContentPresenter" x:DataType="vm:ChartPoint">
+                    <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                  </Style>
+                  <Style Selector="ItemsControl.dates > ContentPresenter" x:DataType="vm:ChartLabel">
+                    <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                    <Setter Property="Canvas.Top" Value="184" />
+                  </Style>
+                </Canvas.Styles>
+                <Border Canvas.Top="0" Width="{Binding ChartWidth}" Height="1" Background="{DynamicResource LineBrush}" />
+                <Border Canvas.Top="90" Width="{Binding ChartWidth}" Height="1" Background="{DynamicResource LineBrush}" />
+                <Border Canvas.Top="180" Width="{Binding ChartWidth}" Height="1" Background="{DynamicResource LineBrush}" />
+                <ItemsControl Classes="plot bars" ItemsSource="{Binding MinuteBars}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChartBar">
+                      <Panel Width="{Binding Width}" Height="180">
+                        <StackPanel VerticalAlignment="Bottom" Spacing="2">
+                          <TextBlock TextAlignment="Center" Classes="axis" FontSize="10" Text="{Binding Label}" IsHitTestVisible="False" />
+                          <Border Height="{Binding Height}" ToolTip.Tip="{Binding Tip}" Background="{DynamicResource AccentBrush}" Opacity="0.3" CornerRadius="2,2,0,0" />
+                        </StackPanel>
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Path Data="{Binding OffsetPath}" Stroke="{DynamicResource ChartOffsetBrush}" StrokeThickness="2" StrokeDashArray="4,3" StrokeJoin="Round" StrokeLineCap="Round" IsHitTestVisible="False" />
+                <Path Data="{Binding AccuracyPath}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.5" StrokeJoin="Round" StrokeLineCap="Round" IsHitTestVisible="False" />
+                <ItemsControl Classes="plot points" ItemsSource="{Binding OffsetPoints}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChartPoint">
+                      <Panel Width="10" Height="10" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                        <Rectangle Width="7.5" Height="7.5" Fill="{DynamicResource ChartOffsetBrush}" Stroke="{DynamicResource SurfaceBrush}" StrokeThickness="1"
+                                   RenderTransform="rotate(45deg)" />
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl Classes="plot points" ItemsSource="{Binding AccuracyPoints}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChartPoint">
+                      <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentBrush}" Stroke="{DynamicResource SurfaceBrush}" StrokeThickness="1.5" ToolTip.Tip="{Binding Tip}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl Classes="plot dates" ItemsSource="{Binding DateLabels}" IsHitTestVisible="False">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChartLabel">
+                      <TextBlock Width="60" TextAlignment="Center" Classes="axis" Text="{Binding Text}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Canvas>
+            </Border>
+            <Canvas Grid.Column="2" Width="44" Height="200">
+              <TextBlock Canvas.Left="6" Canvas.Top="-6" Classes="axis" Foreground="{DynamicResource ChartOffsetBrush}" Text="{Binding OffsetTopLabel}" />
+              <TextBlock Canvas.Left="6" Canvas.Top="84" Classes="axis" Foreground="{DynamicResource ChartOffsetBrush}" Text="0" />
+              <TextBlock Canvas.Left="6" Canvas.Top="174" Classes="axis" Foreground="{DynamicResource ChartOffsetBrush}" Text="{Binding OffsetBottomLabel}" />
+            </Canvas>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- One item: its best clean tempo over the period, the goal dashed -->
+      <Border Classes="card" IsVisible="{Binding ShowsTempoChart}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding TempoTitle}" />
+          <Grid ColumnDefinitions="40,*,44">
+            <Canvas Width="40" Height="190">
+              <TextBlock Canvas.Top="-6" Classes="axis" Text="{Binding TempoTopLabel}" />
+              <TextBlock Canvas.Top="174" Classes="axis" Text="{Binding TempoBottomLabel}" />
+            </Canvas>
+            <Canvas Grid.Column="1" Width="{Binding ChartWidth}" Height="190" HorizontalAlignment="Left">
+              <Border Canvas.Top="0" Width="{Binding ChartWidth}" Height="1" Background="{DynamicResource LineBrush}" />
+              <Border Canvas.Top="180" Width="{Binding ChartWidth}" Height="1" Background="{DynamicResource LineBrush}" />
+              <Border Canvas.Top="{Binding GoalY}" Width="{Binding ChartWidth}" Height="0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PerfectBrush}" IsVisible="{Binding HasGoalLine}" />
+              <TextBlock Canvas.Top="{Binding GoalY}" Canvas.Right="0" Margin="0,-15,0,0" Classes="axis" Foreground="{DynamicResource PerfectBrush}"
+                         Text="{x:Static res:Strings.StatsGoalLine}" IsVisible="{Binding HasGoalLine}" />
+              <Path Data="{Binding TempoPath}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.5" StrokeJoin="Round" />
+            </Canvas>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Best clean tempo per item -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.StatsTempoTitle}" />
+            <TextBlock Grid.Column="1" Classes="axis" FontSize="12" Text="{x:Static res:Strings.StatsTempoHint}" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Text="{x:Static res:Strings.StatsNoTempo}" FontSize="13" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasTempoRows}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,120,*,150" Margin="8,0" IsVisible="{Binding HasTempoRows}">
+            <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsColItem}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="1" Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsColType}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="2" Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsColTempo}, Converter={x:Static conv:TextCase.Upper}}" />
+            <TextBlock Grid.Column="3" Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.StatsColChange}, Converter={x:Static conv:TextCase.Upper}}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding TempoRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TempoRow">
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="8,8">
+                  <Grid ColumnDefinitions="*,120,*,150">
+                    <TextBlock Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <Border Grid.Column="1" Classes="badge" Classes.technique="{Binding IsTechnique}"><TextBlock Text="{Binding TypeText}" /></Border>
+                    <StackPanel Grid.Column="2" Spacing="3" Margin="0,0,16,0" VerticalAlignment="Center">
+                      <ProgressBar Classes="tempo" Minimum="0" Maximum="1" Value="{Binding Share}" Height="6" MinWidth="0" />
+                      <TextBlock Text="{Binding TempoText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Classes="change" Classes.up="{Binding IsUp}" Text="{Binding ChangeText}" FontSize="13" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      </StackPanel>
+      <!-- #61: goals, milestones, the practice calendar -->
+      <StackPanel Grid.Column="2" Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.StatsGoalsTitle}" />
+            <TextBlock Text="{x:Static res:Strings.StatsNoGoals}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                       IsVisible="{Binding !HasGoals}" />
+            <ItemsControl ItemsSource="{Binding Goals}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GoalRow">
+                  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Grid.RowSpan="3" Classes="mock ghost small" Content="✕" VerticalAlignment="Top"
+                              ToolTip.Tip="{x:Static res:Strings.StatsRemoveGoal}"
+                              Command="{Binding $parent[UserControl].((vm:StatisticsPageViewModel)DataContext).RemoveGoalCommand}" CommandParameter="{Binding}" />
+                      <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Classes="tempo" Minimum="0" Maximum="1" Value="{Binding Share}" Height="6" MinWidth="0" Margin="0,6,0,4" />
+                      <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="mock outline" HorizontalAlignment="Left">
+              <TextBlock><Run Text="＋ " /><Run Text="{x:Static res:Strings.StatsAddGoal}" /></TextBlock>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Spacing="8" Width="300">
+                    <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.GoalKindLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                    <ComboBox x:Name="GoalKindBox" ItemsSource="{Binding GoalKinds}" SelectedItem="{Binding NewGoalKind}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GoalKindChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <StackPanel Spacing="4" IsVisible="{Binding NewGoalNeedsItem}">
+                      <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.GoalItemLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <ComboBox x:Name="GoalItemBox" ItemsSource="{Binding GoalItems}" SelectedItem="{Binding NewGoalItem}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:StatsItemChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding NewGoalNeedsGroup}">
+                      <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.GoalGroupLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                      <ComboBox x:Name="GoalGroupBox" ItemsSource="{Binding Groups}" SelectedItem="{Binding NewGoalGroup}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:GroupChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <TextBlock Classes="kpiLabel" Text="{Binding Source={x:Static res:Strings.GoalTargetLabel}, Converter={x:Static conv:TextCase.Upper}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <NumericUpDown x:Name="GoalTargetBox" Value="{Binding NewGoalTarget}" Minimum="1" Maximum="2000" Increment="5" FormatString="0" Width="140" />
+                      <TextBlock Text="{Binding NewGoalUnit}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <Button Classes="mock primary" HorizontalAlignment="Right" Command="{Binding AddGoalCommand}" Content="{x:Static res:Strings.StatsAddGoal}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HasMilestones}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.StatsMilestonesTitle}" />
+            <ItemsControl ItemsSource="{Binding Milestones}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontSize="13" Foreground="{DynamicResource InkBrush}" TextWrapping="Wrap" Margin="0,3" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="cardTitle" Text="{x:Static res:Strings.StatsCalendarTitle}" />
+            <ItemsControl ItemsSource="{Binding Calendar}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="10" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CalendarDay">
+                  <Border Classes="day" Classes.l1="{Binding L1}"
+                          Classes.l2="{Binding L2}"
+                          Classes.l3="{Binding L3}"
+                          Classes.l4="{Binding L4}"
+                          Height="26" Margin="2" CornerRadius="4" ToolTip.Tip="{Binding Tip}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="axis" FontSize="12" Text="{x:Static res:Strings.StatsCalendarLess}" />
+              <Border Classes="day l1" Width="10" Height="10" CornerRadius="5" VerticalAlignment="Center" />
+              <Border Classes="day l3" Width="10" Height="10" CornerRadius="5" VerticalAlignment="Center" />
+              <Border Classes="day l4" Width="10" Height="10" CornerRadius="5" VerticalAlignment="Center" />
+              <TextBlock Classes="axis" FontSize="12" Text="{x:Static res:Strings.StatsCalendarMore}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

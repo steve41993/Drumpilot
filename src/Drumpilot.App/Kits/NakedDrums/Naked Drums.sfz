@@ -1,0 +1,251 @@
+// Drumpilot's built-in kit, made from Naked Drums by Wilkinson Audio (SFZ version by kinwie), CC BY 4.0.
+// Direct and overhead microphones mixed, a few round robins per velocity layer, tails shortened. See LICENSE.txt.
+<control> default_path=samples/
+
+<master> key=36
+<group> lovel=1 hivel=27 seq_length=3
+<region> seq_position=1 sample=kick-v1-1.flac
+<region> seq_position=2 sample=kick-v1-2.flac
+<region> seq_position=3 sample=kick-v1-3.flac
+<group> lovel=28 hivel=52 seq_length=3
+<region> seq_position=1 sample=kick-v2-1.flac
+<region> seq_position=2 sample=kick-v2-2.flac
+<region> seq_position=3 sample=kick-v2-3.flac
+<group> lovel=53 hivel=77 seq_length=3
+<region> seq_position=1 sample=kick-v3-1.flac
+<region> seq_position=2 sample=kick-v3-2.flac
+<region> seq_position=3 sample=kick-v3-3.flac
+<group> lovel=78 hivel=102 seq_length=3
+<region> seq_position=1 sample=kick-v4-1.flac
+<region> seq_position=2 sample=kick-v4-2.flac
+<region> seq_position=3 sample=kick-v4-3.flac
+<group> lovel=103 hivel=127 seq_length=3
+<region> seq_position=1 sample=kick-v5-1.flac
+<region> seq_position=2 sample=kick-v5-2.flac
+<region> seq_position=3 sample=kick-v5-3.flac
+
+<master> key=37
+<group> lovel=1 hivel=127 seq_length=3
+<region> seq_position=1 sample=sidestick-v1-1.flac
+<region> seq_position=2 sample=sidestick-v1-2.flac
+<region> seq_position=3 sample=sidestick-v1-3.flac
+
+<master> key=38
+<group> lovel=1 hivel=27 seq_length=3
+<region> seq_position=1 sample=snare-v1-1.flac
+<region> seq_position=2 sample=snare-v1-2.flac
+<region> seq_position=3 sample=snare-v1-3.flac
+<group> lovel=28 hivel=52 seq_length=3
+<region> seq_position=1 sample=snare-v2-1.flac
+<region> seq_position=2 sample=snare-v2-2.flac
+<region> seq_position=3 sample=snare-v2-3.flac
+<group> lovel=53 hivel=77 seq_length=3
+<region> seq_position=1 sample=snare-v3-1.flac
+<region> seq_position=2 sample=snare-v3-2.flac
+<region> seq_position=3 sample=snare-v3-3.flac
+<group> lovel=78 hivel=102 seq_length=3
+<region> seq_position=1 sample=snare-v4-1.flac
+<region> seq_position=2 sample=snare-v4-2.flac
+<region> seq_position=3 sample=snare-v4-3.flac
+<group> lovel=103 hivel=127 seq_length=3
+<region> seq_position=1 sample=snare-v5-1.flac
+<region> seq_position=2 sample=snare-v5-2.flac
+<region> seq_position=3 sample=snare-v5-3.flac
+
+<master> key=41
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=tom4-v1-1.flac
+<region> seq_position=2 sample=tom4-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=tom4-v2-1.flac
+<region> seq_position=2 sample=tom4-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=tom4-v3-1.flac
+<region> seq_position=2 sample=tom4-v3-2.flac
+
+<master> key=42
+<group> lovel=1 hivel=43 seq_length=3
+<region> seq_position=1 sample=hihat-closed-v1-1.flac
+<region> seq_position=2 sample=hihat-closed-v1-2.flac
+<region> seq_position=3 sample=hihat-closed-v1-3.flac
+<group> lovel=44 hivel=85 seq_length=3
+<region> seq_position=1 sample=hihat-closed-v2-1.flac
+<region> seq_position=2 sample=hihat-closed-v2-2.flac
+<region> seq_position=3 sample=hihat-closed-v2-3.flac
+<group> lovel=86 hivel=127 seq_length=3
+<region> seq_position=1 sample=hihat-closed-v3-1.flac
+<region> seq_position=2 sample=hihat-closed-v3-2.flac
+<region> seq_position=3 sample=hihat-closed-v3-3.flac
+
+<master> key=43
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=floortom-v1-1.flac
+<region> seq_position=2 sample=floortom-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=floortom-v2-1.flac
+<region> seq_position=2 sample=floortom-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=floortom-v3-1.flac
+<region> seq_position=2 sample=floortom-v3-2.flac
+
+<master> key=44
+<group> lovel=1 hivel=127 seq_length=3
+<region> seq_position=1 sample=hihat-pedal-v1-1.flac
+<region> seq_position=2 sample=hihat-pedal-v1-2.flac
+<region> seq_position=3 sample=hihat-pedal-v1-3.flac
+
+<master> key=46
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=hihat-open-v1-1.flac
+<region> seq_position=2 sample=hihat-open-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=hihat-open-v2-1.flac
+<region> seq_position=2 sample=hihat-open-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=hihat-open-v3-1.flac
+<region> seq_position=2 sample=hihat-open-v3-2.flac
+
+<master> key=47
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=tom3-v1-1.flac
+<region> seq_position=2 sample=tom3-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=tom3-v2-1.flac
+<region> seq_position=2 sample=tom3-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=tom3-v3-1.flac
+<region> seq_position=2 sample=tom3-v3-2.flac
+
+<master> key=48
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=tom2-v1-1.flac
+<region> seq_position=2 sample=tom2-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=tom2-v2-1.flac
+<region> seq_position=2 sample=tom2-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=tom2-v3-1.flac
+<region> seq_position=2 sample=tom2-v3-2.flac
+
+<master> key=49
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=crash1-v1-1.flac
+<region> seq_position=2 sample=crash1-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=crash1-v2-1.flac
+<region> seq_position=2 sample=crash1-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=crash1-v3-1.flac
+<region> seq_position=2 sample=crash1-v3-2.flac
+
+<master> key=50
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=tom1-v1-1.flac
+<region> seq_position=2 sample=tom1-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=tom1-v2-1.flac
+<region> seq_position=2 sample=tom1-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=tom1-v3-1.flac
+<region> seq_position=2 sample=tom1-v3-2.flac
+
+<master> key=51
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=ride-v1-1.flac
+<region> seq_position=2 sample=ride-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=ride-v2-1.flac
+<region> seq_position=2 sample=ride-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=ride-v3-1.flac
+<region> seq_position=2 sample=ride-v3-2.flac
+
+<master> key=52
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=china-v1-1.flac
+<region> seq_position=2 sample=china-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=china-v2-1.flac
+<region> seq_position=2 sample=china-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=china-v3-1.flac
+<region> seq_position=2 sample=china-v3-2.flac
+
+<master> key=53
+<group> lovel=1 hivel=127 seq_length=2
+<region> seq_position=1 sample=ride-bell-v1-1.flac
+<region> seq_position=2 sample=ride-bell-v1-2.flac
+
+<master> key=55
+<group> lovel=1 hivel=85 seq_length=2
+<region> seq_position=1 sample=splash-v1-1.flac
+<region> seq_position=2 sample=splash-v1-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=splash-v2-1.flac
+<region> seq_position=2 sample=splash-v2-2.flac
+
+<master> key=57
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=crash2-v1-1.flac
+<region> seq_position=2 sample=crash2-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=crash2-v2-1.flac
+<region> seq_position=2 sample=crash2-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=crash2-v3-1.flac
+<region> seq_position=2 sample=crash2-v3-2.flac
+
+<master> key=35
+<group> lovel=1 hivel=27 seq_length=3
+<region> seq_position=1 sample=kick-v1-1.flac
+<region> seq_position=2 sample=kick-v1-2.flac
+<region> seq_position=3 sample=kick-v1-3.flac
+<group> lovel=28 hivel=52 seq_length=3
+<region> seq_position=1 sample=kick-v2-1.flac
+<region> seq_position=2 sample=kick-v2-2.flac
+<region> seq_position=3 sample=kick-v2-3.flac
+<group> lovel=53 hivel=77 seq_length=3
+<region> seq_position=1 sample=kick-v3-1.flac
+<region> seq_position=2 sample=kick-v3-2.flac
+<region> seq_position=3 sample=kick-v3-3.flac
+<group> lovel=78 hivel=102 seq_length=3
+<region> seq_position=1 sample=kick-v4-1.flac
+<region> seq_position=2 sample=kick-v4-2.flac
+<region> seq_position=3 sample=kick-v4-3.flac
+<group> lovel=103 hivel=127 seq_length=3
+<region> seq_position=1 sample=kick-v5-1.flac
+<region> seq_position=2 sample=kick-v5-2.flac
+<region> seq_position=3 sample=kick-v5-3.flac
+
+<master> key=40
+<group> lovel=1 hivel=27 seq_length=3
+<region> seq_position=1 sample=snare-v1-1.flac
+<region> seq_position=2 sample=snare-v1-2.flac
+<region> seq_position=3 sample=snare-v1-3.flac
+<group> lovel=28 hivel=52 seq_length=3
+<region> seq_position=1 sample=snare-v2-1.flac
+<region> seq_position=2 sample=snare-v2-2.flac
+<region> seq_position=3 sample=snare-v2-3.flac
+<group> lovel=53 hivel=77 seq_length=3
+<region> seq_position=1 sample=snare-v3-1.flac
+<region> seq_position=2 sample=snare-v3-2.flac
+<region> seq_position=3 sample=snare-v3-3.flac
+<group> lovel=78 hivel=102 seq_length=3
+<region> seq_position=1 sample=snare-v4-1.flac
+<region> seq_position=2 sample=snare-v4-2.flac
+<region> seq_position=3 sample=snare-v4-3.flac
+<group> lovel=103 hivel=127 seq_length=3
+<region> seq_position=1 sample=snare-v5-1.flac
+<region> seq_position=2 sample=snare-v5-2.flac
+<region> seq_position=3 sample=snare-v5-3.flac
+
+<master> key=59
+<group> lovel=1 hivel=43 seq_length=2
+<region> seq_position=1 sample=ride-v1-1.flac
+<region> seq_position=2 sample=ride-v1-2.flac
+<group> lovel=44 hivel=85 seq_length=2
+<region> seq_position=1 sample=ride-v2-1.flac
+<region> seq_position=2 sample=ride-v2-2.flac
+<group> lovel=86 hivel=127 seq_length=2
+<region> seq_position=1 sample=ride-v3-1.flac
+<region> seq_position=2 sample=ride-v3-2.flac

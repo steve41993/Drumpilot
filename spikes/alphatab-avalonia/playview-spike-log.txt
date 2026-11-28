@@ -1,0 +1,6 @@
+load 100 bars: 423 ms
+first render 100 bars: 498 ms, partials 52
+full re-render 100 bars (what native note colouring per hit would cost): 214 ms
+bitmap conversion: 56 ms for 52 partials
+screenshot saved
+frames 677: mean 17,07 ms, median 16,66 ms, p99 33,32 ms, max 115,49 ms

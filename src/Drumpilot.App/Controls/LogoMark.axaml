@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Drumpilot.App.Controls.LogoMark">
+  <!-- #170: Drumpilot's logo, "Note on the beat" (docs/mockups/logo/logo-options.svg, mark B), as vectors in a 96 × 96 grid, so it
+       is sharp at any size. tools/IconMaker draws the same shapes into the Windows icon. -->
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="96" Height="96">
+      <Rectangle Width="96" Height="96" RadiusX="22" RadiusY="22" Fill="#5B9CF6" />
+      <Line StartPoint="16,62" EndPoint="80,62" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0.55" />
+      <Line StartPoint="48,20" EndPoint="48,80" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" />
+      <Line StartPoint="50,21" EndPoint="68,30" Stroke="White" StrokeThickness="7" StrokeLineCap="Round" />
+      <Ellipse Canvas.Left="25" Canvas.Top="52.5" Width="26" Height="19" Fill="White" RenderTransformOrigin="50%,50%">
+        <Ellipse.RenderTransform>
+          <RotateTransform Angle="-22" />
+        </Ellipse.RenderTransform>
+      </Ellipse>
+    </Canvas>
+  </Viewbox>
+</UserControl>

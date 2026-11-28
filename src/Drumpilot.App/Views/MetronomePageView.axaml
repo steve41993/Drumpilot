@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Drumpilot.App.ViewModels"
+             xmlns:res="using:Drumpilot.App.Resources"
+             xmlns:conv="using:Drumpilot.App.Converters"
+             x:Class="Drumpilot.App.Views.MetronomePageView"
+             x:DataType="vm:MetronomePageViewModel">
+  <!-- #148: the free-play metronome: tempo, metre, subdivision, accent, tap tempo, Space to start / stop; the beats light up. -->
+  <UserControl.Styles>
+    <Style Selector="Border.beat">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.beat.accent">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.beat.lit">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,18" />
+    <Border Classes="card" MaxWidth="560" HorizontalAlignment="Left" VerticalAlignment="Top">
+      <StackPanel Spacing="18">
+        <!-- the beats of the bar -->
+        <ItemsControl ItemsSource="{Binding Beats}" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MetronomeBeat">
+              <Border Classes="beat" Classes.accent="{Binding IsAccent}" Classes.lit="{Binding IsLit}" Margin="5">
+                <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid ColumnDefinitions="Auto,16,Auto,16,*" RowDefinitions="Auto,Auto">
+          <TextBlock Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeBpm}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="mock small" Content="−" Command="{Binding SlowerCommand}" />
+            <NumericUpDown Value="{Binding Bpm}" Minimum="20" Maximum="300" Increment="1" FormatString="0" Width="110" ShowButtonSpinner="False"
+                           FontSize="20" FontWeight="Bold" HorizontalContentAlignment="Center" AutomationProperties.Name="{x:Static res:Strings.MetronomeBpm}" />
+            <Button Classes="mock small" Content="+" Command="{Binding FasterCommand}" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeTimeSignature}, Converter={x:Static conv:TextCase.Upper}}" />
+          <StackPanel Grid.Column="2" Grid.Row="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <ComboBox ItemsSource="{Binding Numerators}" SelectedItem="{Binding Numerator}" Width="70" AutomationProperties.Name="{x:Static res:Strings.MetronomeTimeSignature}" />
+            <TextBlock Text="/" VerticalAlignment="Center" FontSize="18" Foreground="{DynamicResource InkBrush}" />
+            <ComboBox ItemsSource="{Binding Denominators}" SelectedItem="{Binding Denominator}" Width="70" />
+          </StackPanel>
+          <TextBlock Grid.Column="4" Classes="fieldLabel" Text="{Binding Source={x:Static res:Strings.MetronomeSubdivision}, Converter={x:Static conv:TextCase.Upper}}" />
+          <ComboBox Grid.Column="4" Grid.Row="1" ItemsSource="{Binding Subdivisions}" SelectedItem="{Binding SelectedSubdivision}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:Choice">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+
+        <CheckBox IsChecked="{Binding Accent}" Content="{x:Static res:Strings.MetronomeAccent}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="mock primary" Content="{Binding StartStopText}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding ToggleTip}" MinWidth="110" />
+          <Button Classes="mock" Content="{x:Static res:Strings.MetronomeTap}" Command="{Binding TapTempoCommand}" ToolTip.Tip="{Binding TapTip}" />
+        </StackPanel>
+        <TextBlock Text="{x:Static res:Strings.MetronomeHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+      </StackPanel>
+    </Border>
+  </DockPanel>
+</UserControl>

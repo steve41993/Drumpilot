@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>06 Technique courses</title>
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .content { display: grid; grid-template-columns: 260px 1fr 420px; gap: 16px; flex: 1; min-height: 0; }
+  .course { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .course.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .path { position: relative; display: flex; flex-direction: column; gap: 14px; padding-left: 8px; }
+  .path::before { content: ""; position: absolute; left: 29px; top: 20px; bottom: 20px; width: 3px; background: var(--line); }
+  .step { display: flex; gap: 14px; align-items: center; position: relative; }
+  .node { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; flex: none; z-index: 1; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); }
+  .node.done { background: var(--perfect); color: #fff; box-shadow: 0 0 0 2px var(--perfect); }
+  .node.cur { background: var(--accent); color: #fff; box-shadow: 0 0 0 5px rgba(91,156,246,.3); }
+  .node.lock { background: var(--surface-2); color: var(--muted); }
+  .step .info { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: grid; grid-template-columns: 1fr 160px; gap: 2px 14px; align-items: center; }
+  .step.cur .info { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .step.lock .info { opacity: .6; }
+  .preview { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px 0; background: #fff; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+</style>
+<script src="staff.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">●</span>Drumpilot</div>
+    <nav class="nav">
+      <a><span class="ico">▦</span>Library</a>
+      <a class="active"><span class="ico">↗</span>Courses</a>
+      <a><span class="ico">✎</span>Editor</a>
+      <a><span class="ico">▤</span>Statistics</a>
+      <a><span class="ico">⚙</span>Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="row between">
+      <h1>Courses</h1>
+      <div class="row"><span class="small muted">All exercises are also available in the Library</span><span class="btn">＋ New course</span></div>
+    </div>
+    <div class="content">
+      <div class="card col" style="gap:10px">
+        <h3>Courses</h3>
+        <div class="course on"><b>Hand Technique 1</b><div class="progress"><i style="width:37%"></i></div><span class="small muted">3 / 8 goals reached</span></div>
+        <div class="course"><b>Groove Basics</b><div class="progress"><i style="width:50%"></i></div><span class="small muted">5 / 10 goals reached</span></div>
+        <div class="course"><b>Fills & Toms</b><div class="progress"><i style="width:0%"></i></div><span class="small muted">0 / 6 · starts after Groove Basics</span></div>
+        <div class="course"><b>My Song Sections</b><div class="progress"><i style="width:20%"></i></div><span class="small muted">1 / 5 · own course</span></div>
+      </div>
+
+      <div class="card col">
+        <div class="row between"><h2>Hand Technique 1</h2><span class="small muted">Unlock: reach the BPM goal (pass rule)</span></div>
+        <div class="path">
+          <div class="step"><span class="node done">✓</span><div class="info"><b>Single Stroke Roll</b><div class="progress ok"><i style="width:100%"></i></div><span class="small muted">Goal 120 BPM · reached at 124</span><span class="small muted" style="text-align:right">96 %</span></div></div>
+          <div class="step"><span class="node done">✓</span><div class="info"><b>Single Stroke Four</b><div class="progress ok"><i style="width:100%"></i></div><span class="small muted">Goal 110 BPM · reached</span><span class="small muted" style="text-align:right">94 %</span></div></div>
+          <div class="step"><span class="node done">✓</span><div class="info"><b>Accent Patterns (8ths)</b><div class="progress ok"><i style="width:100%"></i></div><span class="small muted">Goal 100 BPM · reached</span><span class="small muted" style="text-align:right">92 %</span></div></div>
+          <div class="step cur"><span class="node cur">4</span><div class="info"><b>Double Stroke Roll</b><div class="progress"><i style="width:80%"></i></div><span class="small muted">Goal 120 BPM · best clean 96 BPM</span><span class="small" style="text-align:right;color:var(--accent-ink)">in progress</span></div></div>
+          <div class="step lock"><span class="node lock">🔒</span><div class="info"><b>Single Paradiddle</b><div class="progress"><i style="width:0%"></i></div><span class="small muted">Goal 110 BPM</span><span class="small" style="text-align:right;color:var(--accent-ink)">Unlock anyway</span></div></div>
+          <div class="step lock"><span class="node lock">🔒</span><div class="info"><b>Flam Accent</b><div class="progress"><i style="width:0%"></i></div><span class="small muted">Goal 90 BPM</span><span></span></div></div>
+          <div class="step lock"><span class="node lock">🔒</span><div class="info"><b>Ghost Note Control</b><div class="progress"><i style="width:0%"></i></div><span class="small muted">Goal 100 BPM · dynamics judged</span><span></span></div></div>
+        </div>
+      </div>
+
+      <div class="card col">
+        <div class="row between"><h2>Double Stroke Roll</h2><span class="badge tech">Technique</span></div>
+        <div class="preview" id="prev"></div>
+        <div class="field-row">
+          <div class="field"><label>BPM goal</label><span class="input">120</span></div>
+          <div class="field"><label>Start tempo</label><span class="input">70</span></div>
+          <div class="field"><label>Step</label><span class="input">+4 BPM</span></div>
+        </div>
+        <div class="field"><label>Pass rule</label><span class="input">≥ 90 % accuracy · 0 missed · 3 runs in a row</span></div>
+        <div class="field"><label>Strictness</label><div class="seg"><span>Lenient</span><span class="on">Strict</span></div></div>
+        <div class="field"><label>Best clean tempo over time</label>
+          <svg width="370" height="90" id="hist"></svg></div>
+        <span class="btn primary" style="justify-content:center">▶ Continue at 96 BPM</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="callout" style="left:500px;top:140px">1</div>
+<div class="callout" style="left:540px;top:370px">2</div>
+<div class="callout" style="left:1395px;top:290px">3</div>
+<div class="callout" style="left:1060px;top:140px">4</div>
+
+<div class="caption">
+  <b>06 · Technique courses</b>
+  <span><span class="n">1</span>Ordered path; done = BPM goal reached</span>
+  <span><span class="n">2</span>Locked exercises can be unlocked manually</span>
+  <span><span class="n">3</span>Goal, tempo trainer & pass rule per exercise</span>
+  <span><span class="n">4</span>Sticking shown in the notation</span>
+</div>
+<script>
+  const dbl = [];
+  const st = ['R', 'R', 'L', 'L'];
+  for (let k = 0; k < 16; k++) dbl.push({ t: k / 4, i: 'sn', d: 16, st: st[k % 4], a: k % 4 === 0 ? ['acc'] : [] });
+  document.getElementById('prev').innerHTML = drumSystem({ width: 380, top: 56, height: 132, clef: true, measures: [{ notes: dbl }] });
+  const h = document.getElementById('hist');
+  const vals = [70, 74, 74, 78, 82, 82, 86, 88, 92, 96];
+  const X = k => 20 + k * 37, Y = v => 80 - (v - 60) / 65 * 70;
+  let s = `<line x1="16" x2="360" y1="${Y(120)}" y2="${Y(120)}" stroke="#00B84A" stroke-dasharray="4 3"/><text x="360" y="${Y(120) - 4}" font-size="10" text-anchor="end" fill="#00B84A">goal 120</text>`;
+  s += `<polyline fill="none" stroke="#5b9cf6" stroke-width="2.4" points="${vals.map((v, k) => X(k) + ',' + Y(v)).join(' ')}"/>`;
+  vals.forEach((v, k) => s += `<circle cx="${X(k)}" cy="${Y(v)}" r="3" fill="#5b9cf6"/>`);
+  h.innerHTML = s;
+</script>
+</body>
+</html>

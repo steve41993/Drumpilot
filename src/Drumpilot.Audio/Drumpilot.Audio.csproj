@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- LibraryImport (#110) -->
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Asio" />
+    <PackageReference Include="NAudio.Core" />
+    <PackageReference Include="NAudio.Wasapi" />
+    <PackageReference Include="SoundTouch.Net" />
+    <PackageReference Include="System.Speech" />
+    <PackageReference Include="AlphaTab" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+    <!-- The kit layout knows the GM key of every note (#21). -->
+    <ProjectReference Include="..\Drumpilot.Notation\Drumpilot.Notation.csproj" />
+  </ItemGroup>
+  <Import Project="Stems/SpleeterModels.targets" />
+  <ItemGroup>
+    <!-- VST3 hosting (#110): built from native/vsthost with build.ps1 (VST 3 SDK, MIT); static C runtime. -->
+    <None Include="Native\vsthost.dll" CopyToOutputDirectory="PreserveNewest" Link="vsthost.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Drumpilot.Audio.Tests" />
+  </ItemGroup>
+</Project>

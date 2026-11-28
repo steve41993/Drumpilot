@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- PDFium interop (#73): source-generated P/Invoke. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AlphaTab" />
+    <PackageReference Include="AlphaSkia.Native.Windows" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
+    <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- DrumScoreBarRenderer subclasses alphaTab's internal standard-notation renderer (#93, ADR-0007).
+         Virtual members stay protected so they can be overridden. -->
+    <Publicize Include="AlphaTab" IncludeVirtualMembers="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Drumpilot.Notation.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Drumpilot.Core\Drumpilot.Core.csproj" />
+  </ItemGroup>
+</Project>

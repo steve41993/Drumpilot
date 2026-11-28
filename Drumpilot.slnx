@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Drumpilot.App/Drumpilot.App.csproj" />
+    <Project Path="src/Drumpilot.Audio/Drumpilot.Audio.csproj" />
+    <Project Path="src/Drumpilot.Core/Drumpilot.Core.csproj" />
+    <Project Path="src/Drumpilot.Data/Drumpilot.Data.csproj" />
+    <Project Path="src/Drumpilot.DevBridge/Drumpilot.DevBridge.csproj" />
+    <Project Path="src/Drumpilot.Mcp/Drumpilot.Mcp.csproj" />
+    <Project Path="src/Drumpilot.Midi/Drumpilot.Midi.csproj" />
+    <Project Path="src/Drumpilot.Notation/Drumpilot.Notation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Drumpilot.App.Tests/Drumpilot.App.Tests.csproj" />
+    <Project Path="tests/Drumpilot.Audio.Tests/Drumpilot.Audio.Tests.csproj" />
+    <Project Path="tests/Drumpilot.Core.Tests/Drumpilot.Core.Tests.csproj" />
+    <Project Path="tests/Drumpilot.Data.Tests/Drumpilot.Data.Tests.csproj" />
+    <Project Path="tests/Drumpilot.DevBridge.Tests/Drumpilot.DevBridge.Tests.csproj" />
+    <Project Path="tests/Drumpilot.Midi.Tests/Drumpilot.Midi.Tests.csproj" />
+    <Project Path="tests/Drumpilot.Notation.Tests/Drumpilot.Notation.Tests.csproj" />
+  </Folder>
+</Solution>

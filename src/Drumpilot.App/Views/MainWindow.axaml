@@ -1,0 +1,163 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Drumpilot.App.ViewModels"
+        xmlns:cmd="using:Drumpilot.App.Commands"
+        xmlns:res="using:Drumpilot.App.Resources"
+        xmlns:controls="using:Drumpilot.App.Controls"
+        x:Class="Drumpilot.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{x:Static res:Strings.AppTitle}"
+        Icon="/Assets/drumpilot.ico"
+        Width="1280" Height="800" MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}">
+  <Window.Styles>
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource NavSelectedInkBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ContentControl.page">
+      <Setter Property="Margin" Value="28,22" />
+    </Style>
+    <!-- #173: a narrow window gets the compact layout: the sidebar shows only its icons (the names are their tooltips), the pages
+         smaller margins. -->
+    <Style Selector="Border#Sidebar">
+      <Setter Property="Width" Value="220" />
+    </Style>
+    <Style Selector=":is(Window).compact Border#Sidebar">
+      <Setter Property="Width" Value="58" />
+      <Setter Property="Padding" Value="6,18" />
+    </Style>
+    <Style Selector=":is(Window).compact :is(Control).sidebarText">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Window).compact StackPanel.sidebarHead">
+      <Setter Property="Margin" Value="0,4,0,18" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Window).compact ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="0,9" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Window).compact ContentControl.page">
+      <Setter Property="Margin" Value="16,14" />
+    </Style>
+    <Style Selector="ContentControl.page.full">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+  </Window.Styles>
+
+  <Grid>
+    <Grid ColumnDefinitions="Auto,*">
+      <Border x:Name="Sidebar" IsVisible="{Binding !ShowPlayInWindow}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="12,18">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Classes="sidebarHead" Orientation="Horizontal" Spacing="8" Margin="10,4,10,18">
+            <controls:LogoMark Width="28" Height="28" />
+            <TextBlock Classes="sidebarText" Text="{x:Static res:Strings.AppTitle}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"
+                       Foreground="{DynamicResource InkBrush}" />
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Bottom" Classes="sidebarText" Text="F1  ·  ?" FontSize="11" Margin="12,0" Foreground="{DynamicResource MutedBrush}"
+                     ToolTip.Tip="{x:Static res:Strings.SidebarKeysTip}" />
+          <!-- #172: one list, so one selection; Help and About dock at its bottom, below Settings -->
+          <ListBox Classes="nav" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <DockPanel LastChildFill="False" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="vm:NavigationItem">
+                <Setter Property="DockPanel.Dock" Value="{Binding Dock}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavigationItem">
+                <StackPanel Orientation="Horizontal" Spacing="10" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                  <TextBlock Text="{Binding Icon}" Width="18" TextAlignment="Center" Opacity="0.8" />
+                  <TextBlock Classes="sidebarText" Text="{Binding Title}" />
+                  <!-- Files to review (#121) -->
+                  <Border Classes="sidebarText" IsVisible="{Binding Page.HasBadge}" Background="{DynamicResource AccentBrush}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Page.Badge}" FontSize="11" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <!-- The play view brings its own margins and fills the window (mockup 01). -->
+      <ContentControl Grid.Column="1" Classes="page" Classes.full="{Binding ShowPlayInWindow}" Content="{Binding CurrentPage}" />
+    </Grid>
+
+    <!-- Cheat sheet overlay (Shift+F1 / ?): shortcuts of the current view, read from the command registry. -->
+    <Border IsVisible="{Binding IsCheatSheetOpen}" Background="#99000000">
+      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource CardRadius}" Padding="24,20"
+              MinWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 4 24 0 #40000000">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{x:Static res:Strings.CheatSheetTitle}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+          <!-- The list flows into columns, so a view with many shortcuts (the editor) still fits the window. -->
+          <ItemsControl ItemsSource="{Binding CheatSheet}" MaxHeight="560">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Vertical" ItemWidth="380" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="cmd:AppCommand">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,3,28,3">
+                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource InkBrush}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                          BorderThickness="1,1,1,2" CornerRadius="4" Padding="8,2" Margin="24,0,0,0">
+                    <TextBlock Text="{Binding GestureText}" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource InkBrush}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{x:Static res:Strings.CheatSheetHint}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            <!-- #171: into the help -->
+            <Button Grid.Column="1" Classes="mock small" Content="{x:Static res:Strings.CheatSheetHelp}" Command="{Binding OpenHelpForCurrentViewCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Question overlay (unsaved changes, delete): Enter = primary, Esc = cancel. -->
+    <Border IsVisible="{Binding Dialog.IsOpen}" Background="#99000000">
+      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource CardRadius}" Padding="24,20"
+              Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 4 24 0 #40000000">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding Dialog.Request.Title, FallbackValue=''}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" />
+          <TextBlock Text="{Binding Dialog.Request.Message, FallbackValue=''}" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <!-- A message with a single answer (#143: a book that cannot be imported) has no cancel button; Esc still closes it. -->
+            <Button Classes="mock ghost" Content="{Binding Dialog.Request.Cancel, FallbackValue=''}"
+                    IsVisible="{Binding Dialog.Request.Cancel, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}"
+                    Command="{Binding Dialog.ChooseCommand}" CommandParameter="{x:Static vm:DialogChoice.Cancel}" />
+            <Button Classes="mock" Content="{Binding Dialog.Request.Secondary, FallbackValue=''}"
+                    IsVisible="{Binding Dialog.Request.Secondary, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}"
+                    Command="{Binding Dialog.ChooseCommand}" CommandParameter="{x:Static vm:DialogChoice.Secondary}" />
+            <Button Classes="mock primary" Content="{Binding Dialog.Request.Primary, FallbackValue=''}"
+                    Command="{Binding Dialog.ChooseCommand}" CommandParameter="{x:Static vm:DialogChoice.Primary}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
