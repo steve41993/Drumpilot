@@ -1,6 +1,7 @@
 using Drumpilot.Core.Judging;
 using Drumpilot.Core.Music;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Drumpilot.Data;
 
@@ -195,14 +196,48 @@ public sealed class HistoryRepository(string databasePath)
         };
         db.Runs.Add(stored);
         db.SaveChanges();
-        db.Hits.AddRange(run.Hits.Select(h => new RunHit
-        {
-            RunId = stored.Id, Rating = h.Rating, Reason = h.Reason, Tick = h.Tick, Bar = h.Bar, Expected = h.Expected, Played = h.Played,
-            Zone = h.Zone, MidiNote = h.MidiNote, Velocity = h.Velocity, HiHatOpen = h.HiHatOpen, TimeMs = h.TimeMs, OffsetMs = h.OffsetMs,
-        }));
-        db.SaveChanges();
+        InsertHits(db, stored.Id, run.Hits);
         transaction.Commit();
         return stored.Id;
+    }
+
+    // #227: the hits (a song has some 1700) through one prepared statement. EF tracked an entry per row through SaveChanges, megabytes
+    // that survived the collections meanwhile: their pauses stopped the audio thread while the kit's last cymbal still rang.
+    private static void InsertHits(DrumpilotDb db, int runId, IReadOnlyList<HitRecord> hits)
+    {
+        using var insert = db.Database.GetDbConnection().CreateCommand();
+        insert.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+        insert.CommandText = "INSERT INTO Hits (RunId, Rating, Reason, Tick, Bar, Expected, Played, Zone, MidiNote, Velocity, HiHatOpen, TimeMs, OffsetMs) " +
+            "VALUES ($run, $rating, $reason, $tick, $bar, $expected, $played, $zone, $midi, $velocity, $open, $time, $offset)";
+        System.Data.Common.DbParameter Parameter(string name)
+        {
+            var parameter = insert.CreateParameter();
+            parameter.ParameterName = name;
+            insert.Parameters.Add(parameter);
+            return parameter;
+        }
+        var (run, rating, reason, tick, bar, expected, played, zone, midi, velocity, open, time, offset) = (Parameter("$run"), Parameter("$rating"),
+            Parameter("$reason"), Parameter("$tick"), Parameter("$bar"), Parameter("$expected"), Parameter("$played"), Parameter("$zone"),
+            Parameter("$midi"), Parameter("$velocity"), Parameter("$open"), Parameter("$time"), Parameter("$offset"));
+        run.Value = runId;
+        insert.Prepare();
+        foreach (var h in hits)
+        {
+            // Enums as their names, as the model maps them (HasConversion<string>).
+            rating.Value = h.Rating.ToString();
+            reason.Value = h.Reason.ToString();
+            tick.Value = (object?)h.Tick ?? DBNull.Value;
+            bar.Value = (object?)h.Bar ?? DBNull.Value;
+            expected.Value = (object?)h.Expected?.ToString() ?? DBNull.Value;
+            played.Value = (object?)h.Played?.ToString() ?? DBNull.Value;
+            zone.Value = h.Zone.ToString();
+            midi.Value = (object?)h.MidiNote ?? DBNull.Value;
+            velocity.Value = (object?)h.Velocity ?? DBNull.Value;
+            open.Value = (object?)h.HiHatOpen ?? DBNull.Value;
+            time.Value = (object?)h.TimeMs ?? DBNull.Value;
+            offset.Value = (object?)h.OffsetMs ?? DBNull.Value;
+            insert.ExecuteNonQuery();
+        }
     }
 
     /// <summary>Per library item: runs, practice days, when it was last practised and the accuracy of that run and its difficulty (#149).</summary>

@@ -94,6 +94,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     {
         Audio = audio;
         Feedback = new LiveFeedbackViewModel(audio, midi, a => Avalonia.Threading.Dispatcher.UIThread.Post(a));
+        Feedback.BeforeReset = FlushSummary; // #227: "Reset score" while the summary waits for quiet
         Difficulty = difficulty;
         Feedback.Settings = difficulty.Settings;
         difficulty.Changed += () =>
@@ -1222,6 +1223,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     /// <param name="item">The library item it comes from; null for a song that is not stored (Perform grades are not kept).</param>
     public void Open(Song song, string title, LibraryItemType? type, PlayItem? item = null)
     {
+        FlushSummary(); // #227: the run just played is stored with its own item
         EndWait(summary: false);
         Audio.Stop();
         Summary = null;
@@ -1285,6 +1287,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     {
         if (Song is not { } song)
             return;
+        FlushSummary();
         if (IsWaiting)
         {
             EndWait(summary: true); // stopping a wait run shows what was played
@@ -1391,10 +1394,37 @@ public sealed partial class PlayPageViewModel : PageViewModel
         // #53: a run played from bar 1 to the end at one tempo is a run of the pass rule (a loop counts its rounds instead).
         if (!IsTechnique && !_abandoned && !_stoppedByUser && !_runPaused && loop is null && _runStartTick == 0 && !_runTempoChanged && Audio.Error is null)
             CountPass(Feedback.RunTally);
-        if (!_abandoned)
+        if (_abandoned)
+            return;
+        if (_stoppedByUser || Audio.Error is not null)
+        {
             ShowSummary(clock.Elapsed);
-        if (!_stoppedByUser && Audio.Error is null)
-            _startTick = loop?.FromTick ?? 0; // played to the end: the next Play starts over
+            return;
+        }
+        _startTick = loop?.FromTick ?? 0; // played to the end: the next Play starts over
+        // #227: the summary (storing the run, rendering its worst bars) makes much garbage; it waits until the kit's last cymbal has
+        // faded, so the collector's pauses of the audio thread are not heard. Whatever starts another run shows it first.
+        var played = clock.Elapsed; // the run lasted until the song ended, not until the summary
+        _pendingSummary = () => ShowSummary(played);
+        await Audio.WhenQuietAsync(QuietBeforeSummary, LongestWaitForSummary);
+        FlushSummary();
+    }
+
+    /// <summary>How long the output must have been quiet before the summary is made (#227).</summary>
+    internal static readonly TimeSpan QuietBeforeSummary = TimeSpan.FromMilliseconds(150);
+
+    /// <summary>The summary waits for quiet no longer than this (#227): the kit may go on ringing, or be played.</summary>
+    internal static readonly TimeSpan LongestWaitForSummary = TimeSpan.FromSeconds(2.5);
+
+    private Action? _pendingSummary;
+
+    // Shows the summary of a run that ended and waits for quiet (#227), now: before another run starts, the song changes or the score
+    // is reset, which would take its judgements.
+    private void FlushSummary()
+    {
+        var pending = _pendingSummary;
+        _pendingSummary = null;
+        pending?.Invoke();
     }
 
     /// <summary>
@@ -1476,6 +1506,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     [RelayCommand]
     private void Restart()
     {
+        FlushSummary();
         EndWait(summary: false);
         EndPause();
         if (Audio.IsPlaying)

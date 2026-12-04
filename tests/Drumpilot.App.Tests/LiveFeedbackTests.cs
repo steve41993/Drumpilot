@@ -231,6 +231,40 @@ public class LiveFeedbackTests
     }
 
     [Fact]
+    public void What_the_page_draws_is_kept_with_the_judgements() // #225
+    {
+        // The page draws from these at every hit, so they are kept up to date instead of copied from Notes each time.
+        void ShouldMatchNotes()
+        {
+            _feedback.HeadRatings.ShouldBe(_feedback.Notes.ToDictionary(n => n.Key, n => (int)n.Value.Rating), ignoreOrder: true);
+            _feedback.OffTimeNotes.ShouldBe(OffTimeHeads.Of(_feedback.Notes), ignoreOrder: true);
+        }
+        var snare = new NoteRef(0, new Note(960, DrumInstrument.Snare));
+        var kick = new NoteRef(0, new Note(1920, DrumInstrument.Kick));
+        Start();
+        _feedback.Hit(5, HiHat); // Perfect
+        _feedback.Hit(500 + 90, new MappedPad(DrumInstrument.Snare)); // too late for the hit window: missed, ▶
+        _feedback.Hit(1000 - 80, new MappedPad(DrumInstrument.Kick)); // too early: missed, ◀
+        _feedback.Hit(1100, new MappedPad(DrumInstrument.Ride)); // wrong
+        ShouldMatchNotes();
+        _feedback.OffTimeNotes.ShouldBe(new Dictionary<NoteRef, bool> { [snare] = false, [kick] = true }, ignoreOrder: true);
+        var cleared = _feedback.WrongHitsCleared;
+        _feedback.Hit(1150, new MappedPad(DrumInstrument.Ride));
+        _feedback.WrongHits.Count.ShouldBe(2);
+        _feedback.WrongHitsCleared.ShouldBe(cleared); // only added: the page places just the new one
+
+        Start(fromTick: 961); // played again from after the snare: the kick and the wrong hits go
+        ShouldMatchNotes();
+        _feedback.OffTimeNotes.Keys.ShouldBe([snare]);
+        _feedback.WrongHits.ShouldBeEmpty();
+        _feedback.WrongHitsCleared.ShouldNotBe(cleared);
+
+        _feedback.ResetCommand.Execute(null);
+        _feedback.HeadRatings.ShouldBeEmpty();
+        _feedback.OffTimeNotes.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Stopped_judging_ignores_hits()
     {
         _feedback.Hit(0, HiHat);

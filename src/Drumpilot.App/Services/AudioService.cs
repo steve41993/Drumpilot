@@ -422,6 +422,18 @@ public sealed partial class AudioService : ObservableObject, IDisposable
             Engine?.Transport.SetLoop(value ? range.From : null, value ? range.Until : null);
     }
 
+    /// <summary>
+    /// Waits until the output has been quiet for <paramref name="quietFor"/>, but no longer than <paramref name="atMost"/> (#227): work
+    /// that makes much garbage (the summary at the end of a run) starts once the last cymbal has faded, so the garbage collector's
+    /// pause of the audio thread falls into silence. Returns at once without an engine.
+    /// </summary>
+    public async Task WhenQuietAsync(TimeSpan quietFor, TimeSpan atMost)
+    {
+        var waited = Stopwatch.StartNew();
+        while (Engine is { } engine && engine.QuietFor < quietFor && waited.Elapsed < atMost)
+            await Task.Delay(20);
+    }
+
     /// <summary>Jumps while playing (e.g. to the previous bar); no count-in.</summary>
     public void Seek(long tick) => Engine?.Transport.SeekToTick(tick);
 

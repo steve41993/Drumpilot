@@ -68,6 +68,9 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
     private readonly AudioService? _audio;
     private readonly MidiService? _midi;
     private readonly Dictionary<NoteRef, Judgement> _notes = [];
+    // #225: what the page draws, kept with _notes as each judgement comes (the view used to copy all of them at every hit).
+    private readonly Dictionary<NoteRef, int> _heads = [];
+    private readonly Dictionary<NoteRef, bool> _offTime = [];
     private readonly List<WrongHit> _wrongHits = [];
     private readonly List<PlayedStroke> _strokes = [];
 
@@ -170,6 +173,48 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
 
     public IReadOnlyList<WrongHit> WrongHits => _wrongHits;
 
+    /// <summary>
+    /// #225: the rating of each judged note as the notation's layer index (<see cref="Notes"/>' ratings), kept up to date: the page
+    /// draws from this dictionary itself, without copying it at every hit.
+    /// </summary>
+    public IReadOnlyDictionary<NoteRef, int> HeadRatings => _heads;
+
+    /// <summary>#213, #225: the judged notes missed by a hit too far off (true = too early), kept up to date like <see cref="HeadRatings"/>.</summary>
+    public IReadOnlyDictionary<NoteRef, bool> OffTimeNotes => _offTime;
+
+    /// <summary>
+    /// #225: changes when wrong hits are taken away (a new run, a loop round, Reset); while it stays, <see cref="WrongHits"/> only grows,
+    /// so the page only places the new ones.
+    /// </summary>
+    public int WrongHitsCleared { get; private set; }
+
+    private void SetNote(NoteRef key, Judgement judgement)
+    {
+        _notes[key] = judgement;
+        _heads[key] = (int)judgement.Rating;
+        if (OffTimeHeads.IsOffTime(judgement) is { } early)
+            _offTime[key] = early;
+        else
+            _offTime.Remove(key);
+    }
+
+    private void RemoveNotes(Func<Judgement, bool> which)
+    {
+        foreach (var key in _notes.Where(n => which(n.Value)).Select(n => n.Key).ToList())
+        {
+            _notes.Remove(key);
+            _heads.Remove(key);
+            _offTime.Remove(key);
+            _ornaments.Remove(key);
+        }
+    }
+
+    private void RemoveWrongHits(Predicate<WrongHit> which)
+    {
+        if (_wrongHits.RemoveAll(which) > 0)
+            WrongHitsCleared++;
+    }
+
     /// <summary>The latest hits as played, oldest first (#162: the strength bars).</summary>
     public IReadOnlyList<PlayedStroke> Strokes => _strokes;
 
@@ -256,12 +301,8 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
         _startMs = tempoMap.ToSeconds(fromTick) * 1000;
         if (!resume)
         {
-            foreach (var key in _notes.Where(n => n.Value.Note?.Source is { } s && s.Tick >= fromTick).Select(n => n.Key).ToList())
-            {
-                _notes.Remove(key);
-                _ornaments.Remove(key);
-            }
-            _wrongHits.RemoveAll(w => w.Tick >= fromTick);
+            RemoveNotes(j => j.Note?.Source is { } s && s.Tick >= fromTick);
+            RemoveWrongHits(w => w.Tick >= fromTick);
             _strokes.RemoveAll(w => w.Tick >= fromTick);
         }
         _rounds.Clear();
@@ -315,7 +356,7 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
             _round++;
             if (loop.Rounds is not { } rounds || _round + 1 < rounds)
                 _engine?.Extend(Round(_round + 1), forgetBeforeMs: _nowMs - _loopMs); // the last round has no next one
-            _wrongHits.RemoveAll(w => w.Tick >= loop.FromTick && w.Tick < loop.UntilTick); // the new round marks its own
+            RemoveWrongHits(w => w.Tick >= loop.FromTick && w.Tick < loop.UntilTick); // the new round marks its own
             _strokes.RemoveAll(w => w.Tick >= loop.FromTick && w.Tick < loop.UntilTick);
             Version++;
             RoundStarted?.Invoke(_round);
@@ -358,9 +399,8 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
         _timeline = timeline;
         _tempoMap = timeline.TempoMap;
         _loop = null;
-        foreach (var key in _notes.Where(n => n.Value.Note?.Source is { } s && s.Tick >= fromTick && (untilTick is null || s.Tick < untilTick)).Select(n => n.Key).ToList())
-            _notes.Remove(key);
-        _wrongHits.RemoveAll(w => w.Tick >= fromTick && (untilTick is null || w.Tick < untilTick));
+        RemoveNotes(j => j.Note?.Source is { } s && s.Tick >= fromTick && (untilTick is null || s.Tick < untilTick));
+        RemoveWrongHits(w => w.Tick >= fromTick && (untilTick is null || w.Tick < untilTick));
         _strokes.RemoveAll(w => w.Tick >= fromTick && (untilTick is null || w.Tick < untilTick));
         _wait = new WaitJudge(ExpectedNote.From(timeline, timeline.TempoMap, fromTick, untilTick), Settings.Strictness);
         _active = true;
@@ -433,13 +473,20 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
         Add([_engine.Hit(hit)]);
     }
 
+    /// <summary>Runs before the score is reset (#227): the play view shows a summary that still waits for quiet first.</summary>
+    public Action? BeforeReset { get; set; }
+
     [RelayCommand]
     private void Reset()
     {
+        BeforeReset?.Invoke();
         _tally = new JudgingTally();
         _notes.Clear();
+        _heads.Clear();
+        _offTime.Clear();
         _ornaments.Clear();
         _wrongHits.Clear();
+        WrongHitsCleared++;
         _strokes.Clear();
         Streak = 0;
         Version++;
@@ -472,7 +519,7 @@ public sealed partial class LiveFeedbackViewModel : ObservableObject
             if (j is { Ornament: { } ornament, Note.Source: { } ornamented })
                 _ornaments[new NoteRef(ornamented.Measure.WrittenIndex, ornamented.Note)] = ornament;
             else if (j.IsNoteRating && j.Note?.Source is { } source)
-                _notes[new NoteRef(source.Measure.WrittenIndex, source.Note)] = j;
+                SetNote(new NoteRef(source.Measure.WrittenIndex, source.Note), j);
             else if (j.Rating == Rating.Wrong && j.Hit is { } hit && _tempoMap is not null)
                 _wrongHits.Add(new WrongHit(_tempoMap.ToTicks(InRound(hit.TimeMs) / 1000), hit.Instrument));
             if (_loop is not null)

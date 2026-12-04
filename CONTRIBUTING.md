@@ -15,17 +15,9 @@ Ideas are welcome as issues too. [docs/vision.md](docs/vision.md) and [docs/feat
 and what was decided against.
 
 ## Pull requests
-This GitHub repository is the public copy of each release. Development happens in a separate repository, so a pull request is
-read here and then applied there by hand. It shows up in the next release with your name in the commit.
+Pull requests are not accepted: only the maintainer can open them in this repository. It is the public copy of each release, and
+development happens in a separate repository. If you would like to change something, open an issue that describes it; a fix or
+idea from an issue goes into a later release.
 
-- **Talk first.** Open an issue before larger changes, so we can agree on the approach.
-- **Tests:** keep `dotnet test --solution Drumpilot.slnx` green, and add tests for what you change (xUnit v3, Shouldly).
-- **Style:** follow `.editorconfig` and the existing code (nullable on, warnings as errors).
-- **Docs:** update [docs/features.md](docs/features.md) and, for anything a player sees, the help in [docs/help/](docs/help/) in
-  the same change. Use English, short sentences and plain words.
-- **Dependencies:** no GPL or AGPL code, and no non-commercial licences for code, models or content
-  ([ADR-0006](docs/decisions/ADR-0006-license-policy.md)). Add a new dependency to the table in
-  [architecture.md](docs/architecture.md#dependencies) and to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), then run
-  `tools/licenses/Update-ThirdPartyLicenses.ps1` to collect its licence text into `licenses/`.
-
-By contributing you agree that your contribution is licensed under the [GNU General Public License, version 3 or later](LICENSE) (GPL-3.0-or-later).
+You are welcome to fork the code and change it for yourself under the [GNU General Public License, version 3 or later](LICENSE)
+(GPL-3.0-or-later).

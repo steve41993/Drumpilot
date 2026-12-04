@@ -55,9 +55,13 @@ public sealed partial class MidiSettingsViewModel : ObservableObject
     {
         _midi = midi;
         _post = post;
+        // #226: a moving pedal shows as one line anyway, so a controller's stream reaches the UI thread as its latest message only.
+        var controllers = new LatestOnUi<MidiMessage>?[128];
         midi.MessageReceived += message =>
         {
-            if (message.Kind is MidiMessageKind.NoteOn or MidiMessageKind.PolyAftertouch or MidiMessageKind.ControlChange)
+            if (message.Kind == MidiMessageKind.ControlChange)
+                (controllers[message.Note & 0x7F] ??= new LatestOnUi<MidiMessage>(post, m => Show(m))).Set(message);
+            else if (message.Kind is MidiMessageKind.NoteOn or MidiMessageKind.PolyAftertouch)
             {
                 var pedal = midi.Kit.Pedal; // where the pedal was at this message (the kit reads it after this event)
                 _post(() => Show(message, pedal));

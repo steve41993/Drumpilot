@@ -65,8 +65,19 @@ public sealed record MappingProfile(string Name, IReadOnlyList<PadMapping> Pads,
     /// <summary>A pedal value that plays a half-open hi-hat: the middle of the half-open band, or half way to the open threshold.</summary>
     public int HalfOpenValue => JudgesHalfOpen ? (HiHatOpenBelow + HiHatClosedFrom!.Value) / 2 : HiHatOpenBelow / 2;
 
-    /// <summary>The pad a note belongs to, or null (a linear search over about 30 short rows is fast enough per hit).</summary>
-    public PadMapping? Find(int note) => Pads.FirstOrDefault(p => p.Notes.Contains(note));
+    /// <summary>The pad a note belongs to, or null (a linear search over about 30 short rows is fast enough per hit; #226: and allocates
+    /// nothing, as it runs for every message of a roll).</summary>
+    public PadMapping? Find(int note)
+    {
+        for (var i = 0; i < Pads.Count; i++)
+        {
+            var notes = Pads[i].Notes;
+            for (var j = 0; j < notes.Count; j++)
+                if (notes[j] == note)
+                    return Pads[i];
+        }
+        return null;
+    }
 
     public MappedPad? Map(int note) => Find(note)?.Pad;
 

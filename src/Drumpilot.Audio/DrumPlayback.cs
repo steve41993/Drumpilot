@@ -198,7 +198,9 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
         var handled = -1;
         AlphaSynthAudioExporter? exporter = null;
         (AlphaSynthAudioExporter Exporter, int Version)? spare = null;
-        float[] pending = [];
+        // #225: one buffer for the rendered chunks, reused (a new array for every 20 ms chunk was most of the garbage while playing).
+        var pending = new float[2 * 4096];
+        var pendingLength = 0;
         var pendingOffset = 0;
         long silence = 0; // samples of silence to write before the exporter's audio
         long renderFrame = 0; // song frame of the next sample written
@@ -225,7 +227,7 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
             {
                 exporter = Start(loaded, loopStart);
                 renderFrame = loopStart;
-                pending = [];
+                pendingLength = 0;
                 pendingOffset = 0;
                 silence = 0;
                 return -1; // the rest of the input belongs to the previous round
@@ -246,7 +248,7 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
                 if (frame >= loopEnd)
                     loopStart = loopEnd = 0; // starting behind the loop: the transport does not loop either
                 exporter = null;
-                pending = [];
+                pendingLength = 0;
                 pendingOffset = 0;
                 renderFrame = frame;
                 var exportFrom = Math.Max(Math.Max(0, frame), Volatile.Read(ref _silentUntil));
@@ -274,9 +276,9 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
                     silence -= written;
                 continue;
             }
-            if (pendingOffset < pending.Length)
+            if (pendingOffset < pendingLength)
             {
-                var written = Write(pending.AsSpan(pendingOffset), loaded);
+                var written = Write(pending.AsSpan(pendingOffset, pendingLength - pendingOffset), loaded);
                 if (written > 0)
                     pendingOffset += written;
                 continue;
@@ -288,7 +290,14 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
                     exporter = null; // the end: silence from here
                 else
                 {
-                    pending = [.. chunk.Samples];
+                    // Copied by index: alphaTab's Float32Array has no span, and spreading it enumerates into a growing list.
+                    var samples = chunk.Samples;
+                    var length = (int)samples.Length;
+                    if (pending.Length < length)
+                        pending = new float[length];
+                    for (var i = 0; i < length; i++)
+                        pending[i] = (float)samples[i];
+                    pendingLength = length;
                     pendingOffset = 0;
                 }
                 continue;

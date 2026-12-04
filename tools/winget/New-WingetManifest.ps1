@@ -8,7 +8,7 @@
 # pull request from the owner's GitHub account (docs/workflow.md).
 param(
     [string]$Repository = 'steve41993/Drumpilot',
-    [string]$ManifestVersion = '1.10.0'
+    [string]$ManifestVersion = '1.28.0'
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent

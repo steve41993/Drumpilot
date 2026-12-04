@@ -9,6 +9,6 @@
     <Authors>Stefan Härer</Authors>
     <Product>Drumpilot</Product>
     <!-- #172: 0.1.x during this cycle, x = the milestone; raised in the milestone's completion PR. The SDK adds +<commit>. -->
-    <Version>0.1.15.1</Version>
+    <Version>0.1.15.2</Version>
   </PropertyGroup>
 </Project>

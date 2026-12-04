@@ -39,6 +39,7 @@ internal sealed class DevBridgeHost
     public static void Start(IClassicDesktopStyleApplicationLifetime desktop, Window window, MainWindowViewModel viewModel)
     {
         DevLog.Install();
+        DevAllocations.Install(); // #225: on the UI thread, to tell its allocations apart
         var host = new DevBridgeHost(desktop, window, viewModel);
         var server = new BridgeServer(host.HandleAsync);
         desktop.ShutdownRequested += (_, _) => _ = server.DisposeAsync().AsTask();
@@ -307,6 +308,28 @@ internal sealed class DevBridgeHost
                 AudioThreadAllocatedBytes = engine.Stats.AllocatedBytes,
                 engine.Stats.AllocatingBlocks,
                 Process = audio.Measured(),
+                Allocations = DevAllocations.Current?.TakeWindow(), // #225: by type, since the previous get_audio_state
+                // #226: every late or overrunning block since the play started, with the collections just before it.
+                Glitches = new
+                {
+                    Count = engine.Stats.Glitches,
+                    WithGc = engine.Stats.GlitchesWithGc,
+                    // Of the ones kept: those that cut into sound (a gap in silence is not heard).
+                    Audible = engine.Stats.RecentGlitches().Count(g => g.Audible),
+                    // By 15 s of the song: where in it the glitches come, and how many had a collection just before.
+                    BySongPart = engine.Stats.RecentGlitches().Where(g => !double.IsNaN(g.SongSeconds))
+                        .GroupBy(g => (int)Math.Floor(g.SongSeconds / 15) * 15).OrderBy(p => p.Key)
+                        .Select(p => new { From = p.Key, Count = p.Count(), WithGc = p.Count(g => g.Collections > 0), Audible = p.Count(g => g.Audible),
+                            MaxGapMs = Math.Round(p.Max(g => g.GapMs), 1), MaxRenderMs = Math.Round(p.Max(g => g.RenderMs), 1) }),
+                    Latest = engine.Stats.RecentGlitches().TakeLast(40).Select(g => new
+                    {
+                        Seconds = Math.Round(g.Seconds, 2),
+                        SongSeconds = double.IsNaN(g.SongSeconds) ? (double?)null : Math.Round(g.SongSeconds, 2),
+                        GapMs = Math.Round(g.GapMs, 2), RenderMs = Math.Round(g.RenderMs, 2),
+                        g.Gen0, g.Gen1, g.Gen2, GcPauseMs = Math.Round(g.GcPauseMs, 2),
+                        g.Audible,
+                    }),
+                },
             },
             Backing = audio.Backing is { } backing ? new { backing.OffsetMs, backing.Silent, backing.Factor, backing.Preparing, Seconds = Math.Round(backing.Duration.TotalSeconds, 3), SameSong = ReferenceEquals(audio.Song, audio.BackingSong),
                 backing.HasDrumless, DrumLevel = Math.Round(backing.DrumLevel, 3),

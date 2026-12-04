@@ -76,8 +76,8 @@ Package versions are managed centrally in `Directory.Packages.props`. Test files
 Issue numbers (#123) in the docs and in the code refer to the project's own tracker, where the work is planned.
 
 ## Contributing
-Bug reports and ideas are welcome as [GitHub issues](https://github.com/steve41993/Drumpilot/issues). See
-[CONTRIBUTING.md](CONTRIBUTING.md) before you send a pull request.
+Bug reports and ideas are welcome as [GitHub issues](https://github.com/steve41993/Drumpilot/issues); pull requests are not
+accepted. See [CONTRIBUTING.md](CONTRIBUTING.md) for what a good report contains.
 
 ## Support Drumpilot
 Drumpilot is free and made in spare time. If it helps your drumming, a donation keeps it going. Thank you!

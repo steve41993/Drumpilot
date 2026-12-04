@@ -18,7 +18,13 @@ public partial class PlayPageView : UserControl
 {
     private const double PageMargin = 40; // room above a system for accents and sticking
     private bool _attached;
+    // #226: the frame loop of the current attach. A detach and attach before the old loop's next frame would otherwise leave two
+    // loops running, each doing every frame's work again.
+    private int _frameLoop;
     private int _topRow;
+
+    /// <summary>Frames the play view has updated (the dev bridge reports them per second).</summary>
+    internal static long FrameCount;
     private int _lastPlayed = -1;
     private int _feedbackVersion = -1;
     private NoteRef? _tipNote;
@@ -83,7 +89,7 @@ public partial class PlayPageView : UserControl
         _topRow = 0;
         // Perform (#40): Space stops only while it is held; its release (anywhere in the window) cancels the hold.
         TopLevel.GetTopLevel(this)?.AddHandler(KeyUpEvent, OnKeyUp, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
-        RequestFrame();
+        RequestFrame(++_frameLoop);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -127,14 +133,15 @@ public partial class PlayPageView : UserControl
 
     private void BpmBoxLostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => (DataContext as PlayPageViewModel)?.CommitBpmText();
 
-    private void RequestFrame() => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => OnFrame());
+    private void RequestFrame(int loop) => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => OnFrame(loop));
 
-    private void OnFrame()
+    private void OnFrame(int loop)
     {
-        if (!_attached)
+        if (!_attached || loop != _frameLoop)
             return;
+        FrameCount++;
         Update();
-        RequestFrame();
+        RequestFrame(loop);
     }
 
     private void Update()
@@ -169,25 +176,43 @@ public partial class PlayPageView : UserControl
         _lastPlayed = position.PlayedIndex;
     }
 
+    // The wrong hits placed so far (#225): for the layout, after the clearing, and how many of the list (it only grows in between).
+    private List<GhostMark> _ghostMarks = [];
+    private (NotationLayout? Layout, int Cleared, int Placed) _ghostsPlaced;
+
     // Judged heads take the colour of their rating; wrong hits are grey heads at their time on their instrument's line (#29).
+    // #225: this runs at every hit, so it costs the same at the end of a long song as at its start: the heads are the feedback's own
+    // dictionaries, kept up to date as the judgements come, and only the wrong hits added since the last time are placed.
     private void ShowFeedback(PlayPageViewModel vm, NotationLayout layout, Timeline timeline, Song song)
     {
-        _feedbackVersion = vm.Feedback.Version;
-        Notation.FeedbackHeads = vm.Feedback.Notes.ToDictionary(n => n.Key, n => (int)n.Value.Rating);
-        Notation.OffTimeHeads = OffTimeHeads.Of(vm.Feedback.Notes); // #213: ◀ / ▶ on a note missed by a hit too far off
-        var kit = DrumKitLayout.Weinberg;
-        var marks = new List<GhostMark>();
-        foreach (var wrong in vm.Feedback.WrongHits)
+        var feedback = vm.Feedback;
+        _feedbackVersion = feedback.Version;
+        Notation.FeedbackHeads = feedback.HeadRatings;
+        Notation.OffTimeHeads = feedback.OffTimeNotes; // #213: ◀ / ▶ on a note missed by a hit too far off
+        var wrongHits = feedback.WrongHits;
+        if (!ReferenceEquals(_ghostsPlaced.Layout, layout) || _ghostsPlaced.Cleared != feedback.WrongHitsCleared || _ghostsPlaced.Placed > wrongHits.Count)
         {
-            if (NotationCursor.Locate(layout, timeline, song, wrong.Tick) is not { } at
-                || layout.Measures.FirstOrDefault(m => m.MeasureIndex == at.MeasureIndex) is not { HalfSpace: > 0 } measure)
-                continue;
-            // A pad the mapping does not know sits on the middle line.
-            var step = wrong.Instrument is { } instrument ? kit.Glyphs[kit.ArticulationIndex(new Note(0, instrument))].StaffLine : 4;
-            marks.Add(new GhostMark(at.X, measure.StaffY(step), measure.HalfSpace));
+            _ghostMarks = []; // a new list: the view places them again from the start (#226)
+            _ghostsPlaced = (layout, feedback.WrongHitsCleared, 0);
         }
-        Notation.GhostMarks = marks;
-        Notation.InvalidateVisual();
+        for (var i = _ghostsPlaced.Placed; i < wrongHits.Count; i++)
+        {
+            var wrong = wrongHits[i];
+            if (NotationCursor.Locate(layout, timeline, song, wrong.Tick) is not { } at || MeasureOf(layout, at.MeasureIndex) is not { HalfSpace: > 0 } measure)
+                continue;
+            _ghostMarks.Add(new GhostMark(at.X, measure.StaffY(StaffLineOf(wrong.Instrument)), measure.HalfSpace, measure.MeasureIndex));
+        }
+        _ghostsPlaced.Placed = wrongHits.Count;
+        Notation.GhostMarks = _ghostMarks;
+        Notation.FeedbackChanged(); // #226: redraws only the bars that changed
+    }
+
+    private static MeasureLayout? MeasureOf(NotationLayout layout, int measureIndex)
+    {
+        foreach (var m in layout.Measures)
+            if (m.MeasureIndex == measureIndex)
+                return m;
+        return null;
     }
 
     private (int Version, int Free, int Row, double ScrollX, bool Dark) _strengthShown = (-1, -1, -1, double.NaN, false);
@@ -225,7 +250,6 @@ public partial class PlayPageView : UserControl
         var left = vm.IsScrollMode
             ? until - StrengthLane.MaxLength - StrengthGap
             : Math.Min(rows.Right[row] + StrengthGap, Notation.Bounds.Width - StrengthLane.MaxLength - 2);
-        var kit = DrumKitLayout.Weinberg;
         var colours = Notation.FeedbackColors ?? FeedbackPalette.Current;
         var wrong = Application.Current?.FindResource(ActualThemeVariant, "WrongBrush") is ISolidColorBrush w ? w.Color : Colors.Gray;
         var bars = _strengthLines;
@@ -242,25 +266,28 @@ public partial class PlayPageView : UserControl
             for (var i = freeHits.Count - 1; i >= 0 && Falling(freeHits[i].At); i--) // newest first, as far as one still falls
             {
                 var hit = freeHits[i];
-                Show(first.StaffY(hit.Instrument is { } pad ? kit.Glyphs[kit.ArticulationIndex(new Note(0, pad))].StaffLine : 4), hit.Velocity, hit.At,
-                    hit.Instrument is null ? wrong : accent);
+                Show(first.StaffY(StaffLineOf(hit.Instrument)), hit.Velocity, hit.At, hit.Instrument is null ? wrong : accent);
             }
+        }
+        // #226: a stroke's place is found once (a roll keeps dozens falling, and this runs every frame).
+        if (!ReferenceEquals(_strokePlacesLayout, layout) || _strokePlaces.Count > MaxStrokePlaces)
+        {
+            _strokePlaces.Clear();
+            _strokePlacesLayout = layout;
         }
         for (var i = strokes.Count - 1; i >= 0 && Falling(strokes[i].At); i--)
         {
             var stroke = strokes[i];
-            if (NotationCursor.Locate(layout, timeline, song, stroke.Tick) is not { } at || at.X < from || at.X > until
-                || rows.RowOf.GetValueOrDefault(at.MeasureIndex, -1) != row || Array.Find(inRow, m => m.MeasureIndex == at.MeasureIndex) is not { HalfSpace: > 0 } measure)
+            if (!_strokePlaces.TryGetValue(stroke, out var place))
+                _strokePlaces[stroke] = place = StrokePlace(layout, timeline, song, rows, stroke);
+            if (place.Row != row || place.X < from || place.X > until)
                 continue;
-            // A pad the mapping does not know sits on the middle line, as its wrong-hit head does.
-            var step = stroke.Instrument is { } instrument ? kit.Glyphs[kit.ArticulationIndex(new Note(0, instrument))].StaffLine : 4;
-            var y = measure.StaffY(step);
             var colour = stroke.Rating switch
             {
                 Rating.Perfect or Rating.Early or Rating.Late when (int)stroke.Rating < colours.Count => colours[(int)stroke.Rating],
                 _ => wrong,
             };
-            Show(y, stroke.Velocity, stroke.At, colour);
+            Show(place.Y, stroke.Velocity, stroke.At, colour);
         }
         var shownBars = new List<StrengthBar>(bars.Count);
         foreach (var (_, bar) in bars.Values)
@@ -271,8 +298,36 @@ public partial class PlayPageView : UserControl
 
     private readonly Dictionary<double, (long At, StrengthBar Bar)> _strengthLines = [];
 
-    // The rows of a layout (#206, once per layout): each measure's row, the measures of each row and where each row ends.
-    private sealed record LayoutRows(Dictionary<int, int> RowOf, MeasureLayout[][] Measures, double[] Right);
+    // Where the strokes' bars sit (#226): row (−1: not on the page), x of the bar and y of the pad's staff line, for one layout.
+    private readonly Dictionary<PlayedStroke, (int Row, double X, double Y)> _strokePlaces = [];
+    private NotationLayout? _strokePlacesLayout;
+    private const int MaxStrokePlaces = 1024;
+
+    private static (int Row, double X, double Y) StrokePlace(NotationLayout layout, Timeline timeline, Song song, LayoutRows rows, PlayedStroke stroke) =>
+        NotationCursor.Locate(layout, timeline, song, stroke.Tick) is { } at && rows.RowOf.TryGetValue(at.MeasureIndex, out var row)
+            && MeasureOf(layout, at.MeasureIndex) is { HalfSpace: > 0 } measure
+            ? (row, at.X, measure.StaffY(StaffLineOf(stroke.Instrument)))
+            : (-1, 0, 0);
+
+    // The staff line of a pad's plain note (#226: once per instrument); a pad the mapping does not know sits on the middle line, as
+    // its wrong-hit head does.
+    private static readonly Dictionary<DrumInstrument, int> StaffLines = [];
+
+    private static int StaffLineOf(DrumInstrument? instrument)
+    {
+        if (instrument is not { } known)
+            return 4;
+        if (!StaffLines.TryGetValue(known, out var line))
+        {
+            var kit = DrumKitLayout.Weinberg;
+            StaffLines[known] = line = kit.Glyphs[kit.ArticulationIndex(new Note(0, known))].StaffLine;
+        }
+        return line;
+    }
+
+    // The rows of a layout (#206, once per layout): each measure's row, the measures of each row and where each row ends; #225: also
+    // where each row starts and ends on the page (with the margin), which the page flip needs at every frame.
+    private sealed record LayoutRows(Dictionary<int, int> RowOf, MeasureLayout[][] Measures, double[] Right, double[] Y, double[] Tops, double[] Bottoms);
 
     private (NotationLayout Layout, LayoutRows Rows)? _rows;
 
@@ -285,7 +340,8 @@ public partial class PlayPageView : UserControl
         var rowOf = new Dictionary<int, int>();
         foreach (var measure in layout.Measures)
             rowOf.TryAdd(measure.MeasureIndex, ys.IndexOf(measure.Bounds.Y)); // the first layout of a written measure, as before
-        var rows = new LayoutRows(rowOf, byRow, [.. byRow.Select(r => r.Max(m => m.Bounds.Right))]);
+        var rows = new LayoutRows(rowOf, byRow, [.. byRow.Select(r => r.Max(m => m.Bounds.Right))], [.. ys], [.. ys.Select(y => y - PageMargin)],
+            [.. byRow.Select(r => r.Max(m => m.Bounds.Y + m.Bounds.Height) + PageMargin)]);
         _rows = (layout, rows);
         return rows;
     }
@@ -401,29 +457,34 @@ public partial class PlayPageView : UserControl
         }
     }
 
-    // Page mode: the systems (rows of measures) and where the page starts; see PageFlip.
+    // Page mode: the systems (rows of measures) and where the page starts; see PageFlip. #225: this runs at every frame while playing,
+    // so the rows come from the layout's cache.
     private void FlipPage(NotationLayout layout, CursorPosition position)
     {
-        var rows = layout.Measures.Select(m => m.Bounds.Y).Distinct().Order().ToList();
-        if (rows.Count == 0 || layout.Measures.FirstOrDefault(m => m.MeasureIndex == position.MeasureIndex) is not { } measure)
+        var rows = RowsOf(layout);
+        if (rows.Y.Length == 0 || !rows.RowOf.TryGetValue(position.MeasureIndex, out var row))
             return;
-        var row = rows.IndexOf(measure.Bounds.Y);
-        var rowBottoms = rows.Select(y => layout.Measures.Where(m => m.Bounds.Y == y).Max(m => m.Bounds.Y + m.Bounds.Height) + PageMargin).ToList();
-        _topRow = Math.Clamp(_topRow, 0, rows.Count - 1);
-        var newTop = PageFlip.NextTop([.. rows.Select(y => y - PageMargin)], rowBottoms, PageScroll.Viewport.Height, _topRow, row, LoopRows(layout, rows));
-        if (newTop == _topRow && Math.Abs(PageScroll.Offset.Y - Math.Max(0, rows[_topRow] - PageMargin)) < 1)
+        _topRow = Math.Clamp(_topRow, 0, rows.Y.Length - 1);
+        var newTop = PageFlip.NextTop(rows.Tops, rows.Bottoms, PageScroll.Viewport.Height, _topRow, row, LoopRows(layout, rows.Y));
+        if (newTop == _topRow && Math.Abs(PageScroll.Offset.Y - Math.Max(0, rows.Tops[_topRow])) < 1)
             return;
         _topRow = newTop;
-        PageScroll.Offset = new Vector(0, Math.Max(0, rows[_topRow] - PageMargin));
+        PageScroll.Offset = new Vector(0, Math.Max(0, rows.Tops[_topRow]));
     }
 
-    // The first and last row of the loop that plays (its written bars), or null.
-    private (int First, int Last)? LoopRows(NotationLayout layout, List<double> rows)
+    private (NotationLayout Layout, LoopRange Loop, (int First, int Last)? Rows)? _loopRows;
+
+    // The first and last row of the loop that plays (its written bars), or null; once per loop and layout (#225).
+    private (int First, int Last)? LoopRows(NotationLayout layout, double[] rows)
     {
         if (_vm is not { IsPlaying: true, PlayingLoop: { } loop, Timeline: { } timeline })
             return null;
+        if (_loopRows is { } cached && ReferenceEquals(cached.Layout, layout) && ReferenceEquals(cached.Loop, loop))
+            return cached.Rows;
         var bars = timeline.Measures.Where(m => m.StartTick >= loop.FromTick && m.StartTick < loop.UntilTick).Select(m => m.WrittenIndex).ToHashSet();
-        var loopRows = layout.Measures.Where(m => bars.Contains(m.MeasureIndex)).Select(m => rows.IndexOf(m.Bounds.Y)).ToList();
-        return loopRows.Count == 0 ? null : (loopRows.Min(), loopRows.Max());
+        var loopRows = layout.Measures.Where(m => bars.Contains(m.MeasureIndex)).Select(m => Array.IndexOf(rows, m.Bounds.Y)).ToList();
+        var result = loopRows.Count == 0 ? ((int, int)?)null : (loopRows.Min(), loopRows.Max());
+        _loopRows = (layout, loop, result);
+        return result;
     }
 }

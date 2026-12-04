@@ -4,7 +4,7 @@
 
 ## The run summary
 
-When a run ends (or you stop it with hits), the summary shows:
+When a run ends (once its last notes have rung out, at most 2.5 s later), or you stop it with hits, the summary shows:
 
 - the **accuracy** and the counts of Perfect, Early, Late, Missed and Wrong;
 - your **mean offset** (do you rush or drag?) and its spread;

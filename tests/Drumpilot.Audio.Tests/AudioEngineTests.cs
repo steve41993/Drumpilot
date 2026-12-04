@@ -226,6 +226,31 @@ public class MixerTests
         slow.ResetStats();
         slow.MaxRenderMs.ShouldBe(0);
     }
+
+    [Fact]
+    public void Each_late_block_is_logged_with_the_collections_since_the_block_before() // #226
+    {
+        // A crackle is a block that came late or took too long; whether a GC ran just before tells whether its pause was the cause.
+        var engine = new AudioEngine(48000);
+        var buffer = new float[2 * 4800]; // 100 ms of audio: a generous budget, so only the delay below is late
+        engine.Read(buffer);
+        engine.Stats.Glitches.ShouldBe(0);
+
+        Thread.Sleep(200);
+        GC.Collect(); // a full collection between the two callbacks
+        engine.Read(buffer);
+        var glitch = engine.Stats.RecentGlitches().ShouldHaveSingleItem();
+        glitch.GapMs.ShouldBeGreaterThan(150);
+        glitch.Collections.ShouldBeGreaterThanOrEqualTo(1);
+        glitch.Gen2.ShouldBeGreaterThanOrEqualTo(1);
+        double.IsNaN(glitch.SongSeconds).ShouldBeTrue(); // stopped: no song position
+        engine.Stats.GlitchesWithGc.ShouldBe(1);
+
+        engine.Stats.Reset();
+        engine.Read(buffer);
+        engine.Stats.Glitches.ShouldBe(0);
+        engine.Stats.RecentGlitches().ShouldBeEmpty();
+    }
 }
 
 public class SoloTests

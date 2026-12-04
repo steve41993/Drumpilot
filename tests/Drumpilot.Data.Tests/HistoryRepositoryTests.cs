@@ -58,6 +58,19 @@ public sealed class HistoryRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void A_hit_is_stored_with_every_field()
+    {
+        // #227: the hits go through a prepared statement, not EF; enums are stored by name, as the model maps them.
+        var open = new HitRecord(Rating.Late, JudgementReason.None, 960.5, 2, DrumInstrument.HiHat, DrumInstrument.HiHat, Zone.Edge, 46, 87, true, 1234.5, 12.25);
+        var wrong = new HitRecord(Rating.Wrong, JudgementReason.WrongPad, 100, 0, null, DrumInstrument.Crash1, Zone.Default, 49, 120, null, 99, null);
+        History.Record(Run(null, Noon, TimeSpan.FromMinutes(1), open, wrong), Day);
+
+        var hits = History.Hits(History.Runs().Single().Id);
+        hits.Select(h => new HitRecord(h.Rating, h.Reason, h.Tick, h.Bar, h.Expected, h.Played, h.Zone, h.MidiNote, h.Velocity, h.HiHatOpen, h.TimeMs, h.OffsetMs))
+            .ShouldBe([open, wrong]);
+    }
+
+    [Fact]
     public void The_library_knows_when_an_item_was_last_practised()
     {
         var (a, b) = (Item(), Item());

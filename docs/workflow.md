@@ -81,11 +81,13 @@ The project board columns follow the state.
    files of the tag on github.com/steve41993/Drumpilot as one commit "Drumpilot 0.1.x" (author: the owner's GitHub noreply
    address), pushes the tag, and creates the GitHub release with the notes of the Gitea release and the installer. The public
    history is one commit per release: development and its history stay on Gitea. `-DryRun` only builds the commit in
-   `%TEMP%Drumpilot-github`, a repository of its own outside this one. Before it pushes, the script stops unless every commit there
+   `%TEMP%\Drumpilot-github`, a repository of its own outside this one. Before it pushes, the script stops unless every commit there
    is a release commit by the noreply address and no commit of the Gitea repository is in it. The Gitea repository itself is
    **never** pushed to GitHub, and no GitHub remote or push mirror is set up for it: `tools/git-hooks/pre-push` (copy it to
-   `.git/hooks/` in each clone) refuses any push to github.com. Afterwards the winget manifest is updated (#176).
-6. winget (#176): `tools/winget/New-WingetManifest.ps1` writes the manifest of the version (`steve41993.Drumpilot`: Inno Setup,
+   `.git/hooks/` in each clone) refuses any push to github.com. On GitHub, `main` is protected for everyone, admins
+   included (no force push, no deletion, linear history; direct pushes stay allowed for the release commits), and only
+   collaborators may open pull requests (`pull_request_creation_policy: collaborators_only`); issues are open to everyone. Afterwards the winget manifest is updated (#176).
+6. winget (#176): `tools/winget/New-WingetManifest.ps1` writes the manifest of the version (`steve41993.Drumpilot`, schema 1.28: Inno Setup,
    per user, the GitHub release asset and its SHA-256) to `artifacts/winget/manifests/…` and runs `winget validate`. The owner
    submits it as a pull request to microsoft/winget-pkgs (once per release; later `wingetcreate update` can do it).
 

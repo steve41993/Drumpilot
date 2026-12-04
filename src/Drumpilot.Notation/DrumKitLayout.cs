@@ -55,15 +55,13 @@ public sealed class DrumKitLayout
     /// <summary>Index of the articulation used for a note; falls back to the default zone, then to no technique.</summary>
     public int ArticulationIndex(CoreNote note)
     {
+        // The closest glyph: zone and technique, then without the zone, without the technique, without both (no array: #226).
         var technique = TechniqueOf(note);
-        foreach (var key in new[]
-                 {
-                     (note.Instrument, note.Zone, technique), (note.Instrument, Zone.Default, technique),
-                     (note.Instrument, note.Zone, DrumTechnique.None), (note.Instrument, Zone.Default, DrumTechnique.None),
-                 })
-            if (_index.TryGetValue(key, out var i))
-                return i;
-        return _index[(DrumInstrument.Other, Zone.Default, DrumTechnique.None)];
+        return _index.TryGetValue((note.Instrument, note.Zone, technique), out var i)
+            || _index.TryGetValue((note.Instrument, Zone.Default, technique), out i)
+            || _index.TryGetValue((note.Instrument, note.Zone, DrumTechnique.None), out i)
+            || _index.TryGetValue((note.Instrument, Zone.Default, DrumTechnique.None), out i)
+            ? i : _index[(DrumInstrument.Other, Zone.Default, DrumTechnique.None)];
     }
 
     // Above: with all stems up in one voice (#94), "Outside" would put the choke dot under the lowest note of the chord (the kick).

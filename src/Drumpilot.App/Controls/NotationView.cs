@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.Immutable;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Drumpilot.App.Services;
@@ -92,6 +93,49 @@ public sealed class NotationView : Control
             StartRender();
         };
         ActualThemeVariantChanged += (_, _) => ScheduleRender(); // light or dark notation (#105)
+        EffectiveViewportChanged += (_, e) => ViewportChanged(e.EffectiveViewport);
+        _symbolLayer = new SymbolLayer(this) { IsHitTestVisible = false };
+        VisualChildren.Add(_symbolLayer);
+    }
+
+    // #226: what is drawn over the page are visuals of their own, which the renderer keeps until they change: the symbols (made
+    // once per layout and part of the page) and, per bar, its judged heads, their timing marks and its wrong hits. A hit redraws only
+    // its bar. Drawing all judged heads and symbols at every hit made garbage that grew with the page (each head a bitmap reference
+    // with a finalizer; Avalonia shapes a FormattedText anew at every draw), and its collections were heard as crackles on a 128-sample
+    // buffer.
+    private readonly SymbolLayer _symbolLayer;
+    private readonly Dictionary<int, FeedbackPatch> _patches = [];
+    private Dictionary<int, List<NoteLayout>> _notesByMeasure = [];
+    private IReadOnlyList<GhostMark>? _ghostSource;
+    private int _ghostsAssigned;
+
+    private sealed class SymbolLayer(NotationView owner) : Control
+    {
+        public override void Render(DrawingContext context) => owner.DrawSymbols(context);
+    }
+
+    // The feedback of one written bar; drawn in the coordinates of the page (it is arranged over all of it).
+    private sealed class FeedbackPatch(NotationView owner, int measureIndex) : Control
+    {
+        public long Signature = long.MinValue;
+        public readonly List<GhostMark> Ghosts = [];
+
+        public override void Render(DrawingContext context) => owner.DrawPatch(context, measureIndex, this);
+    }
+
+    // #225: the symbols are drawn only where they can be seen: the part of the control in its scroll viewer and half as much again on
+    // every side, so that scrolling only redraws them once the view leaves that.
+    private Rect _drawn = Infinite;
+    private static readonly Rect Infinite = new(double.MinValue / 4, double.MinValue / 4, double.MaxValue / 2, double.MaxValue / 2);
+
+    private void ViewportChanged(Rect viewport)
+    {
+        if (viewport.Width <= 0 || viewport.Height <= 0)
+            return; // not in sight: keep what was drawn
+        if (_drawn.Contains(viewport))
+            return;
+        _drawn = viewport.Inflate(new Thickness(viewport.Width / 2, viewport.Height / 2));
+        _symbolLayer.InvalidateVisual();
     }
 
     public Song? Song
@@ -154,7 +198,7 @@ public sealed class NotationView : Control
         set => SetValue(FeedbackColorsProperty, value);
     }
 
-    /// <summary>Judged noteheads and the index of their <see cref="FeedbackColors"/> layer; call <see cref="Visual.InvalidateVisual"/> after a change.</summary>
+    /// <summary>Judged noteheads and the index of their <see cref="FeedbackColors"/> layer; call <see cref="FeedbackChanged"/> after a change.</summary>
     public IReadOnlyDictionary<NoteRef, int>? FeedbackHeads { get; set; }
 
     /// <summary>Judged heads by binding (#58: the worst bars of the run summary): sets <see cref="FeedbackHeads"/> and redraws.</summary>
@@ -210,7 +254,8 @@ public sealed class NotationView : Control
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>Wrong hits drawn as grey heads, in control coordinates (#29).</summary>
+    /// <summary>Wrong hits drawn as grey heads, in control coordinates (#29). The list may grow between two
+    /// <see cref="FeedbackChanged"/> calls; to start again, set a new list.</summary>
     public IReadOnlyList<GhostMark>? GhostMarks { get; set; }
 
     /// <summary>Raised with the written measure index when a measure is clicked.</summary>
@@ -236,12 +281,106 @@ public sealed class NotationView : Control
         if (change.Property == UsesFeedbackPaletteProperty)
             TakeFeedbackPalette();
         if (change.Property == OffTimeHeadsProperty)
-            InvalidateVisual();
+            FeedbackChanged();
         if (change.Property == JudgedHeadsProperty)
         {
             FeedbackHeads = JudgedHeads;
-            InvalidateVisual();
+            FeedbackChanged();
         }
+    }
+
+    /// <summary>
+    /// #226: <see cref="FeedbackHeads"/>, <see cref="OffTimeHeads"/> or <see cref="GhostMarks"/> changed: redraws the bars where
+    /// something did (each bar keeps a signature of what it shows).
+    /// </summary>
+    public void FeedbackChanged()
+    {
+        if (Layout is null)
+            return;
+        var ghosts = GhostMarks;
+        if (!ReferenceEquals(ghosts, _ghostSource) || ghosts is null || ghosts.Count < _ghostsAssigned)
+        {
+            foreach (var patch in _patches.Values)
+                if (patch.Ghosts.Count > 0)
+                {
+                    patch.Ghosts.Clear();
+                    patch.InvalidateVisual();
+                }
+            (_ghostSource, _ghostsAssigned) = (ghosts, 0);
+        }
+        for (; ghosts is not null && _ghostsAssigned < ghosts.Count; _ghostsAssigned++)
+        {
+            var ghost = ghosts[_ghostsAssigned];
+            var patch = PatchOf(ghost.MeasureIndex);
+            patch.Ghosts.Add(ghost);
+            patch.InvalidateVisual();
+        }
+        foreach (var (measure, notes) in _notesByMeasure)
+        {
+            _patches.TryGetValue(measure, out var patch);
+            var (signature, any) = Signature(notes);
+            if (patch is null)
+            {
+                if (!any)
+                    continue;
+                patch = PatchOf(measure);
+            }
+            if (patch.Signature != signature)
+            {
+                patch.Signature = signature;
+                patch.InvalidateVisual();
+            }
+        }
+    }
+
+    // What a bar's heads show: their layers and timing marks (in the order of the layout), and whether any is judged.
+    private (long Signature, bool Any) Signature(List<NoteLayout> notes)
+    {
+        var (heads, offTime) = (FeedbackHeads, OffTimeHeads);
+        var signature = 17L;
+        var any = false;
+        foreach (var n in notes)
+        {
+            var layer = heads is not null && heads.TryGetValue(n.Note, out var l) ? l + 1 : 0;
+            var off = offTime is not null && offTime.TryGetValue(n.Note, out var early) ? (early ? 1 : 2) : 0;
+            any |= layer != 0;
+            signature = unchecked(signature * 31 + layer * 3 + off);
+        }
+        return (signature, any);
+    }
+
+    private FeedbackPatch PatchOf(int measure)
+    {
+        if (_patches.TryGetValue(measure, out var patch))
+            return patch;
+        patch = new FeedbackPatch(this, measure) { IsHitTestVisible = false };
+        _patches[measure] = patch;
+        VisualChildren.Insert(0, patch); // under the symbols
+        InvalidateArrange();
+        return patch;
+    }
+
+    private void RemovePatches()
+    {
+        foreach (var patch in _patches.Values)
+            VisualChildren.Remove(patch);
+        _patches.Clear();
+        (_ghostSource, _ghostsAssigned) = (null, 0);
+    }
+
+    private void InvalidatePatches()
+    {
+        foreach (var patch in _patches.Values)
+            patch.InvalidateVisual();
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        // The layers lie over the whole page and draw in its coordinates.
+        foreach (var child in VisualChildren)
+            if (child is Avalonia.Layout.Layoutable layer)
+                layer.Arrange(new Rect(finalSize));
+        return finalSize;
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -252,6 +391,9 @@ public sealed class NotationView : Control
             _renderedWidth = width;
             ScheduleRender();
         }
+        foreach (var child in VisualChildren)
+            if (child is Avalonia.Layout.Layoutable layer)
+                layer.Measure(availableSize);
         // A horizontal strip is as wide as its bars (the parent scrolls it).
         return new Size(Mode == NotationLayoutMode.Horizontal ? Layout?.Width ?? width : width, Layout?.Height ?? 0);
     }
@@ -264,39 +406,70 @@ public sealed class NotationView : Control
         DrawHighlight(context);
         DrawLoop(context);
         DrawWarnings(context);
-        DrawFeedback(context);
         if (SelectedNote is { } selected
             && Layout?.Notes.FirstOrDefault(n => n.Note.MeasureIndex == selected.MeasureIndex && n.Note.Note == selected.Note) is { } head)
         {
             var r = new Rect(head.Head.X, head.Head.Y, head.Head.Width, head.Head.Height).Inflate(3);
             context.DrawRectangle(SelectionFill, SelectionPen, r, 4, 4);
         }
-        // Symbols alphaTab cannot draw or place as drum notation needs (accents, hi-hat o/+, sticking), positioned by the
-        // Notation layer (#92, #93).
-        foreach (var a in Layout?.Annotations ?? [])
+        // The judged heads (FeedbackPatch) and the symbols (SymbolLayer) are drawn by the layers over this.
+    }
+
+    // Symbols alphaTab cannot draw or place as drum notation needs (accents, hi-hat o/+, sticking), positioned by the Notation layer
+    // (#92, #93). #225: their texts and shapes are made once per layout and theme, not at every render; #226: on a layer of their own,
+    // which is drawn again only for a new layout or when the view moves far.
+    private void DrawSymbols(DrawingContext context)
+    {
+        foreach (var symbol in Symbols())
         {
-            if (a.Kind == AnnotationKind.Accent)
-            {
-                DrawAccent(context, a, Ink);
+            if (!_drawn.Intersects(symbol.Bounds))
                 continue;
-            }
-            var text = new FormattedText(a.Text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                a.Kind == AnnotationKind.Sticking ? StickingFace : SymbolFace, a.Size, Ink);
-            context.DrawText(text, new Point(a.X - text.Width / 2, a.Y - text.Height / 2));
+            if (symbol.Text is { } text)
+                context.DrawText(text, symbol.Bounds.TopLeft);
+            else if (symbol.Geometry is { } geometry)
+                context.DrawGeometry(null, symbol.Pen, geometry);
         }
     }
 
-    // Judged heads are copied from the layer of their colour over the page: same glyph and position, so the whole head is coloured
-    // (x, circled x, ghost); stems and staff lines inside the rectangle are identical in both renders (#29, spike #93).
-    private void DrawFeedback(DrawingContext context)
+    // A symbol over the tiles, ready to draw: a text at the top left of its bounds, or a shape with its pen.
+    private sealed record Symbol(Rect Bounds, FormattedText? Text, Geometry? Geometry, IPen? Pen);
+
+    private (NotationLayout? Layout, bool Dark, List<Symbol> Symbols) _symbols = (null, false, []);
+
+    private List<Symbol> Symbols()
     {
-        if (FeedbackHeads is { Count: > 0 } heads && Layout is { } layout)
-            foreach (var n in layout.Notes)
+        if (Layout is not { } layout)
+            return [];
+        if (ReferenceEquals(_symbols.Layout, layout) && _symbols.Dark == IsDark)
+            return _symbols.Symbols;
+        var ink = Ink;
+        var symbols = new List<Symbol>(layout.Annotations.Count);
+        foreach (var a in layout.Annotations)
+        {
+            if (a.Kind == AnnotationKind.Accent)
             {
-                if (!heads.TryGetValue(n.Note, out var layer) || layer < 0 || layer >= _layers.Count)
-                    continue;
+                var (geometry, pen) = Accent(a, ink);
+                symbols.Add(new Symbol(new Rect(a.X - a.Size, a.Y - a.Size, 2 * a.Size, 2 * a.Size), null, geometry, pen));
+                continue;
+            }
+            var text = new FormattedText(a.Text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                a.Kind == AnnotationKind.Sticking ? StickingFace : SymbolFace, a.Size, ink);
+            symbols.Add(new Symbol(new Rect(a.X - text.Width / 2, a.Y - text.Height / 2, text.Width, text.Height), text, null, null));
+        }
+        _symbols = (layout, IsDark, symbols);
+        return symbols;
+    }
+
+    // Judged heads are copied from the layer of their colour over the page: same glyph and position, so the whole head is coloured
+    // (x, circled x, ghost); stems and staff lines inside the rectangle are identical in both renders (#29, spike #93). #226: one bar.
+    private void DrawPatch(DrawingContext context, int measure, FeedbackPatch patch)
+    {
+        if (FeedbackHeads is { Count: > 0 } heads && _notesByMeasure.TryGetValue(measure, out var notes))
+            foreach (var n in notes)
+            {
                 var dest = new Rect(n.Head.X, n.Head.Y, n.Head.Width, n.Head.Height).Inflate(1.5);
-                if (_layers[layer].FirstOrDefault(t => t.Rect.Contains(dest.Center)) is not { Bitmap: not null } tile)
+                if (!heads.TryGetValue(n.Note, out var layer) || layer < 0 || layer >= _layers.Count
+                    || TileAt(_layers[layer], dest.Center) is not { Bitmap: not null } tile)
                     continue;
                 dest = dest.Intersect(tile.Rect);
                 var scale = tile.Bitmap.Size.Width / tile.Rect.Width;
@@ -309,21 +482,48 @@ public sealed class NotationView : Control
                 if (!UsesFeedbackPalette || FeedbackColors is not { Count: > LateLayer } colours)
                     continue;
                 if (layer is EarlyLayer or LateLayer)
-                    DrawTimingMarker(context, new Rect(n.Head.X, n.Head.Y, n.Head.Width, n.Head.Height), layer == EarlyLayer, colours[layer]);
+                    DrawTimingMarker(context, n, layer == EarlyLayer, colours[layer]);
                 else if (layer == MissedLayer && OffTimeHeads?.TryGetValue(n.Note, out var early) == true)
-                    DrawTimingMarker(context, new Rect(n.Head.X, n.Head.Y, n.Head.Width, n.Head.Height), early,
-                        colours[early ? EarlyLayer : LateLayer]);
+                    DrawTimingMarker(context, n, early, colours[early ? EarlyLayer : LateLayer]);
             }
-        foreach (var g in GhostMarks ?? [])
-            context.DrawEllipse(IsDark ? DarkGhost : LightGhost, null, new Point(g.X, g.Y), g.HalfSpace * 1.25, g.HalfSpace * 0.9);
+        var ghost = IsDark ? DarkGhost : LightGhost;
+        foreach (var g in patch.Ghosts)
+            context.DrawEllipse(ghost, null, new Point(g.X, g.Y), g.HalfSpace * 1.25, g.HalfSpace * 0.9);
+    }
+
+    private static (Rect Rect, Bitmap Bitmap)? TileAt(List<(Rect Rect, Bitmap Bitmap)> tiles, Point point)
+    {
+        foreach (var tile in tiles)
+            if (tile.Rect.Contains(point))
+                return tile;
+        return null;
     }
 
     private const int EarlyLayer = 1;
     private const int LateLayer = 2;
     private const int MissedLayer = 3;
 
+    // #225: the markers' shapes (per head and direction, for the layout) and brushes are made once, not at every render.
+    private readonly Dictionary<(NoteRef Note, bool Early), Geometry> _markers = [];
+    private NotationLayout? _markersLayout;
+    private readonly Dictionary<Color, IBrush> _markerBrushes = [];
+
     // A small filled triangle beside the head, pointing the way the hit was off (◀ early, ▶ late).
-    private static void DrawTimingMarker(DrawingContext context, Rect head, bool early, Color colour)
+    private void DrawTimingMarker(DrawingContext context, NoteLayout note, bool early, Color colour)
+    {
+        if (!ReferenceEquals(_markersLayout, Layout))
+        {
+            _markers.Clear();
+            _markersLayout = Layout;
+        }
+        if (!_markers.TryGetValue((note.Note, early), out var geometry))
+            _markers[(note.Note, early)] = geometry = TimingMarker(new Rect(note.Head.X, note.Head.Y, note.Head.Width, note.Head.Height), early);
+        if (!_markerBrushes.TryGetValue(colour, out var brush))
+            _markerBrushes[colour] = brush = new ImmutableSolidColorBrush(colour);
+        context.DrawGeometry(brush, null, geometry);
+    }
+
+    private static StreamGeometry TimingMarker(Rect head, bool early)
     {
         var h = Math.Clamp(head.Height * 1.05, 6, 14);
         var w = h * 0.75;
@@ -348,7 +548,7 @@ public sealed class NotationView : Control
             }
             g.EndFigure(true);
         }
-        context.DrawGeometry(new SolidColorBrush(colour), null, geometry);
+        return geometry;
     }
 
     /// <summary>The written measure at a point (with the room above and below its staff), or null.</summary>
@@ -428,11 +628,11 @@ public sealed class NotationView : Control
     }
 
     /// <summary>The accent "&gt;" as in engraving fonts: about 1.3 spaces wide and 0.8 high (Size = one staff space).</summary>
-    private static void DrawAccent(DrawingContext context, NotationAnnotation a, IBrush ink)
+    private static (Geometry Geometry, IPen Pen) Accent(NotationAnnotation a, IBrush ink)
     {
         double s = a.Size, w = 0.65 * s, h = 0.4 * s;
         var geometry = new PolylineGeometry([new Point(a.X - w, a.Y - h), new Point(a.X + w, a.Y), new Point(a.X - w, a.Y + h)], false);
-        context.DrawGeometry(null, new Pen(ink, 0.16 * s, lineJoin: PenLineJoin.Miter), geometry);
+        return (geometry, new ImmutablePen(ink.ToImmutable(), 0.16 * s, lineJoin: PenLineJoin.Miter));
     }
 
     private void ScheduleRender()
@@ -474,7 +674,7 @@ public sealed class NotationView : Control
                     return;
                 DisposeLayers();
                 _layers = t.Result.Select(partials => partials.Select(p => (Scale(p.Bounds, scaling), (Bitmap)ToBitmap(p))).ToList()).ToList();
-                InvalidateVisual();
+                InvalidatePatches();
             }, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
@@ -501,8 +701,15 @@ public sealed class NotationView : Control
             Notes = layout.Notes.Select(n => n with { Head = Scale(n.Head, scaling).ToLayoutRect(), StemEnd = n.StemEnd / scaling }).ToList(),
             Annotations = layout.Annotations.Select(a => a with { X = a.X / scaling, Y = a.Y / scaling, Size = a.Size / scaling }).ToList(),
         };
+        RemovePatches();
+        _notesByMeasure = Layout.Notes.GroupBy(n => n.Note.MeasureIndex).ToDictionary(g => g.Key, g => g.ToList());
+        if (FeedbackColors is { Count: > 0 })
+            foreach (var measure in _notesByMeasure.Keys)
+                PatchOf(measure); // made now, not at the first hit of each bar
+        FeedbackChanged();
         InvalidateMeasure();
         InvalidateVisual();
+        _symbolLayer.InvalidateVisual();
         LayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -519,8 +726,8 @@ public sealed class NotationView : Control
     }
 }
 
-/// <summary>A wrong hit on the page: a grey head at its time and instrument line (#29).</summary>
-public readonly record struct GhostMark(double X, double Y, double HalfSpace);
+/// <summary>A wrong hit on the page: a grey head at its time and instrument line (#29), in its written bar (#226: drawn with it).</summary>
+public readonly record struct GhostMark(double X, double Y, double HalfSpace, int MeasureIndex);
 
 internal static class RectExtensions
 {

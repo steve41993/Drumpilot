@@ -228,6 +228,18 @@ The custom Skia renderer fallback is not needed (ADR-0002).
   ASIO thread. Probing, checking or the test tone stop it (`EngineStopped`), and so do driver faults and driver resets. With the
   kit heard through Drumpilot, `AudioService` starts it again 0.4 s later with the saved output (#198; quick successive stops start
   it once; after five restarts in a row that each ended within 3 s it waits for the next play).
+  What runs at every hit or frame while playing must cost the same at the end of a long song as at its start (#225): the judged
+  heads are kept up to date by the feedback (not copied per hit), the notation draws its overlays only around its viewport, and the
+  synth feeders copy each rendered chunk into one reused buffer.
+  #226: the notation's overlays are retained visuals of their own (`SymbolLayer`, and one `FeedbackPatch` per bar under it): the
+  compositor keeps a visual's draw list until that visual is invalidated, so a hit re-records one bar, not the page. Avoid objects
+  with finalizers per render (each `DrawImage` / `DrawGlyphRun` holds a finalizable `Ref<T>`; `FormattedText.Draw` shapes again
+  every time): they keep young garbage alive into gen 1. Streams from the driver thread (the hi-hat pedal) reach the UI thread
+  through `LatestOnUi<T>`: one post at a time, with the latest value.
+  Heavy work that a song's end brings waits for silence (#227): `AudioEngine.QuietFor` is how long the output has stayed below
+  `QuietPeak` (≈ −48 dBFS); `PlayPageViewModel` builds the summary and stores the run only once it has been quiet for 150 ms (at
+  most 2.5 s, `AudioService.WhenQuietAsync`), and `FlushSummary` shows a waiting summary at once before a new run, another song
+  or a score reset. A GC pause in silence is not heard; `RenderStats` marks each glitch `Audible` or not.
   - `AudioClock`: callbacks are averaged in 5 ms bins, and a least-squares line over the last ≈ 5 s of bins is the QPC ↔ stream
     frame mapping. Tests cover 143 ppm drift and burst jitter. The mapping refers to the frame being *written*; add the output
     latency to get the moment it is heard.

@@ -56,6 +56,15 @@ public sealed class AudioEngine : ISampleProvider
         return Clock.QpcAt(state.AnchorStream + (songFrame - state.AnchorSong));
     }
 
+    /// <summary>Below this peak (about −48 dBFS) a block counts as quiet (#227): a gap in it is not heard.</summary>
+    public const float QuietPeak = 0.004f;
+
+    private long _lastAudible; // timestamp of the last block above QuietPeak; 0: none yet
+    private bool _wasLoud; // the previous block had sound (audio thread)
+
+    /// <summary>How long the output has been quiet (#227); <see cref="TimeSpan.MaxValue"/> if nothing was heard yet.</summary>
+    public TimeSpan QuietFor => Volatile.Read(ref _lastAudible) is var last && last == 0 ? TimeSpan.MaxValue : Stopwatch.GetElapsedTime(last);
+
     /// <summary>Sizes the buffers for the device's buffer size, so the callback does not allocate.</summary>
     public void Prepare(int framesPerBuffer)
     {
@@ -88,6 +97,15 @@ public sealed class AudioEngine : ISampleProvider
             Mixer.Render(stereo.Slice(2 * done, 2 * count), block);
             done += count;
         }
+        // #227: when the output was last audible, so heavy work (the run's summary) can wait until a pause would not be heard.
+        var peak = 0f;
+        foreach (var sample in stereo)
+            peak = Math.Max(peak, Math.Abs(sample));
+        var loud = peak > QuietPeak;
+        if (loud)
+            Volatile.Write(ref _lastAudible, began);
+        var audible = loud || _wasLoud; // a gap is heard if it cut into sound
+        _wasLoud = loud;
         if (channels == 2)
             stereo.CopyTo(buffer);
         else
@@ -96,7 +114,7 @@ public sealed class AudioEngine : ISampleProvider
         Buffers++;
         Interlocked.Exchange(ref _streamFrame, start + frames);
         Stats.Record(began, Stopwatch.GetTimestamp(), frames * Stopwatch.Frequency / SampleRate,
-            GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
+            GC.GetAllocatedBytesForCurrentThread() - allocatedBefore, state.Playing ? (double)state.SongFrameAt(start) / SampleRate : double.NaN, audible);
         return frames * channels;
     }
 }

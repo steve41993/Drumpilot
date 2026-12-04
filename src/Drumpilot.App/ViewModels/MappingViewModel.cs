@@ -172,14 +172,18 @@ public sealed partial class MappingViewModel : ObservableObject
                     row.UpdateShown();
             };
         midi.ProfileChanged += () => _ = ShowProfileAsync();
+        // #226: only the learn wizard reads the module's raw messages; the pedal's stream reaches the table as its latest position.
         midi.MessageReceived += message =>
         {
-            if (message.Kind is MidiMessageKind.NoteOn or MidiMessageKind.ControlChange)
+            if (_learner is not null && message.Kind is MidiMessageKind.NoteOn or MidiMessageKind.ControlChange)
                 post(() => _ = LearnAsync(message));
         };
+        var pedal = new LatestOnUi<KitEvent>(post, ShowLive);
         midi.KitEventReceived += e =>
         {
-            if (e.Kind is KitEventKind.Hit or KitEventKind.Pedal)
+            if (e.Kind == KitEventKind.Pedal)
+                pedal.Set(e);
+            else if (e.Kind == KitEventKind.Hit)
                 post(() => ShowLive(e));
         };
     }
