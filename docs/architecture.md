@@ -347,7 +347,7 @@ The custom Skia renderer fallback is not needed (ADR-0002).
   (`LibraryItems.BackingSpeed`, #139; null = 100 %). The play view sets it as
   `Song.PlayedTempo`, so `Timeline`, click, drums, band and judging follow the recording; the backing track itself plays linearly.
 - **Suggested pins (#180):** `AlignmentAnalysis.Suggest` (Audio) turns the recording's drums (`BackingTrack.Drums()`: the recording
-  less its drumless version) into an onset envelope (5 ms steps), finds the start candidates (the six best places for the first 32 bars with hits,
+  less its drumless version) into an onset envelope (5 ms steps), finds the start candidates (the six best places for the first 32 bars with hits and, #228, the six best for the whole song,
   anywhere in the recording), follows every bar's kick, snare and tom hits from each with a Viterbi path over the lags (±3 s, a cost per
   change of lag, so a bar caught on a neighbouring sixteenth does not pay) and keeps the path that fits best. Runs of equal lag are the steady stretches; the pins go
   to the first bar and both ends of every drift (the downbeat after the last steady bar, the bar after the first steady one),

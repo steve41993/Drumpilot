@@ -46,6 +46,41 @@ public sealed class PlaybackTests : IDisposable
         engine.Transport.IsPlaying.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(0.85)]
+    public async Task The_metronome_clicks_on_after_the_count_in(double tempo)
+    {
+        // Owner on 0.1.15.2: the count-in was heard, then no click. Only the metronome sounds here (drum playback off).
+        Store.Save(new AppSettings
+        {
+            Audio = new() { Driver = "Fake" }, Metronome = new() { Enabled = true, CountInBars = 1 }, DrumPlayback = new() { Enabled = false },
+        });
+        var audio = new AudioService(_output, Store);
+        audio.TempoFactor = tempo;
+        var play = audio.PlayAsync(SampleSongs.RockGrooveWithFill());
+        await Eventually.True(() => audio.IsPlaying, "playback did not start");
+        var engine = _output.Engine!;
+        var buffer = new float[2 * 128];
+        var peaks = new List<(double Tick, float Peak)>();
+        while (engine.Transport.Ticks < 2 * TimeSignature.FourFour.TicksPerMeasure)
+        {
+            var tick = engine.Transport.Ticks;
+            engine.Read(buffer);
+            peaks.Add((tick, buffer.Max(Math.Abs)));
+        }
+        audio.Stop();
+        await play;
+
+        peaks.Where(p => p.Tick < 0).Max(p => p.Peak).ShouldBeGreaterThan(0.01f, "the count-in was not heard");
+        for (var beat = 0; beat < 8; beat++) // every beat of the first two bars
+        {
+            var from = beat * Ticks.PerQuarter;
+            peaks.Where(p => p.Tick >= from - 10 && p.Tick < from + Ticks.PerQuarter / 2).Max(p => p.Peak)
+                .ShouldBeGreaterThan(0.01f, $"no click on beat {beat + 1} after the count-in");
+        }
+    }
+
     [Fact]
     public async Task Playback_waits_for_the_backing_track_at_a_new_tempo()
     {

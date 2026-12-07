@@ -115,25 +115,42 @@ public static class AlignmentAnalysis
         var withHits = Enumerable.Range(0, hits.Length).Where(b => hits[b].Length >= MinHits).ToList();
         if (withHits.Count == 0)
             return [];
-        // Where the song starts, searched over the whole recording (a song may start minutes into it): the places where its first
-        // bars with hits fit best at the notated tempo are the candidates; the one whose path through the whole song fits best is
-        // the start. The first bars alone can fit better somewhere else when the recording drifts early (#180, "Too Late": a
-        // later passage won by the first bars, but from there the song runs past the recording's end).
+        // Where the song starts, searched over the whole recording (a song may start minutes into it). Two kinds of candidates, each
+        // followed through the whole song; the path that fits best in total is the start:
+        // - the places where the first bars with hits fit best at the notated tempo. They alone can fit better somewhere else when
+        //   the recording drifts early (#180, "Too Late": a later passage won by the first bars, but from there the song runs past
+        //   the recording's end), so they are only candidates;
+        // - the places where the whole song fits best at the notated tempo (#228, "Spring"): a groove that repeats through the song
+        //   fits its first bars about as well in many places, and the best of them may all lie in one later passage, but only the
+        //   true start lines up every section in its order.
         var first = withHits.Take(StartBars).SelectMany(b => hits[b]).ToArray();
+        var all = withHits.SelectMany(b => hits[b]).ToArray();
         var audioSeconds = envelope.Length * step;
         var start = -first.Min();
         var steps = (int)Math.Round(audioSeconds / step);
-        var scores = Enumerable.Range(0, steps).Select(k => Score(envelope, step, first, start + k * step)).ToArray();
-        var apart = (int)Math.Round(1 / step);
         var candidates = new List<int>();
-        foreach (var k in Enumerable.Range(0, steps).OrderByDescending(k => scores[k]))
+        AddCandidates(Enumerable.Range(0, steps).Select(k => Score(envelope, step, first, start + k * step)).ToArray(), candidates, step, cancel);
+        AddCandidates(Enumerable.Range(0, steps).Select(k => Score(envelope, step, all, start + k * step)).ToArray(), candidates, step, cancel);
+        var paths = candidates.Select(k => Path(hits, withHits, envelope, step, start + k * step, audioSeconds, cancel)).ToList();
+        return paths.MaxBy(p => p.Total).Bars;
+    }
+
+    // The best StartCandidates places by a score (at least a second apart, and apart from those already chosen).
+    private static void AddCandidates(double[] scores, List<int> candidates, double step, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        var apart = (int)Math.Round(1 / step);
+        var added = 0;
+        foreach (var k in Enumerable.Range(0, scores.Length).OrderByDescending(k => scores[k]))
         {
             if (candidates.All(c => Math.Abs(c - k) > apart))
+            {
                 candidates.Add(k);
-            if (candidates.Count == StartCandidates)
+                added++;
+            }
+            if (added == StartCandidates)
                 break;
         }
-        return candidates.Select(k => Path(hits, withHits, envelope, step, start + k * step, audioSeconds, cancel)).MaxBy(p => p.Total).Bars;
     }
 
     // The lag of every bar, as the path through the possible lags (±3 s around the start) with the best fit in total, less a

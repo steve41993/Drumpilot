@@ -8,8 +8,8 @@ public sealed class AlignmentAnalysisTests
 {
     private const int Rate = 22050;
 
-    // 24 bars of a rock groove at 120 BPM (2 s a bar): kick on 1 and 3 (and the "and" of 3), snare on 2 and 4, fills now and then.
-    private static Song Groove()
+    // 24 bars (or `bars`) of a rock groove at 120 BPM (2 s a bar): kick on 1 and 3 (and the "and" of 3), snare on 2 and 4, fills now and then.
+    private static Song Groove(int bars = 24)
     {
         Measure Bar(int i) => new()
         {
@@ -21,7 +21,7 @@ public sealed class AlignmentAnalysisTests
                 .. i % 5 == 2 ? new[] { new Note(1680, DrumInstrument.Snare) } : [],
             ],
         };
-        return new Song { Metadata = new SongMetadata("Groove"), InitialTempoBpm = 120, Measures = [.. Enumerable.Range(0, 24).Select(Bar)] };
+        return new Song { Metadata = new SongMetadata("Groove"), InitialTempoBpm = 120, Measures = [.. Enumerable.Range(0, bars).Select(Bar)] };
     }
 
     // A recording of the song: a short burst at every drum hit, at the audio time `at` gives for the song time, over quiet noise.
@@ -111,6 +111,33 @@ public sealed class AlignmentAnalysisTests
         var aligned = BackingAlignment.Of(timeline, result.Pins);
         foreach (var note in timeline.Notes())
             aligned.AudioMsAt(note.Tick, timeline.TempoMap).ShouldBe(1000 * At(note.Seconds), 35, $"the hit at {note.Seconds} s");
+    }
+
+    [Fact]
+    public void A_buried_opening_does_not_move_the_start_into_the_groove_that_repeats()
+    {
+        // "Spring" (#228): in the recording's drums the first 16 bars are buried under other onsets (what is left of the band), and
+        // the groove repeats through the song. The first 32 bars alone fit best 16 bars later, where every bar is clear, and all
+        // their best places lie in that later passage; from there the song runs past the recording's end. Only the true start
+        // lines up the whole song.
+        var song = Groove(48);
+        var timeline = new Timeline(song);
+        var recording = Recording(timeline, t => 5 + t, 102);
+        var random = new Random(228);
+        for (var at = 5.0; at < 37; at += 0.05 + 0.1 * random.NextDouble()) // about ten onsets a second, off the beat
+        {
+            var start = (int)Math.Round(at * Rate);
+            for (var k = 0; k < Rate / 100; k++)
+            {
+                var value = (float)(0.8 * Math.Exp(-k / (Rate / 400.0)) * (random.NextDouble() - 0.5));
+                recording[2 * (start + k)] += value;
+                recording[2 * (start + k) + 1] += value;
+            }
+        }
+        var result = AlignmentAnalysis.Suggest(timeline, song, recording, Rate, cancel: TestContext.Current.CancellationToken);
+        result.Pins[0].Bar.ShouldBe(0);
+        result.Pins[0].AudioMs.ShouldBe(5000, 10, string.Join(" ", result.Pins));
+        result.Bars.Max(b => b.Bar).ShouldBe(47); // the whole song is in the recording
     }
 
     [Fact]
