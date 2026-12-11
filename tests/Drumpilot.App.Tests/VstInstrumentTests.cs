@@ -82,6 +82,36 @@ public sealed class VstInstrumentTests : IDisposable
     }
 
     [Fact]
+    public void With_the_plugins_own_map_the_song_plays_its_main_articulations_and_the_kit_is_read_by_drum()
+    {
+        // #230: the Superior Drummer 3 preset, for a kit set to the plug-in's default map.
+        var sd3 = MappingPresets.SuperiorDrummer3.Profile;
+        Note Of(DrumInstrument instrument, Zone zone = Zone.Default, Articulation articulation = Articulation.None) =>
+            new(0, instrument, zone, Dynamic.Normal, articulation);
+        var song = new[]
+        {
+            Of(DrumInstrument.Kick), Of(DrumInstrument.Snare), Of(DrumInstrument.Snare, Zone.Rim), Of(DrumInstrument.Snare, Zone.CrossStick),
+            Of(DrumInstrument.HiHat), Of(DrumInstrument.HiHat, articulation: Articulation.Open), Of(DrumInstrument.HiHatPedal),
+            Of(DrumInstrument.Tom1), Of(DrumInstrument.Tom2), Of(DrumInstrument.FloorTom), Of(DrumInstrument.Crash1),
+            Of(DrumInstrument.Ride), Of(DrumInstrument.Ride, Zone.Bell),
+        };
+        song.Select(n => AudioService.ModuleNote(n, sd3)).ShouldBe([36, 38, 40, 37, 42, 46, 44, 48, 47, 43, 49, 51, 53]);
+
+        // The kit's hits: articulations count as their drum, a trigger leaves open or closed to the pedal, chokes are not hits.
+        sd3.Map(82).ShouldBe(new MappedPad(DrumInstrument.Tom1)); // racktom 1 rimshot
+        sd3.Map(45).ShouldBe(new MappedPad(DrumInstrument.Tom2)); // racktom 3
+        sd3.Map(73).ShouldBe(new MappedPad(DrumInstrument.FloorTom)); // floortom 2 rimshot
+        sd3.Map(71).ShouldBe(new MappedPad(DrumInstrument.Snare, Zone.Rim)); // rim only
+        sd3.Map(86).ShouldBe(new MappedPad(DrumInstrument.Crash1)); // cymbal 1
+        sd3.Map(117).ShouldBe(new MappedPad(DrumInstrument.Ride, Zone.Bell));
+        sd3.Map(23).ShouldBe(new MappedPad(DrumInstrument.HiHatPedal)); // open pedal
+        var hiHat = sd3.Find(8).ShouldNotBeNull();
+        (hiHat.Pad.Instrument, hiHat.IsOpenNote(8), hiHat.IsOpenNote(16)).ShouldBe((DrumInstrument.HiHat, false, true));
+        foreach (var choke in new[] { 50, 54, 56, 58, 83, 94, 95, 106, 107, 118 })
+            sd3.Map(choke).ShouldBeNull($"mute hit {choke}");
+    }
+
+    [Fact]
     public void Installed_plugins_are_found_in_the_system_folder() =>
         Audio.VstPlugin.Installed().ShouldAllBe(p => p.EndsWith(".vst3", StringComparison.OrdinalIgnoreCase));
 

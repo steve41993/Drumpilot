@@ -27,7 +27,8 @@ later.
 - **Plug-in window** opens the plug-in's own window: choose its kit and sound there. Drumpilot keeps your choice when you close
   the window.
 - Keep the plug-in on **your module's MIDI map**, as when you play it on its own: your hits reach it unchanged (velocity, hi-hat
-  pedal, cymbal grabs), and the song's drums are sent on your module's notes from your mapping profile.
+  pedal, cymbal grabs), and the song's drums are sent on your module's notes from your mapping profile. If your kit is set to
+  Superior Drummer 3's default map, use its mapping preset: **Settings → MIDI & Mapping → … → New from preset → Superior Drummer 3**.
 - The mixer's **Drums** and **Kit** strips set the volume of what they play.
 - The same plug-in for the song and your kit runs **once** by default: then the Drums and Kit volumes are one, and moving either
   moves both. Tick **A second plug-in instance for your kit** for independent volumes (and a kit of its own in its window); the

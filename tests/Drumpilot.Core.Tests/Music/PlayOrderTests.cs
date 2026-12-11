@@ -36,6 +36,30 @@ public class PlayOrderTests
     }
 
     [Fact]
+    public void An_ending_marked_on_its_first_bar_reaches_to_the_repeat_end()
+    {
+        // #232, "Still Loving You": Guitar Pro marks only the first bar of an ending. |: 1 2 |1. 3 4 5 :|2. 6 | 7
+        Played(Bar with { RepeatStart = true }, Bar, Bar with { Volta = [1] }, Bar, Bar with { RepeatCount = 2 }, Bar with { Volta = [2] }, Bar)
+            .ShouldBe([1, 2, 3, 4, 5, 1, 2, 6, 7]);
+    }
+
+    [Fact]
+    public void A_repeat_whose_start_was_cut_off_goes_back_to_the_first_bar_and_plays_the_second_ending()
+    {
+        // #232: the import left out the drumless bars with the repeat start. 1 |1. 2 3 :|2. 4 | 5
+        Played(Bar, Bar with { Volta = [1] }, Bar with { RepeatCount = 2 }, Bar with { Volta = [2] }, Bar)
+            .ShouldBe([1, 2, 3, 1, 4, 5]);
+    }
+
+    [Fact]
+    public void A_last_ending_marked_on_one_bar_stays_one_bar()
+    {
+        // |: 1 |1. 2 :|2. 3 | 4 | 5 :| — no ending after the second repeat end: bars 4 and 5 are not part of ending 2.
+        Played(Bar with { RepeatStart = true }, Bar with { Volta = [1], RepeatCount = 2 }, Bar with { Volta = [2] }, Bar, Bar with { RepeatCount = 2 })
+            .ShouldBe([1, 2, 1, 3, 4, 5, 4, 5]);
+    }
+
+    [Fact]
     public void Ending_for_passes_one_and_two_then_three()
     {
         // |: 1 |1.2. 2 :|3. 3 |  (three passes)

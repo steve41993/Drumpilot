@@ -34,8 +34,8 @@ disconnected input stays closed, also at the next start, until you connect it ag
 Drumpilot needs to know which note is which drum. The **mapping profile** of the input lists, per drum, the notes your module sends
 and the velocity range of your soft and hard hits.
 
-- **New from preset** (in the **…** menu) starts from a preset for Roland, Alesis, Yamaha, EFNOTE or 2box modules. Check each pad
-  afterwards: the presets are not tested on every module.
+- **New from preset** (in the **…** menu) starts from a preset for Roland, Alesis, Yamaha, EFNOTE or 2box modules, or for a kit set
+  to Superior Drummer 3's default MIDI map. Check each pad afterwards: the presets are not tested on every module.
 - **Learn all pads** walks through every drum: hit each zone you want counted, softly and hard, then **Next**.
 - The **hi-hat** is open or closed by its pedal: the threshold sets where open begins.
 - Optional voices (crash 2, china, splash, more toms, cowbell, tambourine, clap) can be added from the **Voices** list.

@@ -10,7 +10,7 @@ public sealed record MappingPreset(string Modules, MappingProfile Profile)
 }
 
 /// <summary>
-/// Mapping presets for common drum modules (#76), on Drumpilot's voices like <see cref="MappingProfile.GeneralMidi"/>: rims and edges
+/// Mapping presets for common drum modules (#76) and a drum plug-in's default map (#230), on Drumpilot's voices like <see cref="MappingProfile.GeneralMidi"/>: rims and edges
 /// count as the pad, toms 3 and 4 as the floor tom, the first two crashes (and china, splash) as the crash, the hi-hat foot splash as the
 /// hi-hat foot; aux pads and choke notes are left out; a hi-hat's open notes count as open until the pedal sends. Choosing one stores
 /// an editable copy for the input. Each preset follows the maker's published note chart, named on it (#216); a module without one (the
@@ -166,6 +166,43 @@ public static class MappingPresets
             new(new(DrumInstrument.Ride, Zone.Bell), [71]),
         ]));
 
+    /// <summary>Source: Toontrack, Superior Drummer 3 "MIDI Mapping Layout" (printed from the plug-in: Help → Show MIDI Mapping
+    /// Layout), #230. For a kit set to the plug-in's default map, e.g. when it plays the kit as a VST3 instrument (#110). Every
+    /// articulation counts as its drum (off-centre, edge, roll, flam and muted hits as the snare; rimshot and rim only as the tom);
+    /// racktom 3 is tom 2 as in General MIDI, both floor toms the floor tom, cymbals 1–5 the crash; mute hits (chokes), the brush swirls
+    /// and brush triggers are left out. Each voice's first note is the one the song's drums are sent on (36, 38, 40, 37, 42 and 46, 44,
+    /// 48, 47, 43, 49, 51, 53).</summary>
+    public static MappingPreset SuperiorDrummer3 { get; } = new("Superior Drummer 3’s default MIDI map (for a kit set to it)",
+        new MappingProfile("Superior Drummer 3",
+        [
+            new(new(DrumInstrument.Kick), [36, 35, 34]), // open, hit, open
+            new(new(DrumInstrument.Snare), [38, 125, 33, 39, 68, 70, 69, 6]), // center, off center, edge, closed roll, muted, muted accent, flam, zone trigger
+            new(new(DrumInstrument.Snare, Zone.Rim), [40, 71]), // rimshot, rim only
+            new(new(DrumInstrument.Snare, Zone.CrossStick), [37, 76]),
+            new(new(DrumInstrument.HiHat),
+            [
+                42, 11, 61, 22, 63, 62, 119, // closed tip, closed edge, tight tip and edge, closed bell
+                8, 7, 9, 19, 18, 20, 65, // tip, edge, bell and shaft triggers (the pedal decides), sequenced hits
+                46, 64, 24, 25, 26, 60, // open edge 2, 0, 1, 2, 3, 4
+                12, 13, 14, 15, 16, 17, // open tip 0–5
+                120, 121, 122, 123, 124, // open bell 0–4
+            ], OpenNotes: [46, 64, 24, 25, 26, 60, 12, 13, 14, 15, 16, 17, 120, 121, 122, 123, 124]),
+            new(new(DrumInstrument.HiHatPedal), [44, 21, 10, 23]), // closed pedal, open pedal
+            new(new(DrumInstrument.Tom1), [48, 82, 81]), // racktom 1: center, rimshot, rim only
+            new(new(DrumInstrument.Tom2), [47, 80, 79, 45, 78, 77]), // racktoms 2 and 3
+            new(new(DrumInstrument.FloorTom), [43, 75, 74, 41, 73, 72]), // floortoms 1 and 2
+            new(new(DrumInstrument.Crash1),
+            [
+                49, 27, 28, 89, 90, 91, 92, 93, // cymbal 2: crash, bow tip, bell shank, bow tip, bell shank, crash, bow shank, bell tip
+                84, 85, 86, 87, 88, // cymbal 1
+                57, 31, 32, 101, 102, 103, 104, 105, // cymbal 4
+                55, 96, 97, 98, 99, 100, // cymbal 3
+                52, 108, 109, 110, 111, 112, // cymbal 5
+            ]),
+            new(new(DrumInstrument.Ride), [51, 113, 29, 116, 59, 115]), // bow tip, bow shank, edge
+            new(new(DrumInstrument.Ride, Zone.Bell), [53, 114, 30, 117]), // bell shank, bell tip
+        ]));
+
     public static IReadOnlyList<MappingPreset> All { get; } =
-        [RolandVDrums, AlesisNitro, AlesisCrimson, AlesisCrimsonII, YamahaDtx4, YamahaDtx5, Efnote, TwoBoxDrumItFive];
+        [RolandVDrums, AlesisNitro, AlesisCrimson, AlesisCrimsonII, YamahaDtx4, YamahaDtx5, Efnote, TwoBoxDrumItFive, SuperiorDrummer3];
 }

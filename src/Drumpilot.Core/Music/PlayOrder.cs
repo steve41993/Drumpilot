@@ -11,7 +11,8 @@ public sealed record PlayedMeasure(int PlayedIndex, int WrittenIndex, int Occurr
 /// <summary>
 /// Resolves repeats, voltas and D.C./D.S./Coda/Fine jumps into the sequence of played measures.
 /// Conventions: a repeat end without a preceding repeat start goes back to the beginning; after a D.C./D.S. jump,
-/// repeats are not taken again and only the final volta is played. Nested repeats are not supported.
+/// repeats are not taken again and only the final volta is played. Nested repeats are not supported. An ending marked on its first
+/// bar only reaches to the repeat end when the next ending follows it (<see cref="EndingsToTheRepeat"/>).
 /// </summary>
 public static class PlayOrder
 {
@@ -20,6 +21,7 @@ public static class PlayOrder
 
     public static IReadOnlyList<PlayedMeasure> Build(IReadOnlyList<Measure> measures)
     {
+        measures = EndingsToTheRepeat(measures);
         var isFinalVolta = FinalVoltaFlags(measures);
         var segno = IndexOf(measures, Marker.Segno);
         var coda = IndexOf(measures, Marker.Coda);
@@ -70,6 +72,7 @@ public static class PlayOrder
                     pass++;
                     i = repeatStart;
                     cameBackFromRepeat = true;
+                    previousHadVolta = false; // back at the start, not after the ending (#232: a repeat without a start bar looped)
                     continue;
                 }
                 if (m.Volta is null)
@@ -116,6 +119,33 @@ public static class PlayOrder
             if (measures[i].Marker == marker)
                 return i;
         return -1;
+    }
+
+    /// <summary>
+    /// Guitar Pro marks an ending on its first bar only (#232, "Still Loving You": "1." on bar 45, the repeat end on bar 60, "2." on
+    /// bar 61). The bars after such a bar up to the repeat end belong to its ending when the next ending follows right after that
+    /// repeat end, as in |: … |1. … :|2. …; read alone, the first bar without a bracket ended the ending, the repeat went back to it
+    /// and the next ending was skipped. A last ending, without a repeat end and a further ending after it, keeps its marked bars.
+    /// </summary>
+    private static IReadOnlyList<Measure> EndingsToTheRepeat(IReadOnlyList<Measure> measures)
+    {
+        List<Measure>? result = null;
+        for (var i = 0; i < measures.Count; i++)
+        {
+            if (measures[i].Volta is not { } volta || measures[i].RepeatCount >= 2)
+                continue;
+            var end = i + 1;
+            while (end < measures.Count && measures[end] is { Volta: null, RepeatStart: false, RepeatCount: < 2 })
+                end++;
+            if (end + 1 >= measures.Count || measures[end] is not { Volta: null, RepeatStart: false, RepeatCount: >= 2 }
+                || measures[end + 1].Volta is null)
+                continue;
+            result ??= [.. measures];
+            for (var k = i + 1; k <= end; k++)
+                result[k] = measures[k] with { Volta = volta };
+            i = end;
+        }
+        return result ?? measures;
     }
 
     /// <summary>For each run of consecutive volta measures, marks the measures that belong to the highest pass.</summary>

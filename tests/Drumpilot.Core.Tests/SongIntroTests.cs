@@ -41,6 +41,21 @@ public class SongIntroTests
     }
 
     [Fact]
+    public void A_repeat_that_starts_in_the_intro_goes_back_into_it()
+    {
+        // #232, "Still Loving You": the repeat starts in the drumless intro (bar 2), its end and both endings are in the song.
+        var intro = new Song { Metadata = new SongMetadata(""), InitialTempoBpm = 120, Measures = [new Measure(), new Measure { RepeatStart = true }] };
+        var song = Song with
+        {
+            Measures = [SampleSongs.Groove(), SampleSongs.Groove() with { Volta = [1] }, SampleSongs.Groove() with { RepeatCount = 2 },
+                SampleSongs.Groove() with { Volta = [2] }, SampleSongs.Groove()],
+            Sections = [],
+        };
+        PlayOrder.Build(SongIntro.Prepend(song, intro).Measures).Select(m => m.WrittenIndex + 1)
+            .ShouldBe([1, 2, 3, 4, 5, 2, 3, 6, 7]);
+    }
+
+    [Fact]
     public void The_length_of_the_intro_counts_its_repeats_and_the_speed()
     {
         SongIntro.Length(Intro).ShouldBe((3, 12000.0));

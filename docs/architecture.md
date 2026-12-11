@@ -47,6 +47,8 @@ Song ─┬─ SongMetadata (title, artist, tags)
 - `InstrumentGroup` (lenient judging, statistics): Kick, Snare, HiHat, Toms, Crashes, Ride, Other.
 - **Play order** (`PlayOrder.Build`): resolves repeats, voltas and D.C./D.S./Coda/Fine into `PlayedMeasure`s (written index,
   occurrence such as "bar 12, 2nd time", pass, start tick). After a jump, repeats are not taken again and only the final volta plays.
+  A volta marked on its first bar only (Guitar Pro) reaches to the repeat end when the next volta follows that repeat end (#232);
+  a repeat end without a start (e.g. cut off with the drumless intro) goes back to the first bar.
   Nested repeats are not supported.
 - **Timeline** (`Song.Timeline()`): play order + `TempoMap` of the played timeline → every note with absolute tick and seconds.
   This is what playback and judging consume. `TempoMap.Scaled(f)` gives practice tempi.
@@ -387,10 +389,12 @@ The custom Skia renderer fallback is not needed (ADR-0002).
 - **Presets** (#76, `MappingPresets`): built-in profiles for drum modules on the editor's voices (rims and edges count as the pad,
   toms 3 and 4 as the floor tom, the first two crashes, china and splash as the crash, the foot splash as the hi-hat foot; aux pads
   and choke notes are left out), each with the modules it covers: Roland V-Drums (TD-07, TD-17, TD-27, TD-50, TD-50X, V71), Alesis
-  (Nitro/Surge, Crimson Mesh Kit, Crimson II), Yamaha (DTX4, DTX5), EFNOTE 3/5/7 and 2box DrumIt Five MKII.
+  (Nitro/Surge, Crimson Mesh Kit, Crimson II), Yamaha (DTX4, DTX5), EFNOTE 3/5/7 and 2box DrumIt Five MKII; and Superior Drummer 3's default map (#230), for a kit set to
+  it: every articulation counts as its drum, racktom 3 as tom 2 as in General MIDI, cymbals 1–5 as the crash, mute hits and brush
+  swirls left out, and each voice's first note is the main articulation the song's drums are sent to the plug-in on.
   "New from preset" in the profile's menu stores an editable copy for the input; the status says it is untested on the module.
   Each preset follows the maker's published note chart, named in `MappingPresets` (#216: Roland's note map pages, the Alesis user
-  guides and support FAQs, the Yamaha MIDI references, the EFNOTE reference guide, the 2box manual); a module without a published chart gets
+  guides and support FAQs, the Yamaha MIDI references, the EFNOTE reference guide, the 2box manual; #230: Toontrack's MIDI Mapping Layout, printed from the plug-in); a module without a published chart gets
   no preset (the Alesis Strike and Yamaha's DTX-PRO / DTX-PROX were dropped for that). The app does not show where a preset comes from.
 - Storage: table `MappingProfiles` (name + JSON) and `DeviceProfiles` (MIDI input name → mapping profile, null = GM; later the
   latency offset, #28). Disconnect (#120) closes the input and stores that, so neither Refresh, the play view nor the next start reopens it until Connect.
