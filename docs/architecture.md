@@ -315,6 +315,13 @@ The custom Skia renderer fallback is not needed (ADR-0002).
   mixer's own rule) is not stretched and not waited for at the start; `UpdateBacking` / `ResumeStretch` stretch it once it is heard.
   `BackingProgress` (whole percents) shows as a bar under the tempo, a line above the notation and "preparing n %" on the
   mixer's backing strip; `get_audio_state` reports `Stretching` / `StretchProgress`.
+- **Getting ready to play (#234):** `AudioService.PrepareAsync` / `PlayAsync` first wait (`ReadyAsync`, AudioService.Prepare.cs) for
+  what the song needs and is heard: output → clicks → library lookup (`SongComing`) → decode → stretch → plug-in → sample kit.
+  `IsPreparing` and `PreparationStep` say which; `PreparationViewModel` / `PreparationCard` show it after 150 ms over the play view's
+  notes, and over the page elsewhere. `SkipPreparing` starts with what is ready (not without output and clicks), `Stop` or another
+  play cancels. The play view prepares before its run begins, so waiting is not part of the run's time and a cancel leaves a paused
+  run paused. `PlayAsync` returns whether the song was played to its end; an output that ends in the middle does not count as one.
+  `get_audio_state` reports `Preparing`.
 - **Drum removal (#68, ADR-0008):** `Drumpilot.Audio.Stems`. `IDrumSeparator` takes stereo at 44.1 kHz and gives it back without
   drums. `SpleeterSeparator` runs the four bundled Spleeter networks (ONNX Runtime) one 512-frame block at a time around our own
   STFT (4096 / hop 1024, periodic Hann, 3072 zeros in front), Wiener-like masks (squares over their sum; above 1024 bins the frame's
@@ -564,7 +571,7 @@ sessions keep their practice seconds. The library and the Courses page call it t
   the splash draws its status between them; the main window closes it when it opens. A start that loads a VST3 instrument for the
   kit (`AudioService.StartPlugin`) always shows it: the main window is shown once `WhenKitStartedAsync` (the engine started,
   `VstLoad` done) completes, at most 60 s later (#197).
-- Version (#172): `<Version>` in `Directory.Build.props` (`0.1.x`, x = the milestone); the SDK appends the commit to the
+- Version (#172): `<Version>` in `Directory.Build.props` (`major.minor.patch`, see [workflow.md](workflow.md)); the SDK appends the commit to the
   informational version, `AssemblyMetadata("BuildDate")` stamps the date. `AppInfo` reads them; the **build id** (#202) is the
   commit's short hash (`AppInfo.BuildId`, 7 characters; the HEAD commit, so a build with uncommitted changes shows the commit it is
   based on), shown as `AppInfo.VersionText` ("0.1.14 · Build 19a02de") on the About page, the splash and in "Copy version info",

@@ -72,13 +72,17 @@ The project board columns follow the state.
 1. All issues of the milestone are closed (or moved, with a comment explaining why). The help topics the milestone touched are read
    through once more against what was delivered (texts, keys, screenshots).
 2. A pull request `milestone/… → main` is opened with a summary: delivered features, updated docs, test results, known issues.
-   The PR raises the version in `Directory.Build.props` to `0.1.x`, x = the milestone (#172; a point milestone like M14.1 gives `0.1.14.1`); after the merge, `main` is tagged
-   `v0.1.x` on Gitea. When this cycle's milestones are done, the version moves to `0.2.0`, the first beta.
-3. The owner reviews and merges.
+   The PR raises the version in `Directory.Build.props` (#172); after the merge, `main` is tagged
+   `v<version>` on Gitea. The owner decides the number. Since `1.0.0` it is `major.minor.patch`: fixes raise the patch, new features
+   the minor number. Before that it was `0.1.x`, x = the milestone.
+3. The owner reviews and merges, with **Rebase then create merge commit**. That puts copies of the branch's commits on `main`, so the
+   milestone branch then starts again from `main` (`git fetch`, `git reset --keep origin/main`, `git push --force-with-lease`; first
+   put commits made since on top with `git rebase --onto origin/main <last merged commit>`). Merging `main` into the branch instead
+   keeps the originals next to their copies, and the next rebase stops with conflicts.
 4. Optionally, an installer for hand-picked users (#175): `tools/installer/build-release.ps1 -Upload` (needs Inno Setup 6 and a
-   `GITEA_TOKEN`) creates the release `v0.1.x` on `main` with `Drumpilot-Setup-0.1.x.exe` as its asset.
+   `GITEA_TOKEN`) creates the release `v<version>` on `main` with `Drumpilot-Setup-<version>.exe` as its asset.
 5. The public release (#81): `tools/installer/publish-github.ps1` (needs `GITHUB_TOKEN`, and `GITEA_TOKEN` for the notes) puts the
-   files of the tag on github.com/steve41993/Drumpilot as one commit "Drumpilot 0.1.x" (author: the owner's GitHub noreply
+   files of the tag on github.com/steve41993/Drumpilot as one commit "Drumpilot <version>" (author: the owner's GitHub noreply
    address), pushes the tag, and creates the GitHub release with the notes of the Gitea release and the installer. The public
    history is one commit per release: development and its history stay on Gitea. `-DryRun` only builds the commit in
    `%TEMP%\Drumpilot-github`, a repository of its own outside this one. Before it pushes, the script stops unless every commit there

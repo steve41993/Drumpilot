@@ -45,6 +45,26 @@ public sealed class BackingTrackTests : IDisposable
     }
 
     [Fact]
+    public async Task A_recording_goes_with_the_last_song_deleted()
+    {
+        // #235: deleting a song left its recording in the data folder for good.
+        var source = Path.Combine(_dir, "My Song.mp3");
+        Directory.CreateDirectory(_dir);
+        await File.WriteAllBytesAsync(source, [1, 2, 3, 4], TestContext.Current.CancellationToken);
+        var (a, b) = (await Song("A"), await Song("B"));
+        await _library.AttachBackingAsync(a, source);
+        await _library.AttachBackingAsync(b, source);
+        var copy = _library.MediaPath((await _library.FindAsync(a))!.Backing!.File);
+        Directory.GetFiles(Path.GetDirectoryName(copy)!).ShouldBe([copy]); // no partial copy left
+
+        (await _library.DeleteAsync(a)).ShouldBeTrue();
+        File.Exists(copy).ShouldBeTrue(); // B still uses it
+        (await _library.DeleteAsync(b)).ShouldBeTrue();
+        File.Exists(copy).ShouldBeFalse();
+        File.Exists(source).ShouldBeTrue(); // the player's own file is not touched
+    }
+
+    [Fact]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")] // MediaFoundation
     public async Task The_drums_are_removed_once_per_recording_and_go_with_it()
     {

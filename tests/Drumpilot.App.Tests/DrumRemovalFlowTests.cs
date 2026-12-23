@@ -47,6 +47,25 @@ public sealed class DrumRemovalFlowTests : IDisposable
 
     [Fact]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task An_own_drumless_file_that_cannot_be_decoded_says_so_in_the_library()
+    {
+        // #235: the error ended the app.
+        var id = await SongWithRecordingAsync();
+        await _main.Library.RefreshAsync();
+        _main.Library.Selected = _main.Library.Items.Single(r => r.Id == id);
+        var broken = Path.Combine(_dir, "broken.mp3");
+        await File.WriteAllTextAsync(broken, "not audio", Ct);
+        await _main.Library.UseOwnDrumlessAsync(broken);
+        _main.IsDrumlessAlignOpen.ShouldBeFalse();
+        _main.Library.BackingStatus.ShouldNotBeEmpty();
+        var recording = _main.LibraryService.MediaPath((await _main.LibraryService.FindAsync(id))!.Backing!.File);
+        Drumless.Own(recording).ShouldBeNull(); // not kept
+        await _main.Library.UseOwnDrumlessAsync(Path.Combine(_dir, "missing.mp3"));
+        _main.IsDrumlessAlignOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public async Task The_drums_are_removed_from_the_library_and_come_back_as_a_level_in_the_mixer()
     {
         var id = await SongWithRecordingAsync();

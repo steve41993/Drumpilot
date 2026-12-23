@@ -246,7 +246,7 @@ public sealed partial class EditorPageViewModel : PageViewModel
     {
         if (Audio is null)
             return;
-        if (IsPlaying)
+        if (IsPlaying || Audio.IsPreparing) // #234: a second press cancels what Play waits for
         {
             if (IsRecording)
                 StopRecording(); // #72: the take ends where it is

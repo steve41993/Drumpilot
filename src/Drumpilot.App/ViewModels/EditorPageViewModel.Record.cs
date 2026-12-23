@@ -77,7 +77,7 @@ public sealed partial class EditorPageViewModel
     {
         if (!IsRecording || Audio is null)
             return;
-        _takeStop = Audio.HeardTick() - _takeIntroTicks;
+        _takeStop = Audio.IsPlaying ? Audio.HeardTick() - _takeIntroTicks : null; // null: cancelled before it began (#234)
         Audio.Stop();
     }
 
@@ -87,7 +87,7 @@ public sealed partial class EditorPageViewModel
             return;
         // As step input: without a kit it says so and records anyway (a kit plugged in now, or the dev bridge's hits).
         var kit = _midi is not null && await _midi.EnsureOpenAsync();
-        if (IsPlaying)
+        if (IsPlaying || Audio.IsPreparing)
             Audio.Stop();
         EndKitStep();
         EndStroke();
@@ -111,6 +111,7 @@ public sealed partial class EditorPageViewModel
         var run = ++_playRun;
         Audio.TempoFactor = 1;
         var saved = Audio.SavedMetronome;
+        var starts = Audio.Starts;
         try
         {
             await Audio.PlayAsync(played, bar.StartTick, null, loop: false, saved with { Enabled = true, CountInBars = Math.Max(1, saved.CountInBars) });
@@ -126,7 +127,13 @@ public sealed partial class EditorPageViewModel
             }
             IsRecording = false;
             IsLooping = looping;
-            FinishTake();
+            if (Audio.Starts != starts)
+                FinishTake();
+            else
+            {
+                _take.Clear(); // #234: cancelled, or the output did not start: the bars keep their notes
+                RecordStatus = Strings.EditorTakeNothing;
+            }
         }
     }
 

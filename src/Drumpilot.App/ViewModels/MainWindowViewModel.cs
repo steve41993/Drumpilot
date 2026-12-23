@@ -115,7 +115,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (await library.FindAsync(id) is not { Backing: { } backing } entry || !OperatingSystem.IsWindows())
                 return;
             var recording = library.MediaPath(backing.File);
-            var source = file is null ? Drumpilot.Audio.Stems.Drumless.Own(recording)?.SourcePath : Drumpilot.Audio.Stems.Drumless.AttachOwn(recording, file);
+            string? source;
+            try
+            {
+                source = file is null ? Drumpilot.Audio.Stems.Drumless.Own(recording)?.SourcePath : Drumpilot.Audio.Stems.Drumless.AttachOwn(recording, file);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Library!.BackingStatus = e.Message;
+                return;
+            }
             if (source is null)
                 return;
             var own = Drumpilot.Audio.Stems.Drumless.Own(recording)!;
@@ -125,7 +134,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Play.Audio.UseMix(null); // the files as they are
             _mixItem = null;
             IsDrumlessAlignOpen = true;
-            await DrumlessAlign.OpenAsync(recording, source, entry.Title + " · " + own.Name, file is null ? own.OffsetMs : null, isNew: file is not null);
+            try
+            {
+                await DrumlessAlign.OpenAsync(recording, source, entry.Title + " · " + own.Name, file is null ? own.OffsetMs : null, isNew: file is not null);
+            }
+            catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                Library!.BackingStatus = e.Message; // #235: the page closed itself
+            }
         };
         Align.Mixer = new MixerViewModel(settings.Playback, settings.AudioService); // #147
         Library.OpenAlign = async id =>
@@ -210,8 +226,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
             IsPlayOpen = true; // the play view kept its song, position, tempo and coloured notes
             UsePlayMix(); // #166: and its song's mix again (the settings had the default volumes)
         };
+        Preparation = new PreparationViewModel(settings.AudioService, settings.AudioService.Stop, OpenAudioSettings);
+        Play.Preparation = new PreparationViewModel(settings.AudioService, Play.CancelPreparing, OpenAudioSettings);
         _selectedItem = Items[0];
     }
+
+    private void OpenAudioSettings()
+    {
+        NavigateToSettings();
+        Settings.SelectedTab = SettingsTab.Audio;
+    }
+
+    /// <summary>What Play waits for (#234) on every page but the play view, which has its own card.</summary>
+    public PreparationViewModel Preparation { get; }
 
     private readonly ImportService _importService;
 
@@ -277,7 +304,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Play.Open(song, title, type, item);
         IsPlayOpen = true;
         _ = Play.ConnectKitAsync();
-        _ = LoadArrangementAsync(item?.Id, alignment?.OffsetMs);
+        LoadArrangement(item?.Id, alignment?.OffsetMs);
     }
 
     /// <summary>
@@ -336,17 +363,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // #62: an imported song's other instruments play along, read again from its stored file (in the background); #63: its backing track.
-    private async Task LoadArrangementAsync(int? itemId, double? offsetMs)
+    // Playing it waits for what is heard of them (#234).
+    private void LoadArrangement(int? itemId, double? offsetMs)
     {
-        var song = Play.Song;
+        if (Play.Song is not { } song)
+            return;
         Play.Audio.SetArrangement(null, null);
+        Play.Audio.SongComing(song, LookUpBackingAsync(song, itemId, offsetMs), LoadBandAsync(song, itemId));
+    }
+
+    // The play view has this song: shown, or behind the settings opened from it (it comes back with what was loaded meanwhile).
+    private bool IsPlaySong(Song song) => ReferenceEquals(Play.Song, song) && (IsPlayOpen || Settings.CanReturnToPlay);
+
+    private async Task LookUpBackingAsync(Song song, int? itemId, double? offsetMs)
+    {
         var entry = itemId is { } item ? await LibraryService.FindAsync(item) : null;
+        if (!IsPlaySong(song))
+            return; // another song was opened, or the view closed, meanwhile
         _ = Play.Audio.SetBackingAsync(entry?.Backing is { } backing ? LibraryService.MediaPath(backing.File) : null, song, offsetMs ?? entry?.Backing?.OffsetMs ?? 0,
             entry?.Backing is { } withDrums ? LibraryService.DrumlessOf(withDrums)?.Path : null); // #157
+    }
+
+    private async Task LoadBandAsync(Song song, int? itemId)
+    {
         if (itemId is not { } id || await LibraryService.SourceAsync(id) is not { } source)
             return;
         var arrangement = await Task.Run(() => Drumpilot.Notation.Import.Arrangement.Read(source.Data, source.FileName));
-        if (ReferenceEquals(Play.Song, song) && IsPlayOpen)
+        if (IsPlaySong(song))
             Play.Audio.SetArrangement(arrangement, song);
     }
 

@@ -141,6 +141,37 @@ public sealed class DrumPlaybackTests : IDisposable
         band.Underruns.ShouldBe(0);
     }
 
+    [Fact]
+    public void Another_song_after_none_does_not_play_the_previous_one()
+    {
+        // #233: the play view clears the band before it loads the next song's; the feeder took the new MIDI for the old one.
+        using var band = new DrumPlayback(Rate, SoundFont);
+        float Peak(Song song)
+        {
+            var timeline = new Timeline(song);
+            band.LoadMidi(DrumMidi.Build(song, timeline, timeline.TempoMap, DrumKitLayout.Weinberg), timeline.TotalTicks, timeline.TempoMap);
+            var buffer = new float[2 * Block];
+            WaitFor(() =>
+            {
+                band.Mix(buffer, new MixBlock(0, 0, false, Block, Rate, timeline.TempoMap));
+                return band.IsPrepared && band.BufferedFrames >= 90_000; // nearly full, soon with a spare exporter
+            }, "the band did not prepare");
+            Thread.Sleep(300);
+            var peak = 0f;
+            for (var frame = 0L; frame < Beat; frame += Block)
+            {
+                WaitFor(() => band.BufferedFrames >= Block, "the band fell behind");
+                Array.Clear(buffer);
+                band.Mix(buffer, new MixBlock(0, frame, true, Block, Rate, timeline.TempoMap));
+                peak = Math.Max(peak, buffer.Max(Math.Abs));
+            }
+            return peak;
+        }
+        Peak(Snare).ShouldBeGreaterThan(0.01f);
+        band.LoadMidi(null, 0, null);
+        Peak(Snare with { Measures = [new Measure(), new Measure()] }).ShouldBe(0f); // an empty song is silent
+    }
+
     // #125: waits until the feeder has rendered what the next blocks need, instead of sleeping a fixed time (which a loaded
     // machine, e.g. all test projects running at once, can outrun). The time limit only catches a hang.
     private static void WaitFor(Func<bool> ready, string what)
@@ -175,6 +206,8 @@ public sealed class DrumPlaybackTests : IDisposable
             WaitFor(() => _drums.BufferedFrames >= Block, $"the drums did not render frame {frame}");
             Array.Clear(buffer);
             _drums.Mix(buffer, new MixBlock(0, frame, true, Block, Rate, _timeline.TempoMap));
+            if (!_drums.IsPrepared)
+                Thread.Sleep(3); // a jump: the ring still holds the old position; at a device's pace, or the feeder never catches up
             for (var i = 0; i < Block; i++)
                 result[frame + i] = buffer[2 * i];
         }

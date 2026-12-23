@@ -173,8 +173,8 @@ public sealed class MainWindowViewModelTests : IDisposable
         new SettingsPageViewModel(Store, _ => { }, new FakeAudioOutput(), new FakeMidiInput(), new MemoryDeviceStore()).AssistantEnabled.ShouldBeTrue();
 
         SettingsPageViewModel.AssistantServerPath.ShouldBe(Path.Combine(AppContext.BaseDirectory, "mcp", "Drumpilot.Mcp.exe"));
-        var snippet = System.Text.Json.JsonDocument.Parse(SettingsPageViewModel.AssistantSnippetFor(@"C:\Users\Jürgen\Drumpilot\mcp\Drumpilot.Mcp.exe")).RootElement;
-        snippet.GetProperty("mcpServers").GetProperty("drumpilot").GetProperty("command").GetString()
+        using var snippet = System.Text.Json.JsonDocument.Parse(SettingsPageViewModel.AssistantSnippetFor(@"C:\Users\Jürgen\Drumpilot\mcp\Drumpilot.Mcp.exe"));
+        snippet.RootElement.GetProperty("mcpServers").GetProperty("drumpilot").GetProperty("command").GetString()
             .ShouldBe(@"C:\Users\Jürgen\Drumpilot\mcp\Drumpilot.Mcp.exe"); // valid JSON with the path escaped
     }
 

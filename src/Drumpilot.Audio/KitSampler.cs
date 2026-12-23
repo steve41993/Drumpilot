@@ -46,9 +46,25 @@ public sealed class KitSounds(int sampleRate, IReadOnlyDictionary<int, KitLayer[
     {
         if (!Keys.TryGetValue(key, out var layers) || layers.Length == 0)
             return null;
-        var top = layers.FirstOrDefault(l => l.Velocity >= velocity)?.Velocity ?? layers[^1].Velocity;
-        var variants = layers.Where(l => l.Velocity == top).ToArray();
-        var layer = variants[(round % variants.Length + variants.Length) % variants.Length];
+        // Plain loops: this runs on the audio thread for every hit, where garbage costs pauses (#233).
+        var top = layers[^1].Velocity;
+        foreach (var candidate in layers)
+            if (candidate.Velocity >= velocity)
+            {
+                top = candidate.Velocity;
+                break;
+            }
+        var variants = 0;
+        foreach (var candidate in layers)
+            variants += candidate.Velocity == top ? 1 : 0;
+        var variant = (round % variants + variants) % variants;
+        var layer = layers[^1];
+        foreach (var candidate in layers)
+            if (candidate.Velocity == top && variant-- == 0)
+            {
+                layer = candidate;
+                break;
+            }
         var level = Curve == VelocityCurve.Squared
             ? MathF.Pow(Math.Clamp(velocity, 1, 127) / 127f, 2)
             : Math.Clamp(velocity / (float)layer.Velocity, 0f, 1f);
@@ -148,8 +164,8 @@ internal sealed class VoicePool : IKitVoices
     /// voice, or the one that has played longest.</summary>
     public void Start(KitSounds? sounds, int key, int velocity, long at)
     {
-        if ((uint)key >= 128 || sounds?.Find(key, velocity, _rounds[key]++) is not var (layer, gain))
-            return;
+        if ((uint)key >= 128 || sounds?.Find(key, velocity, _rounds[key]++) is not var (layer, gain) || layer.Stereo.Length < 2)
+            return; // no sound for the key, or a silent one (a SoundFont without this drum gives an empty strike, #233)
         var slot = 0;
         for (var v = 0; v < MaxVoices; v++)
         {
@@ -236,6 +252,7 @@ public sealed class KitSampler : IMixerSource
     private long _queueRead;  // audio thread
     private KitSounds? _sounds;
     private long _lastBlockFrames;
+    private long _mixedUntil; // the stream frame after the last block mixed
 
     private enum EventKind : byte { Hit, Stop, Midi }
 
@@ -291,13 +308,22 @@ public sealed class KitSampler : IMixerSource
         // One buffer of delay: a hit that happened during the last buffer sounds at the same place in this one.
         var delay = Math.Max(_lastBlockFrames, block.Frames);
         _lastBlockFrames = block.Frames;
+        // A muted channel is not mixed: its hits wait in the queue. Unmuted, those of long ago do not all sound at once (#233). Only
+        // after such a gap: a hit's frame is an estimate from the audio clock, and one that lags must not cost a hit.
+        var longAgo = block.StreamFrame - block.SampleRate / 4;
+        var resumed = _mixedUntil < longAgo;
+        _mixedUntil = block.StreamFrame + block.Frames;
         var write = Interlocked.Read(ref _queueWrite);
         while (_queueRead < write)
         {
             var e = _queue[_queueRead % QueueSize];
             var at = Math.Max(e.Frame + delay, block.StreamFrame);
+            var stale = resumed && e.Frame + delay < longAgo; // what only stops or controls still counts
             switch (e.Kind)
             {
+                case EventKind.Hit when stale:
+                case EventKind.Midi when stale && (e.A & 0xF0) == 0x90 && e.C > 0:
+                    break;
                 case EventKind.Hit:
                     voices.Start(sounds, e.A, e.B, at);
                     break;

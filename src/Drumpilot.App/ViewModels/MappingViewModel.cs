@@ -386,6 +386,13 @@ public sealed partial class MappingViewModel : ObservableObject
         Status = string.Format(CultureInfo.CurrentCulture, ImportedFormat, _midi.Profile.Name);
     }
 
+    /// <summary>A mapping file could not be read or written (#235).</summary>
+    public void ShowFileError(Exception error)
+    {
+        Status = error.Message;
+        HasError = true;
+    }
+
     /// <summary>The file name offered for the export.</summary>
     public string ExportFileName => string.Concat(CurrentName().Split(Path.GetInvalidFileNameChars())) + ".json";
 

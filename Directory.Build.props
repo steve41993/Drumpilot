@@ -8,7 +8,7 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Authors>Stefan Härer</Authors>
     <Product>Drumpilot</Product>
-    <!-- #172: 0.1.x during this cycle, x = the milestone; raised in the milestone's completion PR. The SDK adds +<commit>. -->
-    <Version>0.1.15.4</Version>
+    <!-- #172: major.minor.patch since 1.0.0 (docs/workflow.md); raised in the pull request of the release. The SDK adds +<commit>. -->
+    <Version>1.0.0</Version>
   </PropertyGroup>
 </Project>

@@ -218,7 +218,7 @@
         </Grid>
         <TextBlock Text="{x:Static res:Strings.PlayNoKit}" IsVisible="{Binding !Feedback.HasKit}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource MissedBrush}" />
         <!-- #65: a new practice tempo stretches the backing track first -->
-        <TextBlock Text="{Binding BackingPreparingText}" IsVisible="{Binding Audio.BackingPreparing}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+        <TextBlock Text="{Binding BackingPreparingText}" IsVisible="{Binding ShowsBackingPreparing}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
         <TextBlock Text="{Binding Audio.BackingError}" IsVisible="{Binding Audio.BackingError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="12" HorizontalAlignment="Center"
                    Foreground="{DynamicResource MissedBrush}" TextWrapping="Wrap" />
       </StackPanel>
@@ -258,7 +258,7 @@
       <WrapPanel ItemSpacing="16" LineSpacing="8">
         <Button Classes="playButton" Command="{Binding PlayStopCommand}" ToolTip.Tip="{Binding PlayTip}">
           <Panel>
-            <TextBlock Text="▶" IsVisible="{Binding !IsPlaying}" Margin="3,0,0,0" />
+            <TextBlock Text="▶" IsVisible="{Binding ShowsPlay}" Margin="3,0,0,0" />
             <TextBlock Text="■" IsVisible="{Binding ShowsStop}" />
             <TextBlock Text="❚❚" IsVisible="{Binding ShowsPause}" FontSize="16" />
           </Panel>
@@ -543,6 +543,7 @@
           <TextBlock Text="{x:Static res:Strings.PlayHoverHint}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
         </StackPanel>
         </Panel>
+        <Panel>
         <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <Panel>
             <ctl:NotationView x:Name="Notation" UsesFeedbackPalette="True" Song="{Binding Song}" Sticking="{Binding Notation.Sticking}" LoopMeasures="{Binding LoopMeasures}" Zoom="{Binding ScrollZoom}" />
@@ -553,6 +554,9 @@
             </Canvas>
           </Panel>
         </ScrollViewer>
+        <!-- #234: Play waits for something: over the notes, where the player looks -->
+        <views:PreparationCard DataContext="{Binding Preparation}" />
+        </Panel>
       </DockPanel>
     </Border>
   </DockPanel>

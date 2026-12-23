@@ -13,7 +13,7 @@
   already has, most used first. <kbd>Enter</kbd> or a click adds it, <kbd>Backspace</kbd> in the empty box removes the last tag.
   Case doesn't matter: *rock* becomes the *Rock* you typed first. The tag chips above the table filter the list.
 - <kbd>P</kbd> practises the selected item, <kbd>Shift+P</kbd> performs it, <kbd>Enter</kbd> opens it in the editor,
-  <kbd>Del</kbd> removes it.
+  <kbd>Del</kbd> removes it (and its backing track, when no other song uses the same recording).
 - **Clear history…** in the detail panel starts an item afresh: its runs, best clean tempo and best grade go, and in a course it
   counts as not done again. It asks first. The item itself, its goal, tags and mix stay, and so does your practice time on those
   days in the statistics.

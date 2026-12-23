@@ -14,7 +14,8 @@ A recording of the song can play along: in the library's detail panel, **Backing
   The speed can be fine-tuned, and **Reset** starts over. <kbd>Space</kbd> plays, <kbd>T</kbd> taps the beat, <kbd>Ctrl+S</kbd>
   saves, <kbd>Esc</kbd> cancels.
 - At a slower practice tempo, the recording is **stretched** without changing its pitch. Preparing it takes a moment: the progress
-  shows above the notation, under the tempo and on the mixer's backing strip. A muted backing track isn't prepared until you
+  shows above the notation, under the tempo and on the mixer's backing strip. If you press Play before it is done, **Getting ready
+  to play…** shows over the notes and the song starts by itself: see [Playing and practising](play.md). A muted backing track isn't prepared until you
   unmute it.
 - **Play the drumless intro** plays the bars before the drums come in.
 

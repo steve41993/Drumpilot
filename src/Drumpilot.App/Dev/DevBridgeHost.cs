@@ -278,6 +278,8 @@ internal sealed class DevBridgeHost
             Buffers = engine?.Buffers,
             DriftPpm = engine is null ? (double?)null : Math.Round(engine.Clock.DriftPpm, 1),
             audio.IsPlaying,
+            Preparing = audio.IsPreparing ? new { Step = audio.PreparationStep.ToString(), audio.PreparingName, audio.CanSkipPreparing } : null, // #234
+            audio.OutputFailed,
             audio.IsCountingIn,
             audio.IsLooping,
             audio.TempoFactor,
@@ -403,7 +405,7 @@ internal sealed class DevBridgeHost
         };
     }
 
-    private bool IsBusy() => NotationViews().Any(v => v.IsBusy) || _viewModel.Library.IsLoading || _viewModel.Courses.IsLoading || _viewModel.Statistics.IsLoading || _viewModel.LibraryService.IsBusy || _viewModel.Settings.Audio.IsBusy || _viewModel.Settings.AudioService.IsBusy || _viewModel.Settings.MidiService.IsBusy
+    private bool IsBusy() => NotationViews().Any(v => v.IsBusy) || _viewModel.Library.IsLoading || _viewModel.Courses.IsLoading || _viewModel.Statistics.IsLoading || _viewModel.LibraryService.IsBusy || _viewModel.Settings.Audio.IsBusy || _viewModel.Settings.AudioService.IsBusy || _viewModel.Settings.AudioService.IsPreparing || _viewModel.Settings.MidiService.IsBusy
         || _viewModel.Align.IsAligning;
 
     private IEnumerable<NotationView> NotationViews() => _window.GetVisualDescendants().OfType<NotationView>();

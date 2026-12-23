@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Drumpilot.App.ViewModels"
+        xmlns:views="using:Drumpilot.App.Views"
         xmlns:cmd="using:Drumpilot.App.Commands"
         xmlns:res="using:Drumpilot.App.Resources"
         xmlns:controls="using:Drumpilot.App.Controls"
@@ -103,6 +104,11 @@
       <!-- The play view brings its own margins and fills the window (mockup 01). -->
       <ContentControl Grid.Column="1" Classes="page" Classes.full="{Binding ShowPlayInWindow}" Content="{Binding CurrentPage}" />
     </Grid>
+
+    <!-- What Play waits for (#234), over the page; the play view shows its own. -->
+    <Panel IsVisible="{Binding !IsPlayOpen}">
+      <views:PreparationCard DataContext="{Binding Preparation}" />
+    </Panel>
 
     <!-- Cheat sheet overlay (Shift+F1 / ?): shortcuts of the current view, read from the command registry. -->
     <Border IsVisible="{Binding IsCheatSheetOpen}" Background="#99000000">

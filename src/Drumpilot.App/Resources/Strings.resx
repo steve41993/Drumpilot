@@ -276,6 +276,18 @@
   <data name="MixerResetTip" xml:space="preserve"><value>Back to the volumes of the settings (Settings → Audio) for this song</value></data>
   <data name="BackingPreparing" xml:space="preserve"><value>Preparing the backing track for this tempo…</value></data>
   <data name="BackingPreparingProgress" xml:space="preserve"><value>Preparing the backing track for this tempo… {0:P0}</value></data>
+  <data name="PreparingTitle" xml:space="preserve"><value>Getting ready to play…</value></data>
+  <data name="PreparingOutput" xml:space="preserve"><value>Starting the audio output…</value></data>
+  <data name="PreparingClicks" xml:space="preserve"><value>Making the metronome's sounds…</value></data>
+  <data name="PreparingSong" xml:space="preserve"><value>Reading the song's recording and instruments…</value></data>
+  <data name="PreparingRecording" xml:space="preserve"><value>Reading the backing track…</value></data>
+  <data name="PreparingDrumSounds" xml:space="preserve"><value>Loading the drum sounds ({0})…</value></data>
+  <data name="PreparingPlugin" xml:space="preserve"><value>Loading the plug-in {0}… A big drum kit takes a while.</value></data>
+  <data name="PreparingSkip" xml:space="preserve"><value>Start now</value></data>
+  <data name="PreparingSkipTip" xml:space="preserve"><value>Play with what is ready; the rest joins in once it is prepared</value></data>
+  <data name="PreparingFailedTitle" xml:space="preserve"><value>The audio output could not be started</value></data>
+  <data name="PreparingAudioSettings" xml:space="preserve"><value>Audio settings…</value></data>
+  <data name="PreparingClose" xml:space="preserve"><value>Close</value></data>
   <data name="MixerPreparing" xml:space="preserve"><value>preparing {0:P0}</value></data>
   <data name="BackingTitle" xml:space="preserve"><value>Backing track</value></data>
   <data name="BackingNone" xml:space="preserve"><value>No backing track</value></data>

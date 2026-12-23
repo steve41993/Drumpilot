@@ -119,12 +119,33 @@ public sealed partial class DrumlessAlignPageViewModel : PageViewModel
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public async Task OpenAsync(string backingPath, string sourcePath, string title, double? offsetMs, bool isNew)
     {
+        var opening = ++_opening;
+        try
+        {
+            await LoadAsync(opening, backingPath, sourcePath, title, offsetMs, isNew);
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            if (opening == _opening)
+                Cancel(); // #235: a file that cannot be decoded: back to the library, which says why
+            throw;
+        }
+    }
+
+    private int _opening; // the opening going on: one that was left does not go on with its recordings
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private async Task LoadAsync(int opening, string backingPath, string sourcePath, string title, double? offsetMs, bool isNew)
+    {
         (_backingPath, _isNew, _sourcePath) = (backingPath, isNew, sourcePath);
         (RecordingTrack, DrumlessTrack, DriftText, PlayheadMs, CursorMs, ViewStartMs) = (null, null, "", null, null, 0);
         Subtitle = title;
         Status = Strings.DrumlessAlignLoading;
         _rate = (await _audio.EnsureEngineAsync())?.SampleRate ?? IDrumSeparator.SampleRate;
-        (_recording, _source) = await Task.Run(() => (BackingTrack.Decode(backingPath, _rate).Samples.ToArray(), BackingTrack.Decode(sourcePath, _rate).Samples.ToArray()));
+        var decoded = await Task.Run(() => (BackingTrack.Decode(backingPath, _rate).Samples.ToArray(), BackingTrack.Decode(sourcePath, _rate).Samples.ToArray()));
+        if (opening != _opening)
+            return;
+        (_recording, _source) = decoded;
         RecordingTrack = new BackingTrack(_recording, _rate);
         var seconds = RecordingTrack.Duration.TotalSeconds;
         _song = new Song
@@ -151,9 +172,11 @@ public sealed partial class DrumlessAlignPageViewModel : PageViewModel
     {
         _sourcePath = sourcePath;
         Status = Strings.DrumlessAlignFinding;
-        var backingPath = _backingPath;
+        var (backingPath, opening) = (_backingPath, _opening);
         var found = await Task.Run(() => DrumlessAlignment.Find(BackingTrack.Decode(backingPath, IDrumSeparator.SampleRate).Samples.ToArray(),
             BackingTrack.Decode(sourcePath, IDrumSeparator.SampleRate).Samples.ToArray()));
+        if (opening != _opening)
+            return; // left meanwhile
         OffsetMs = Math.Round(found.OffsetMs, 1);
         DriftText = found.Drifts ? string.Format(CultureInfo.CurrentCulture, DriftFormat, Math.Round(Math.Abs(found.DriftMs))) : "";
         Status = "";
@@ -191,7 +214,7 @@ public sealed partial class DrumlessAlignPageViewModel : PageViewModel
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task PlayStop()
     {
-        if (_audio.IsPlaying)
+        if (_audio.IsPlaying || _audio.IsPreparing)
         {
             _audio.Stop();
             return;
@@ -248,6 +271,7 @@ public sealed partial class DrumlessAlignPageViewModel : PageViewModel
 
     private void Leave(bool saved)
     {
+        _opening++;
         _audio.UseBackingTrack(null, null);
         Status = "";
         (_recording, _source) = ([], []);

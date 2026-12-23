@@ -103,7 +103,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
             OnPropertyChanged(nameof(IsStrict));
             OnPropertyChanged(nameof(IsLenient));
             if (Feedback.IsActive)
-                StartJudging((long)Math.Ceiling(Audio.HeardTick())); // the notes ahead with the new windows
+                StartJudging(JudgeFrom()); // the notes ahead with the new windows
         };
         Playback = playback;
         Mixer = new MixerViewModel(playback, audio);
@@ -115,6 +115,13 @@ public sealed partial class PlayPageViewModel : PageViewModel
         {
             if (e.PropertyName == nameof(AudioService.IsPlaying))
                 OnPropertyChanged(nameof(IsPlaying));
+            if (e.PropertyName is nameof(AudioService.IsPreparing) or nameof(AudioService.BackingPreparing))
+            {
+                OnPropertyChanged(nameof(IsPreparing));
+                OnPropertyChanged(nameof(ShowsPlay));
+                OnPropertyChanged(nameof(ShowsStop));
+                OnPropertyChanged(nameof(ShowsBackingPreparing));
+            }
             if (e.PropertyName is nameof(AudioService.BackingProgress) or nameof(AudioService.BackingPreparing))
                 OnPropertyChanged(nameof(BackingPreparingText));
         };
@@ -138,6 +145,16 @@ public sealed partial class PlayPageViewModel : PageViewModel
                 return; // #151: the key repeats of a hold that stopped the run
             if (IsHolding)
                 return; // key repeats while Space is held
+            if (IsPreparing)
+            {
+                // #234: a second press cancels; the key repeats of the press that started it do not.
+                var repeat = _spaceDown && Environment.TickCount64 - _spaceAt < FirstRepeatMs;
+                _spaceAt = Environment.TickCount64;
+                if (!repeat)
+                    CancelPreparing();
+                return;
+            }
+            (_spaceDown, _spaceAt) = (true, Environment.TickCount64);
             if (Summary is not null)
                 Retry(); // the summary's main action
             else if (IsPerform && IsPlaying)
@@ -357,7 +374,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
 
     private void SetMode(bool perform)
     {
-        if (!IsPlaying)
+        if (!IsPlaying && !IsBetweenRounds)
             IsPerform = perform; // not in the middle of a run
     }
 
@@ -443,8 +460,8 @@ public sealed partial class PlayPageViewModel : PageViewModel
             _lastLoop = value;
         if (!IsPlaying)
             EndPause(); // #152: a paused run ends with the old loop
-        if (IsPlaying && !IsPerform)
-            StartOver(value is { } loop ? Timeline!.Measures[loop.FirstBar].StartTick : BarStart(Audio.HeardTick()));
+        if ((IsPlaying || IsBetweenRounds) && !IsPerform)
+            StartOver(value is { } loop ? Timeline!.Measures[loop.FirstBar].StartTick : BarStart(NowTick()));
         else if (value is { } stopped && Timeline is { } timeline)
             _startTick = timeline.Measures[stopped.FirstBar].StartTick;
     }
@@ -973,6 +990,12 @@ public sealed partial class PlayPageViewModel : PageViewModel
         PlayStopCommand.Execute(null);
     }
 
+    // #234: Space is still down since it started playing (the view reports the release), and when it came last. Windows repeats a key
+    // first after up to a second.
+    private bool _spaceDown;
+    private long _spaceAt;
+    private const long FirstRepeatMs = 1100;
+
     /// <summary>How long Space must be held to stop a Perform run.</summary>
     public static readonly TimeSpan StopHold = TimeSpan.FromSeconds(1);
 
@@ -1027,6 +1050,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     public void ReleaseHold()
     {
         _hold++;
+        _spaceDown = false;
         _swallowSpace = false;
         if (!IsHolding)
             return;
@@ -1043,6 +1067,27 @@ public sealed partial class PlayPageViewModel : PageViewModel
 
     /// <summary>A run is going: playback, or a wait mode run (which plays nothing).</summary>
     public bool IsPlaying => Audio.IsPlaying || IsWaiting;
+
+    /// <summary>Play was pressed and waits for something (#234): the card says what; Space, Esc or the play button cancels.</summary>
+    public bool IsPreparing => Audio.IsPreparing;
+
+    // A run goes on, but its next round waits for something (#234: the recording at the trainer's new tempo): nothing sounds just now.
+    private bool IsBetweenRounds => IsPreparing && Feedback.IsActive;
+
+    /// <summary>The card over the notes that says what Play waits for (#234); set by the main window.</summary>
+    public PreparationViewModel? Preparation { get; set; }
+
+    /// <summary>The backing track is being stretched while the song plays or is stopped; while Play waits for it the card says so.</summary>
+    public bool ShowsBackingPreparing => Audio.BackingPreparing && !IsPreparing;
+
+    /// <summary>Cancels what Play waits for (#234). A run going on (the next round of a loop at a new tempo) ends with its summary.</summary>
+    public void CancelPreparing()
+    {
+        if (!IsPreparing)
+            return;
+        _stoppedByUser = true;
+        Audio.Stop();
+    }
 
     /// <summary>The backing track being stretched for the tempo, with how far it is (#190).</summary>
     public string BackingPreparingText => string.Format(System.Globalization.CultureInfo.CurrentCulture, BackingPreparingFormat, Audio.BackingProgress);
@@ -1077,7 +1122,11 @@ public sealed partial class PlayPageViewModel : PageViewModel
         if (IsPlaying && !IsPerform)
             StartOver(BarStart(NowTick())); // the other kind of run from the bar of the cursor
         else
+        {
             EndPause(); // #152: the paused run ends; the next Play starts the other kind
+            if (value && IsPreparing && !IsPerform)
+                StartOver(BarStart(NowTick())); // #234: wait mode plays nothing, so it waits for nothing: it starts at once
+        }
     }
 
     private void BeginWait(Song song, Timeline timeline)
@@ -1174,7 +1223,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
         if (IsPlaying || IsPaused)
             _runTempoChanged = true; // a run with two tempi does not count for the pass rule (#53)
         if (Feedback.IsActive)
-            StartJudging((long)Math.Ceiling(Audio.HeardTick()), resume: true); // the notes ahead at the new tempo; those decided stay (#130)
+            StartJudging(JudgeFrom(), resume: true); // the notes ahead at the new tempo; those decided stay (#130)
     }
 
     /// <summary>Applies the typed tempo (clamped to <see cref="MinBpm"/>–<see cref="MaxBpm"/>); anything else restores the current one.</summary>
@@ -1288,6 +1337,11 @@ public sealed partial class PlayPageViewModel : PageViewModel
         if (Song is not { } song)
             return;
         FlushSummary();
+        if (IsPreparing)
+        {
+            CancelPreparing(); // #234: a second press does not start another run
+            return;
+        }
         if (IsWaiting)
         {
             EndWait(summary: true); // stopping a wait run shows what was played
@@ -1311,6 +1365,19 @@ public sealed partial class PlayPageViewModel : PageViewModel
         if (WaitMode && !IsPerform && Timeline is { } waitTimeline)
         {
             BeginWait(song, waitTimeline);
+            return;
+        }
+        // #234: everything heard is ready before the run begins, so the time it takes is not part of it, and it can be cancelled with
+        // nothing to undo (a paused run stays paused). What changes meanwhile (loop, tempo, mode) is read after it.
+        Summary = null;
+        if (_trainer is { } next && !IsPerform)
+            Bpm = next.Bpm; // the trainer's tempo, where it stopped
+        Audio.TempoFactor = Bpm / OriginalBpm;
+        Audio.DrumsSilent = IsPerform; // Perform: you play the drums, so they are not waited for
+        if (!await Audio.PrepareAsync(song))
+        {
+            if (!IsPreparing && !Audio.IsPlaying)
+                Audio.DrumsSilent = false; // cancelled, or the output did not start (the card says why)
             return;
         }
         var resuming = IsPaused && !IsPerform && _runClock is not null;
@@ -1352,20 +1419,21 @@ public sealed partial class PlayPageViewModel : PageViewModel
         StartJudging(_startTick);
         Audio.DrumsSilent = IsPerform; // Perform: you play the drums
         StartGap();
+        bool ended; // played to its end, by itself
         if (loop is { Seamless: false })
         {
             // A count-in before every round (#41): each round plays on its own, until stopped.
-            await Audio.PlayAsync(song, loop.FromTick, loop.UntilTick);
-            while (run == _run && !_stoppedByUser && Audio.Error is null && ReferenceEquals(Audio.Song, song))
+            ended = await Audio.PlayAsync(song, loop.FromTick, loop.UntilTick);
+            while (ended && run == _run && !_stoppedByUser)
             {
                 Feedback.FinishRound();
                 StartJudging(loop.FromTick);
-                await Audio.PlayAsync(song, loop.FromTick, loop.UntilTick);
+                ended = await Audio.PlayAsync(song, loop.FromTick, loop.UntilTick);
             }
         }
         else
             // A Perform run of rounds plays to the song's end after its last round (with the tail, so the last notes are judged).
-            await Audio.PlayAsync(song, _startTick, loop is { Rounds: not null } ? null : loop?.UntilTick, loop: loop is not null and not { Rounds: <= 1 });
+            ended = await Audio.PlayAsync(song, _startTick, loop is { Rounds: not null } ? null : loop?.UntilTick, loop: loop is not null and not { Rounds: <= 1 });
         if (run != _run)
             return; // Play was pressed again meanwhile
         Audio.DrumsSilent = false;
@@ -1392,11 +1460,11 @@ public sealed partial class PlayPageViewModel : PageViewModel
             return;
         }
         // #53: a run played from bar 1 to the end at one tempo is a run of the pass rule (a loop counts its rounds instead).
-        if (!IsTechnique && !_abandoned && !_stoppedByUser && !_runPaused && loop is null && _runStartTick == 0 && !_runTempoChanged && Audio.Error is null)
+        if (!IsTechnique && !_abandoned && !_stoppedByUser && !_runPaused && loop is null && _runStartTick == 0 && !_runTempoChanged && ended)
             CountPass(Feedback.RunTally);
         if (_abandoned)
             return;
-        if (_stoppedByUser || Audio.Error is not null)
+        if (!ended) // stopped, or the output ended in the middle: not played to the end (#234)
         {
             ShowSummary(clock.Elapsed);
             return;
@@ -1453,7 +1521,9 @@ public sealed partial class PlayPageViewModel : PageViewModel
     /// <summary>The play button pauses a Practice run (#152); it stops a Perform or wait mode run.</summary>
     public bool ShowsPause => IsPlaying && !IsPerform && !IsWaiting;
 
-    public bool ShowsStop => IsPlaying && !ShowsPause;
+    public bool ShowsStop => IsPlaying && !ShowsPause || IsPreparing;
+
+    public bool ShowsPlay => !IsPlaying && !IsPreparing;
 
     protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -1463,6 +1533,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
             OnPropertyChanged(nameof(CanFinish));
             OnPropertyChanged(nameof(ShowsPause));
             OnPropertyChanged(nameof(ShowsStop));
+            OnPropertyChanged(nameof(ShowsPlay));
             FinishCommand.NotifyCanExecuteChanged();
         }
     }
@@ -1507,6 +1578,7 @@ public sealed partial class PlayPageViewModel : PageViewModel
     private void Restart()
     {
         FlushSummary();
+        CancelPreparing();
         EndWait(summary: false);
         EndPause();
         if (Audio.IsPlaying)
@@ -1722,7 +1794,9 @@ public sealed partial class PlayPageViewModel : PageViewModel
 
     private void StopOrBack()
     {
-        if (IsPlaying)
+        if (IsPreparing)
+            CancelPreparing(); // #234: only the preparation; the view stays
+        else if (IsPlaying)
             Restart();
         else
             Close();
@@ -1773,6 +1847,9 @@ public sealed partial class PlayPageViewModel : PageViewModel
         if (Song is { } song && Timeline is { } timeline)
             Feedback.Start(song, timeline, Math.Abs(Audio.TempoFactor - 1) < 1e-9 ? timeline.TempoMap : timeline.TempoMap.Scaled(Audio.TempoFactor), fromTick, _playingLoop, resume);
     }
+
+    // Where judging goes on after a change: the heard position, or the start of the round being prepared (#234).
+    private long JudgeFrom() => Audio.IsPlaying ? (long)Math.Ceiling(Audio.HeardTick()) : _playingLoop?.FromTick ?? _startTick;
 
     private long BarStart(double tick) =>
         Timeline is { Measures.Count: > 0 } timeline ? timeline.Measures[NotationCursor.PlayedAt(timeline, Math.Max(0, tick))].StartTick : 0;

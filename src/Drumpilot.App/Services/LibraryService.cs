@@ -95,7 +95,12 @@ public sealed class LibraryService
             var target = MediaPath(name);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             if (!File.Exists(target))
-                File.Copy(path, target);
+            {
+                // Under its name only once it is complete (#235): half a copy would be taken for the recording from then on.
+                var part = target + ".part";
+                File.Copy(path, part, overwrite: true);
+                File.Move(part, target, overwrite: true);
+            }
             return name;
         });
         var before = (await FindAsync(id))?.Backing?.File;
@@ -218,18 +223,34 @@ public sealed class LibraryService
     private bool SetBacking(int id, string? file, string? name)
     {
         var (found, previous) = _repository.SetBacking(id, file, name);
-        if (previous is not null && previous != file && !_repository.BackingInUse(previous))
-        {
-            try
-            {
-                File.Delete(MediaPath(previous));
-                Drumpilot.Audio.Stems.Drumless.DeleteAll(MediaPath(previous)); // #68: its drumless versions go with it
-            }
-            catch (IOException)
-            {
-            }
-        }
+        if (previous != file)
+            DropRecording(previous);
         return found;
+    }
+
+    // A recording no item uses any more goes, and its drumless versions with it (#68).
+    private void DropRecording(string? file)
+    {
+        if (file is null || _repository.BackingInUse(file))
+            return;
+        try
+        {
+            File.Delete(MediaPath(file));
+            Drumpilot.Audio.Stems.Drumless.DeleteAll(MediaPath(file));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    // #235: the item's recording goes with it, unless another item uses the same one.
+    private bool Delete(int id)
+    {
+        var recording = _repository.Find(id)?.Backing?.File;
+        if (!_repository.Delete(id))
+            return false;
+        DropRecording(recording);
+        return true;
     }
 
     /// <summary>The file an item was imported from (#62); null for items written in the editor.</summary>
@@ -244,7 +265,7 @@ public sealed class LibraryService
     public async Task<bool> RecordPerformAsync(int id, Drumpilot.Core.Judging.PerformGrade grade, double score) =>
         await Write(() => _repository.RecordPerform(id, grade, score)) && Notify(true);
     public async Task<bool> SetTagsAsync(int id, IEnumerable<string> tags) => Notify(await Write(() => _repository.SetTags(id, tags.ToList())));
-    public async Task<bool> DeleteAsync(int id) => Notify(await Write(() => _repository.Delete(id)));
+    public async Task<bool> DeleteAsync(int id) => Notify(await Write(() => Delete(id)));
 
     /// <summary>Courses (#54); a change raises <see cref="Changed"/> like a change of the library.</summary>
     public Task<IReadOnlyList<CourseEntry>> CoursesAsync() => Run(_courses.List);

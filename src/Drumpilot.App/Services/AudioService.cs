@@ -336,7 +336,7 @@ public sealed partial class AudioService : ObservableObject, IDisposable
         // Without a chosen output the Windows default device plays (#107): nothing needs setting up.
         if (settings.Driver is null)
             settings = settings with { Driver = AudioOutputSettings.WindowsDefault, SampleRate = 0, BufferSize = 0 };
-        IsBusy = true;
+        Busy(1);
         try
         {
             var engine = await _output.StartEngineAsync(settings);
@@ -350,31 +350,32 @@ public sealed partial class AudioService : ObservableObject, IDisposable
         }
         finally
         {
-            IsBusy = false;
+            Busy(-1);
         }
     }
 
+    // Several things can be under way at once (an output starting, a recording decoded): busy until the last one is done.
+    private int _busy;
+
+    private void Busy(int change) => IsBusy = Interlocked.Add(ref _busy, change) > 0;
+
     /// <summary>Plays the whole song from its count-in to its end (settings preview).</summary>
-    public Task PlayAsync(Song song) => PlayAsync(song, 0, null);
+    public Task<bool> PlayAsync(Song song) => PlayAsync(song, 0, null);
 
     /// <summary>
     /// Plays <paramref name="song"/> from <paramref name="fromTick"/> (with the count-in bars before it) until
     /// <paramref name="untilTick"/> or the song's end; with <paramref name="loop"/> that range repeats until stopped (#23).
     /// <paramref name="metronome"/> replaces the saved metronome settings for this playback (the latency test's plain clicks, #28).
-    /// Completes when playback ends or is stopped.
+    /// Starts once everything that is heard is ready (<see cref="PrepareAsync"/>, #234). Completes when playback ends or is stopped: true
+    /// when it was played to the end, false when it was stopped, cancelled before it began, or the output ended or did not start.
     /// </summary>
-    public async Task PlayAsync(Song song, long fromTick, long? untilTick, bool loop = false, MetronomeSettings? metronome = null)
+    public async Task<bool> PlayAsync(Song song, long fromTick, long? untilTick, bool loop = false, MetronomeSettings? metronome = null)
     {
-        var version = ++_playVersion;
-        if (await EnsureEngineAsync() is not { } engine || version != _playVersion)
-            return;
+        var version = Begin();
         var settings = metronome ?? _store.Load().Metronome;
-        var sounds = await SoundsAsync(settings, engine.SampleRate);
-        if (version != _playVersion)
-            return;
-        await BackingReadyAsync(song);
-        if (version != _playVersion)
-            return;
+        if (await ReadyAsync(song, version, settings) is not var (engine, sounds))
+            return false;
+        _skipPreparing = false;
         var transport = engine.Transport;
         transport.Stop();
         Load(song);
@@ -396,6 +397,7 @@ public sealed partial class AudioService : ObservableObject, IDisposable
         transport.Play();
         StartMeasuring(engine); // #206: the numbers of this play
         IsPlaying = true;
+        Starts++;
         var tail = untilTick is null ? (long)(TailSeconds * engine.SampleRate) : 0;
         // The audio clock is the timeline; this loop only notices the end (the UI never measures time itself, ADR-0005).
         while (IsPlaying && version == _playVersion && _output.Engine == engine && (IsLooping || transport.Position < transport.FrameAtTick(endTick) + tail))
@@ -408,8 +410,11 @@ public sealed partial class AudioService : ObservableObject, IDisposable
             }
             await Task.Delay(15);
         }
-        if (version == _playVersion)
-            Stop();
+        if (version != _playVersion)
+            return false;
+        var ended = IsPlaying && _output.Engine == engine; // else the output ended (a driver reset, the device unplugged)
+        Stop();
+        return ended;
     }
 
     /// <summary>Whether the played range repeats; switching it while playing takes effect at once (#23).</summary>
@@ -439,7 +444,8 @@ public sealed partial class AudioService : ObservableObject, IDisposable
 
     public void Stop()
     {
-        _playVersion++;
+        Begin();
+        _skipPreparing = false;
         _output.Engine?.Transport.Stop();
         IsPlaying = false;
     }
@@ -556,9 +562,29 @@ public sealed partial class AudioService : ObservableObject, IDisposable
     /// <param name="drumlessPath">The recording's drumless version (#157), blended in by the mix's drum level; null = none.</param>
     public async Task SetBackingAsync(string? path, Song? song, double offsetMs, string? drumlessPath = null)
     {
+        await (_backingLoad = SetBackingCoreAsync(path, song, offsetMs, drumlessPath));
+        await _stretch; // begun by the load, a step of its own for who waits to play (#234)
+    }
+
+    private int _backingVersion; // the latest backing track set: an older one still loading does not replace it (#234)
+
+    private async Task SetBackingCoreAsync(string? path, Song? song, double offsetMs, string? drumlessPath)
+    {
+        var version = ++_backingVersion;
         _backingSong = song;
         BackingError = "";
-        if (path is null || await EnsureEngineAsync() is not { } engine)
+        // The track before does not play with this song while its own is being decoded.
+        if (_backing is not null && !(_decoded is { } kept && ReferenceEquals(kept.Track, _backing) && kept.Path == path && kept.Drumless == drumlessPath))
+            ShowBacking(null);
+        if (path is null)
+        {
+            ShowBacking(null);
+            return;
+        }
+        var started = await EnsureEngineAsync();
+        if (version != _backingVersion)
+            return;
+        if (started is not { } engine)
         {
             ShowBacking(null);
             return;
@@ -568,28 +594,30 @@ public sealed partial class AudioService : ObservableObject, IDisposable
             track = cached.Track;
         else
         {
+            Busy(1);
             try
             {
-                IsBusy = true;
                 track = await Task.Run(() => OperatingSystem.IsWindows() ? BackingTrack.Decode(path, engine.SampleRate, drumlessPath) : throw new InvalidDataException("Windows only"));
+                if (version != _backingVersion)
+                    return; // another song was opened meanwhile
                 _decoded = (path, drumlessPath, engine.SampleRate, track);
             }
             catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
             {
+                if (version != _backingVersion)
+                    return;
                 BackingError = e.Message;
                 ShowBacking(null);
                 return;
             }
             finally
             {
-                IsBusy = false;
+                Busy(-1);
             }
         }
-        if (!ReferenceEquals(song, _backingSong))
-            return; // another song was opened meanwhile
         track.OffsetMs = offsetMs;
         ShowBacking(track);
-        await PrepareStretchAsync();
+        _ = PrepareStretchAsync();
     }
 
     private CancellationTokenSource? _stretching;
@@ -615,28 +643,6 @@ public sealed partial class AudioService : ObservableObject, IDisposable
     public Task PrepareStretchAsync() => _stretch = PrepareStretchCoreAsync();
 
     private Task _stretch = Task.CompletedTask;
-
-    /// <summary>
-    /// #165: playback starts only once the song's backing track is ready at the tempo: a stretched copy still being made would
-    /// leave it silent and it would join bars later, wherever the song is by then. A backing track not heard is not waited for (#190).
-    /// </summary>
-    private async Task BackingReadyAsync(Song song)
-    {
-        if (!ReferenceEquals(song, _backingSong))
-            return;
-        while (BackingPreparing && _stretch is { IsCompleted: false } stretch)
-        {
-            IsBusy = true;
-            try
-            {
-                await stretch; // a newer tempo replaces it: wait for that one too
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
-    }
 
     // A channel is heard: not muted, not at volume 0, and not silenced by a solo elsewhere.
     private bool Heard(MixerChannel? channel) =>
@@ -716,9 +722,14 @@ public sealed partial class AudioService : ObservableObject, IDisposable
                 if (percent <= Volatile.Read(ref shown) || Interlocked.Exchange(ref shown, percent) >= percent)
                     return;
                 if (ui is null)
-                    BackingProgress = mean;
+                    Show(null);
                 else
-                    ui.Post(_ => BackingProgress = Math.Max(BackingProgress, mean), null);
+                    ui.Post(Show, null);
+                void Show(object? state)
+                {
+                    if (ReferenceEquals(_stretching, cancel)) // not a late report of a copy no longer wanted
+                        BackingProgress = Math.Max(BackingProgress, mean);
+                }
             });
             var samplesTask = cached.Samples is { } reuse ? Task.FromResult(reuse)
                 : Task.Run(() => track.Stretch(factor, Part(0), cancel.Token), cancel.Token);
@@ -759,6 +770,7 @@ public sealed partial class AudioService : ObservableObject, IDisposable
     /// <summary>Plays <paramref name="track"/> (made in memory, e.g. a drumless file being aligned, #169) with <paramref name="song"/>; null removes it.</summary>
     public void UseBackingTrack(BackingTrack? track, Song? song)
     {
+        _backingVersion++;
         _backingSong = song;
         _decoded = null;
         ShowBacking(track);
@@ -773,6 +785,13 @@ public sealed partial class AudioService : ObservableObject, IDisposable
 
     private void ShowBacking(BackingTrack? track)
     {
+        if (!ReferenceEquals(track, _backing) && _stretching is { } stretching)
+        {
+            // The copy of the track that goes is not needed any more.
+            stretching.Cancel();
+            _stretching = null;
+            (BackingPreparing, BackingProgress) = (false, 0);
+        }
         _backing = track;
         if (Engine is { } engine)
         {
@@ -1036,7 +1055,7 @@ public sealed partial class AudioService : ObservableObject, IDisposable
     {
         if (_sounds is { } cached && SameSounds(cached.Settings, settings) && cached.Sounds.SampleRate == sampleRate)
             return cached.Sounds;
-        IsBusy = true;
+        Busy(1);
         try
         {
             // Speech synthesis and WAV decoding take a moment: off the UI thread.
@@ -1048,7 +1067,7 @@ public sealed partial class AudioService : ObservableObject, IDisposable
         }
         finally
         {
-            IsBusy = false;
+            Busy(-1);
         }
     }
 

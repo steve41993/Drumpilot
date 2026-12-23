@@ -329,7 +329,7 @@ public sealed partial class PlaybackSettingsViewModel : ObservableObject
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task PreviewAsync()
     {
-        if (Audio.IsPlaying)
+        if (Audio.IsPlaying || Audio.IsPreparing)
             Audio.Stop();
         else
             await Audio.PlayAsync(SampleSongs.RockGrooveWithFill());

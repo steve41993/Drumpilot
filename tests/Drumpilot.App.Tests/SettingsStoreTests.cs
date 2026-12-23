@@ -42,6 +42,22 @@ public sealed class SettingsStoreTests : IDisposable
         Directory.CreateDirectory(_dir);
         File.WriteAllText(FilePath, "{ not json");
         new SettingsStore(FilePath).Load().ShouldBe(new AppSettings());
+        File.ReadAllText(FilePath + SettingsStore.DamagedSuffix).ShouldBe("{ not json"); // #235: kept, the next save replaces it
+    }
+
+    [Fact]
+    public async Task A_file_held_for_a_moment_does_not_lose_the_settings()
+    {
+        // #235: a read that failed gave the defaults, and the next save wrote them over everything.
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """{ "theme": "dark" }""");
+        Task<AppSettings> load;
+        await using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            load = Task.Run(() => new SettingsStore(FilePath).Load());
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+        (await load).Theme.ShouldBe(AppTheme.Dark);
     }
 
     [Fact]

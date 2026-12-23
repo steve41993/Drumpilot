@@ -75,6 +75,57 @@ public sealed class KitSamplerTests
     }
 
     [Fact]
+    public void An_empty_strike_stays_silent()
+    {
+        // #233: a SoundFont without a drum renders nothing for it; playing it read past the end of the array.
+        var sampler = new KitSampler { Sounds = new KitSounds(Rate, new Dictionary<int, KitLayer[]> { [38] = [new KitLayer(127, [])] }) };
+        Mix(sampler, 0);
+        sampler.Hit(0, 38, 100);
+        Mix(sampler, Block, 4 * Block).ShouldAllBe(s => s == 0);
+        sampler.ActiveVoices.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Hits_played_while_muted_do_not_sound_on_unmute()
+    {
+        // #233: a muted channel is not mixed, so its hits waited in the queue and sounded all at once.
+        var sampler = new KitSampler { Sounds = Rendered.Value };
+        Mix(sampler, 0);
+        for (var i = 0; i < 20; i++)
+            sampler.Hit(Rate + i * 1000, 49, 100);
+        sampler.Hit(10 * Rate - 50, 38, 100); // just now
+        Mix(sampler, 10 * Rate, 2 * Block);
+        sampler.ActiveVoices.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_hit_whose_clock_lags_still_sounds()
+    {
+        // The frame of a hit is an estimate; only hits that waited while the kit was muted are dropped.
+        var sampler = new KitSampler { Sounds = Rendered.Value };
+        Mix(sampler, 10 * Rate, 2 * Block);
+        sampler.Hit(9 * Rate, 38, 100);
+        Mix(sampler, 10 * Rate + 2 * Block, 2 * Block);
+        sampler.ActiveVoices.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Variants_of_a_strength_take_turns()
+    {
+        KitLayer Layer(int velocity, float value) => new(velocity, [value, value]);
+        var sounds = new KitSounds(Rate, new Dictionary<int, KitLayer[]> { [38] = [Layer(60, 1), Layer(60, 2), Layer(127, 3), Layer(127, 4), Layer(127, 5)] });
+        float At(int velocity, int round) => sounds.Find(38, velocity, round)!.Value.Layer.Stereo[0];
+        Enumerable.Range(0, 4).Select(r => At(60, r)).ShouldBe([1, 2, 1, 2]);
+        Enumerable.Range(0, 4).Select(r => At(61, r)).ShouldBe([3, 4, 5, 3]);
+        At(61, -1).ShouldBe(5);
+        sounds.Find(38, 100);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+            sounds.Find(38, 100, i);
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0); // it runs on the audio thread
+    }
+
+    [Fact]
     public void Unknown_keys_and_no_sounds_stay_silent()
     {
         var sampler = new KitSampler();

@@ -25,6 +25,11 @@
 | <kbd>V</kbd> | Page or scroll mode |
 | <kbd>Esc</kbd> | Stop, then back to the library |
 
+**Getting ready to play…** appears over the notes when you press Play and something you would hear isn't ready yet: the audio output,
+the backing track (read, or stretched to a new tempo), the drum sounds or a plug-in. It says what it waits for, and the song starts by
+itself. **Start now** plays at once; what is missing joins in when it is ready. **Cancel**, <kbd>Esc</kbd> or <kbd>Space</kbd> stops
+waiting. If the audio output can't be started, the card says why and leads to the audio settings.
+
 Every note turns **green** (Perfect), **blue** (Early), **orange** (Late) or **red** (Missed); an early note also gets a ◀ before
 it and a late one a ▶ after it. A note you hit so far off that it counts as missed stays red and gets the arrow too, in
 blue (◀ too early) or orange (▶ too late), so you see which way you were off. A hit on a pad that isn't written shows as a grey mark (Wrong). If the colours are hard to tell

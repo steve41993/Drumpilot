@@ -196,16 +196,45 @@ public sealed class SettingsStore(string path)
             if (Cache.TryGetValue(FilePath, out var cached) && cached.Written == file.LastWriteTimeUtc && cached.Length == file.Length)
                 return cached.Settings;
             Interlocked.Increment(ref _loads);
-            try
+            for (var attempt = 1; ; attempt++)
             {
-                var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Options) ?? new();
-                Cache[FilePath] = (settings, file.LastWriteTimeUtc, file.Length);
-                return settings;
+                try
+                {
+                    var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Options) ?? new();
+                    Cache[FilePath] = (settings, file.LastWriteTimeUtc, file.Length);
+                    return settings;
+                }
+                catch (JsonException)
+                {
+                    // #235: a damaged file is kept next to the settings, because the next save replaces it.
+                    TryKeepDamaged();
+                    var last = cached.Settings ?? new();
+                    Cache[FilePath] = (last, file.LastWriteTimeUtc, file.Length);
+                    return last;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // #235: held for a moment by another program (a virus scanner, a backup). Taking that for "no settings" lost them all
+                    // with the next save.
+                    if (attempt == 10)
+                        return cached.Settings ?? new();
+                    Thread.Sleep(10 * attempt);
+                }
             }
-            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
-            {
-                return new();
-            }
+        }
+    }
+
+    /// <summary>What a settings file that cannot be parsed is kept as (#235).</summary>
+    public const string DamagedSuffix = ".damaged";
+
+    private void TryKeepDamaged()
+    {
+        try
+        {
+            File.Copy(FilePath, FilePath + DamagedSuffix, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
         }
     }
 

@@ -26,6 +26,7 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
     private int _silenceVersion;
     private Song? _loaded;
     private Loaded? _current;
+    private int _version; // counts on over a null load: a version is never given twice
 
     // Audio thread → feeder.
     private long _requestFrame;
@@ -86,7 +87,9 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
     /// </summary>
     public void LoadMidi(MidiFile? midi, long endTick, TempoMap? tempoMap)
     {
-        var version = (_current?.Version ?? 0) + 1;
+        // Counted on through a null load (#233): starting again at 1, a new song's MIDI looked like the one already playing, and the
+        // feeder went on with the old song's.
+        var version = ++_version;
         Volatile.Write(ref _current, midi is null || tempoMap is null ? null : new Loaded(midi, endTick, tempoMap, version));
         _wake.Set();
     }
@@ -237,8 +240,9 @@ public sealed class DrumPlayback : IMixerSource, IDisposable
 
         while (_running)
         {
-            var loaded = Volatile.Read(ref _current);
+            // The request first: it is made after its MIDI was loaded, so the MIDI read after it is never an older one.
             var generation = Volatile.Read(ref _requestGeneration);
+            var loaded = Volatile.Read(ref _current);
             if (generation != handled)
             {
                 handled = generation;

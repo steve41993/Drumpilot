@@ -46,10 +46,19 @@ internal sealed class FakeAudioOutput : IAudioOutput
 
     public List<AudioOutputSettings> Started { get; } = [];
 
-    public Task<AudioEngine> StartEngineAsync(AudioOutputSettings settings)
+    /// <summary>What starting the engine waits for (#234: a slow ASIO driver).</summary>
+    public Task Starting { get; set; } = Task.CompletedTask;
+
+    /// <summary>Starting the engine fails with this.</summary>
+    public AudioOutputException? StartFailure { get; set; }
+
+    public async Task<AudioEngine> StartEngineAsync(AudioOutputSettings settings)
     {
         Started.Add(settings);
-        return Task.FromResult(Engine ??= new AudioEngine(settings.SampleRate > 0 ? settings.SampleRate : 48000));
+        await Starting;
+        if (StartFailure is { } failure)
+            throw failure;
+        return Engine ??= new AudioEngine(settings.SampleRate > 0 ? settings.SampleRate : 48000);
     }
 
     public Task StopEngineAsync()

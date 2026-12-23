@@ -118,7 +118,9 @@ public partial class App : Application
         {
             splash.Status = string.Format(System.Globalization.CultureInfo.CurrentCulture, PluginFormat,
                 Path.GetFileNameWithoutExtension(plugin.TrimEnd('\\', '/')));
-            await Task.WhenAny(audio.WhenKitStartedAsync(), Task.Delay(PluginWait));
+            using var waited = new CancellationTokenSource(); // the timer ends with the wait
+            await Task.WhenAny(audio.WhenKitStartedAsync(), Task.Delay(PluginWait, waited.Token));
+            await waited.CancelAsync();
         }
         window.Show();
     }

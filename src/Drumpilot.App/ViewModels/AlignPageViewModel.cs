@@ -209,8 +209,8 @@ public sealed partial class AlignPageViewModel : PageViewModel
     /// <summary>Tap (T) while playing: the bar whose downbeat is nearest is pinned where the recording is heard now.</summary>
     public void Tap()
     {
-        if (!IsPlaying)
-            return;
+        if (!IsPlaying || !_audio.IsPlaying)
+            return; // stopped, or still being prepared (#234)
         var tick = _audio.HeardTick();
         TapAt(tick);
     }

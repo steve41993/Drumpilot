@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Drumpilot.App.Services;
 
 /// <summary>
-/// The app's version (#172): <c>0.1.x</c> during this cycle, x = the milestone (Directory.Build.props), with the build id (#202: the
+/// The app's version (#172): <c>major.minor.patch</c> (Directory.Build.props), with the build id (#202: the
 /// short hash of the commit it was built from, which the SDK appends to the informational version) and the build date
 /// (AssemblyMetadata "BuildDate").
 /// </summary>

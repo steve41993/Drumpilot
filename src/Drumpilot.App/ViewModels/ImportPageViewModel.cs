@@ -651,7 +651,7 @@ public sealed partial class ImportPageViewModel : PageViewModel
     {
         if (_audio is null || Preview is not { } preview)
             return;
-        if (_audio.IsPlaying)
+        if (_audio.IsPlaying || _audio.IsPreparing)
         {
             _audio.Stop();
             return;

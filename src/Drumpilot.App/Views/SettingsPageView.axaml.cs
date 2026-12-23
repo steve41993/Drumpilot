@@ -102,15 +102,30 @@ public partial class SettingsPageView : UserControl
         });
         if (file is null)
             return;
-        await using var stream = await file.OpenWriteAsync();
-        await using var writer = new StreamWriter(stream);
-        await writer.WriteAsync(mapping.ExportJson());
+        try
+        {
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(mapping.ExportJson());
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            mapping.ShowFileError(error);
+        }
     }
 
     private async void ImportMapping(object? sender, RoutedEventArgs e)
     {
-        if (await PickAsync(Strings.MappingFileFilter, "*.json") is { } path && Mapping is { } mapping)
+        if (await PickAsync(Strings.MappingFileFilter, "*.json") is not { } path || Mapping is not { } mapping)
+            return;
+        try
+        {
             await mapping.ImportJsonAsync(await File.ReadAllTextAsync(path));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            mapping.ShowFileError(error);
+        }
     }
 
     private void FocusRename(object? sender, RoutedEventArgs e) =>

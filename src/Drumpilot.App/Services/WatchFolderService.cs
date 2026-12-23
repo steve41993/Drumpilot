@@ -26,6 +26,7 @@ public sealed class WatchFolderService : IDisposable
     private readonly List<FileSystemWatcher> _watchers = [];
     private readonly Timer _timer;
     private int _busy;
+    private volatile bool _disposed;
 
     public WatchFolderService(LibraryService library, ImportService import, SettingsStore store)
     {
@@ -45,8 +46,11 @@ public sealed class WatchFolderService : IDisposable
     /// <summary>All watched files (also the imported and dismissed ones).</summary>
     public IReadOnlyList<WatchEntry> Entries { get; private set; } = [];
 
-    /// <summary>The files the library lists to review: new, changed, or not readable.</summary>
-    public IReadOnlyList<WatchEntry> Pending => Entries.Where(e => e.State is WatchState.ToReview or WatchState.Error).ToList();
+    /// <summary>The files the library lists to review: new, changed, or not readable; not those of a folder that is not there now.</summary>
+    public IReadOnlyList<WatchEntry> Pending => Entries
+        .Where(e => e.State is WatchState.ToReview or WatchState.Error && !_unreachable.Contains(Key(Path.GetDirectoryName(e.Path) ?? ""))).ToList();
+
+    private volatile HashSet<string> _unreachable = []; // the folders the last scan could not read (#235)
 
     /// <summary>A scan or "Add all ready" is running (the dev bridge waits for it).</summary>
     public bool IsBusy => Volatile.Read(ref _busy) > 0;
@@ -77,24 +81,40 @@ public sealed class WatchFolderService : IDisposable
     {
         var known = _repository.List().ToDictionary(e => e.Path, StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var folder in Folders.Where(Directory.Exists))
+        var unreachable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var again = false;
+        foreach (var folder in Folders)
         {
-            foreach (var path in Directory.EnumerateFiles(folder).Where(FileImport.CanWatch).Select(Path.GetFullPath))
+            List<string> files;
+            try
+            {
+                files = [.. Directory.EnumerateFiles(folder).Where(FileImport.CanWatch).Select(Path.GetFullPath)];
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                // #235: not there now (a network drive, a USB stick) or not readable: the other folders are scanned all the same, and
+                // its files stay in the list, so the dismissed ones do not come back with it.
+                unreachable.Add(Key(folder));
+                continue;
+            }
+            foreach (var path in files)
             {
                 seen.Add(path);
                 var info = new FileInfo(path);
-                var (size, written) = (info.Length, info.LastWriteTimeUtc.Ticks);
                 known.TryGetValue(path, out var entry);
-                if (entry is not null && entry.Size == size && entry.LastWrite == written)
-                    continue;
+                long size = 0, written = 0;
                 string hash;
                 try
                 {
+                    (size, written) = (info.Length, info.LastWriteTimeUtc.Ticks);
+                    if (entry is not null && entry.Size == size && entry.LastWrite == written)
+                        continue;
                     hash = FileImport.Hash(await File.ReadAllBytesAsync(path));
                 }
                 catch (IOException)
                 {
-                    continue; // still being written: the next change event scans it again
+                    again = true; // still being written: looked at again in a while (#235: no change event may follow)
+                    continue;
                 }
                 catch (UnauthorizedAccessException e)
                 {
@@ -111,10 +131,40 @@ public sealed class WatchFolderService : IDisposable
                     item ?? entry?.LibraryItemId, default, null));
             }
         }
-        var gone = known.Keys.Where(p => !seen.Contains(p)).ToList();
+        var gone = known.Keys.Where(p => !seen.Contains(p) && !unreachable.Contains(Key(Path.GetDirectoryName(p) ?? ""))).ToList();
         if (gone.Count > 0)
             _repository.Remove(gone);
+        _unreachable = unreachable;
+        if (again)
+            ScanLater(Retry);
     });
+
+    /// <summary>A file that could not be read yet is looked at again after this (#235).</summary>
+    public static readonly TimeSpan Retry = TimeSpan.FromSeconds(10);
+
+    private static string Key(string folder)
+    {
+        try
+        {
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException)
+        {
+            return folder;
+        }
+    }
+
+    private void ScanLater(TimeSpan delay)
+    {
+        try
+        {
+            if (!_disposed)
+                _timer.Change(delay, Timeout.InfiniteTimeSpan);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
 
     /// <summary>Hides a file until it changes again.</summary>
     public Task DismissAsync(string path) => Exclusive(() =>
@@ -206,23 +256,32 @@ public sealed class WatchFolderService : IDisposable
         _watchers.Clear();
         foreach (var folder in Folders.Where(Directory.Exists))
         {
-            var watcher = new FileSystemWatcher(folder)
+            FileSystemWatcher? watcher = null;
+            try
             {
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
-                IncludeSubdirectories = false,
-            };
-            FileSystemEventHandler changed = (_, _) => _timer.Change(Debounce, Timeout.InfiniteTimeSpan);
-            watcher.Created += changed;
-            watcher.Changed += changed;
-            watcher.Deleted += changed;
-            watcher.Renamed += (_, _) => _timer.Change(Debounce, Timeout.InfiniteTimeSpan);
-            watcher.EnableRaisingEvents = true;
-            _watchers.Add(watcher);
+                watcher = new FileSystemWatcher(folder)
+                {
+                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                    IncludeSubdirectories = false,
+                };
+                FileSystemEventHandler changed = (_, _) => ScanLater(Debounce);
+                watcher.Created += changed;
+                watcher.Changed += changed;
+                watcher.Deleted += changed;
+                watcher.Renamed += (_, _) => ScanLater(Debounce);
+                watcher.EnableRaisingEvents = true;
+                _watchers.Add(watcher);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception)
+            {
+                watcher?.Dispose(); // #235: a folder that cannot be watched (some network drives) is still scanned at every start
+            }
         }
     }
 
     public void Dispose()
     {
+        _disposed = true;
         foreach (var watcher in _watchers)
             watcher.Dispose();
         _timer.Dispose();

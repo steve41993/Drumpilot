@@ -121,6 +121,28 @@ public sealed class WatchFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task A_folder_that_is_not_there_keeps_its_files_and_does_not_stop_the_others()
+    {
+        // #235: a USB stick pulled out and put back: its dismissed file came back as new.
+        var stick = Path.Combine(_dir, "stick");
+        Directory.CreateDirectory(stick);
+        var (dismissed, open) = (Path.Combine(stick, "dismissed.musicxml"), Path.Combine(stick, "open.musicxml"));
+        File.Copy(Fixture, dismissed);
+        File.Copy(Fixture, open);
+        await _watch.SetFoldersAsync([stick, _folder]);
+        await _watch.DismissAsync(dismissed);
+
+        Directory.Move(stick, stick + "-out");
+        Copy("song.musicxml");
+        await _watch.ScanAsync();
+        _watch.Pending.Select(e => Path.GetFileName(e.Path)).ShouldBe(["song.musicxml"]);
+
+        Directory.Move(stick + "-out", stick);
+        await _watch.ScanAsync();
+        _watch.Pending.Select(e => Path.GetFileName(e.Path)).ShouldBe(["open.musicxml", "song.musicxml"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Removing_a_folder_drops_its_files_from_the_list()
     {
         Copy("song.musicxml");

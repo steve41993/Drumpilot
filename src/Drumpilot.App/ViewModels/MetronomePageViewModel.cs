@@ -197,7 +197,7 @@ public sealed partial class MetronomePageViewModel : PageViewModel
     private void Stop()
     {
         _song = null;
-        if (_seenPlaying || _audio.IsPlaying)
+        if (_seenPlaying || _audio.IsPlaying || _audio.IsPreparing)
             _audio.Stop();
         Stopped();
     }

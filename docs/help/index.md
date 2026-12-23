@@ -23,7 +23,7 @@ The sidebar has the main views: **Library**, **Courses**, **Editor**, **Statisti
 - <kbd>F1</kbd> opens the help for the view you are in.
 - <kbd>Shift+F1</kbd> or <kbd>?</kbd> shows the keyboard shortcuts of the view.
 - Most buttons show their shortcut in their tooltip.
-- **About** shows the version and its build, e.g. *Version 0.1.14 · Build 19a02de*. For a problem report, **Copy version info** puts
+- **About** shows the version and its build, e.g. *Version 1.0.0 · Build 19a02de*. For a problem report, **Copy version info** puts
   them on the clipboard with your Windows, audio output and MIDI input. **Report a problem** opens the issues on GitHub.
 - Drumpilot is free and open source (GNU GPL, version 3 or later). If you'd like to support it, **About** has **Donate with PayPal** and
   **Sponsor on GitHub**. **Licence** and **Third-party notices** there open the licences of Drumpilot and the parts it ships.
