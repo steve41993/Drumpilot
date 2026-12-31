@@ -1,4 +1,3 @@
-using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
 namespace Drumpilot.Audio.Stems;
@@ -20,7 +19,7 @@ public sealed class SpleeterSeparator : IDrumSeparator
     internal delegate float[] Network(string stem, DenseTensor<float> magnitudes);
 
     private readonly Network _network;
-    private readonly Dictionary<string, InferenceSession> _sessions = [];
+    private readonly Dictionary<string, OnnxModel> _sessions = [];
 
     /// <summary>Loads <c>{drums,bass,other,vocals}.fp16.onnx</c> from <paramref name="directory"/>.</summary>
     /// <exception cref="FileNotFoundException">A model is missing.</exception>
@@ -28,13 +27,12 @@ public sealed class SpleeterSeparator : IDrumSeparator
     {
         try
         {
-            var options = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL };
             foreach (var stem in Stems)
             {
                 var path = Path.Combine(directory, stem + ".fp16.onnx");
                 if (!File.Exists(path))
                     throw new FileNotFoundException($"The Spleeter model {stem}.fp16.onnx is missing.", path);
-                _sessions[stem] = new InferenceSession(path, options);
+                _sessions[stem] = new OnnxModel(path);
             }
         }
         catch
@@ -42,11 +40,7 @@ public sealed class SpleeterSeparator : IDrumSeparator
             Dispose();
             throw;
         }
-        _network = (stem, x) =>
-        {
-            using var results = _sessions[stem].Run([NamedOnnxValue.CreateFromTensor("x", x)]);
-            return [.. results[0].AsTensor<float>()];
-        };
+        _network = (stem, x) => _sessions[stem].Run("x", x, y => [.. y]);
     }
 
     internal SpleeterSeparator(Network network) => _network = network;

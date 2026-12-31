@@ -77,6 +77,9 @@ assistant talks to a small server that comes with Drumpilot.
    ```
 3. Ask, for example: *"Look at my last two weeks of practice and make me a 20-minute routine."*
 
+What the assistant reads may go to its provider (for Claude, to Anthropic). The
+[privacy policy](https://github.com/steve41993/Drumpilot/blob/main/PRIVACY.md) says what it can see.
+
 The assistant can read your data also while Drumpilot is closed; changes need Drumpilot running. It cannot delete or rename
 anything.
 

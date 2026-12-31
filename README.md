@@ -44,6 +44,10 @@ administrator rights and no separate .NET runtime. Your library and settings sta
 
 **F1** in the app opens the help.
 
+## Privacy
+Your library, practice history and settings stay on your PC. Drumpilot has no account and no usage tracking of its own. An AI assistant reads them only
+if you switch that on. The details are in the [privacy policy](PRIVACY.md).
+
 ## Building
 Requirements: Windows 10/11 and the .NET 10 SDK.
 

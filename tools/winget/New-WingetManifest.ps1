@@ -72,6 +72,7 @@ PackageLocale: en-US
 Publisher: $publisher
 PublisherUrl: https://github.com/steve41993
 PublisherSupportUrl: $github/issues
+PrivacyUrl: $github/blob/main/PRIVACY.md
 PackageName: Drumpilot
 PackageUrl: $github
 License: GPL-3.0-or-later

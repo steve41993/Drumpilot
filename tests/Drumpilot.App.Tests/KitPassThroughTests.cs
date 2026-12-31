@@ -16,8 +16,12 @@ public sealed class KitPassThroughTests : IDisposable
 
     public void Dispose() => TempDirectory.Delete(_dir);
 
-    private static KitEvent Snare(int velocity = 100) =>
-        new(KitEventKind.Hit, Stopwatch.GetTimestamp(), 38, velocity, new MappedPad(DrumInstrument.Snare), velocity);
+    // A hit right now by the engine's clock. These tests render far faster than real time, so the clock runs about 40 times too fast:
+    // stamped with the real time, a pause of 15 ms before the hit put it more than a second ahead, where nothing was heard any more.
+    private static KitEvent Hit(Audio.AudioEngine engine, int raw, int normalized) =>
+        new(KitEventKind.Hit, engine.Clock.QpcAt(engine.StreamFrame), 38, raw, new MappedPad(DrumInstrument.Snare), normalized);
+
+    private static KitEvent Snare(Audio.AudioEngine engine, int velocity = 100) => Hit(engine, velocity, velocity);
 
     // Renders the engine buffer by buffer, as the driver would, until something is heard (or a second has passed).
     private static bool Heard(Audio.AudioEngine engine)
@@ -43,11 +47,11 @@ public sealed class KitPassThroughTests : IDisposable
         engine.Mixer.Channels.ShouldContain(c => c.Name == "Kit" && !c.Muted);
 
         Heard(engine).ShouldBeFalse(); // nothing hit yet
-        audio.PlayKit(Snare());
+        audio.PlayKit(Snare(engine));
         Heard(engine).ShouldBeTrue();
 
         audio.KitMuted = true; // the mixer's mute
-        audio.PlayKit(Snare());
+        audio.PlayKit(Snare(engine));
         Heard(engine).ShouldBeFalse();
     }
 
@@ -75,16 +79,14 @@ public sealed class KitPassThroughTests : IDisposable
         await audio.StartKitAsync();
         var engine = _output.Engine.ShouldNotBeNull();
         await Eventually.True(() => audio.KitReady, "The kit's sounds were not rendered.");
-        KitEvent Hit(int raw, int normalized) =>
-            new(KitEventKind.Hit, Stopwatch.GetTimestamp(), 38, raw, new MappedPad(DrumInstrument.Snare), normalized);
 
         Peak(engine).ShouldBe(0f); // the output runs a while (its clock), nothing hit yet
-        audio.PlayKit(Hit(100, 100));
+        audio.PlayKit(Hit(engine, 100, 100));
         var loud = Peak(engine);
         loud.ShouldBeGreaterThan(1e-3f);
-        audio.PlayKit(Hit(100, 5)); // a profile's learned range made it soft: the module's velocity still plays
+        audio.PlayKit(Hit(engine, 100, 5)); // a profile's learned range made it soft: the module's velocity still plays
         Peak(engine).ShouldBe(loud, loud * 0.05f);
-        audio.PlayKit(Hit(30, 100));
+        audio.PlayKit(Hit(engine, 30, 100));
         Peak(engine).ShouldBeLessThan(loud * 0.8f);
     }
 
@@ -94,7 +96,7 @@ public sealed class KitPassThroughTests : IDisposable
         var audio = new AudioService(_output, _store);
         await audio.StartKitAsync();
         _output.Engine.ShouldBeNull();
-        audio.PlayKit(Snare()); // no engine: ignored
+        audio.PlayKit(new KitEvent(KitEventKind.Hit, Stopwatch.GetTimestamp(), 38, 100, new MappedPad(DrumInstrument.Snare), 100)); // no engine: ignored
         audio.KitReady.ShouldBeFalse();
     }
 
@@ -122,7 +124,7 @@ public sealed class KitPassThroughTests : IDisposable
         audio.KitError.ShouldBeNull();
         engine.Mixer.Channels.Single(c => c.Name == "Drums").Source.ShouldBeOfType<Audio.KitTrack>();
         Heard(engine).ShouldBeFalse(); // the output runs a while (its clock), nothing hit yet
-        audio.PlayKit(Snare(127));
+        audio.PlayKit(Snare(engine, 127));
         Heard(engine).ShouldBeTrue();
     }
 

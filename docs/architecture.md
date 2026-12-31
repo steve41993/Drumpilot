@@ -331,6 +331,8 @@ The custom Skia renderer fallback is not needed (ADR-0002).
   separates and writes `<name>.nodrums.<model>.wav` (16-bit, through a `.part` file) next to it; `Drumless.Best` picks the best
   model there is (`demucs-hq` > `demucs` > `spleeter`). The Spleeter files are fetched at build time by
   `Stems/SpleeterModels.targets` (pinned URLs, SHA-256 checked, cached in `obj/models`) and copied to `Models/Spleeter`.
+  `OnnxModel` is the only code that opens and runs models (a test guards it): it turns the trace events of ONNX Runtime off before
+  every load and run (#237), since a trace session starting in Windows turns them on again. PRIVACY.md describes this.
 - **Own drumless file (#169):** `Drumless.AttachOwn` keeps the user's file next to the recording (`<name>.nodrums.own.source.<ext>` plus
   `.json` with its name and offset); `DrumlessAlignment.Find` lines it up with the recording by cross-correlating the waveforms at
   ≈ 2 kHz over ±60 s (FFT; loudness envelopes follow the drums and matched half a beat off), refines at 44.1 kHz and compares the

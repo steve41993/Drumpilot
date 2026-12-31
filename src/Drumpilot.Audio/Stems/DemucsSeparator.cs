@@ -18,7 +18,7 @@ public sealed class DemucsSeparator : IDrumSeparator
     /// <summary>The drums (planar: left then right, <see cref="Segment"/> each) that a model finds in a segment (planar too).</summary>
     internal delegate float[] SegmentModel(float[] segment);
 
-    private readonly InferenceSession? _session;
+    private readonly OnnxModel? _session;
     private readonly SegmentModel _model;
     private readonly bool _high;
 
@@ -28,23 +28,19 @@ public sealed class DemucsSeparator : IDrumSeparator
         _high = high;
         try
         {
-            _session = new InferenceSession(modelFile, new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL });
+            _session = new OnnxModel(modelFile);
         }
         catch (OnnxRuntimeException e)
         {
             throw new InvalidDataException($"{Path.GetFileName(modelFile)} is not an ONNX model: {e.Message}", e);
         }
-        if (!_session.InputMetadata.TryGetValue("mix", out var input) || !input.Dimensions.SequenceEqual([1, 2, Segment])
-            || !_session.OutputMetadata.TryGetValue("stems", out var output) || !output.Dimensions.SequenceEqual([1, 4, 2, Segment]))
+        if (!_session.Has("mix", [1, 2, Segment], "stems", [1, 4, 2, Segment]))
         {
             _session.Dispose();
             throw new InvalidDataException($"{Path.GetFileName(modelFile)} is not an HTDemucs model (input \"mix\" 1×2×{Segment}, output \"stems\" 1×4×2×{Segment}).");
         }
-        _model = segment =>
+        _model = segment => _session.Run("mix", new DenseTensor<float>(segment, [1, 2, Segment]), stems =>
         {
-            var tensor = new DenseTensor<float>(segment, [1, 2, Segment]);
-            using var results = _session.Run([NamedOnnxValue.CreateFromTensor("mix", tensor)]);
-            var stems = results[0].AsTensor<float>();
             if (stems is DenseTensor<float> dense)
                 return dense.Buffer.Span[..(2 * Segment)].ToArray(); // row 0: the drums
             var drums = new float[2 * Segment];
@@ -52,7 +48,7 @@ public sealed class DemucsSeparator : IDrumSeparator
                 for (var i = 0; i < Segment; i++)
                     drums[c * Segment + i] = stems[0, 0, c, i];
             return drums;
-        };
+        });
     }
 
     internal DemucsSeparator(SegmentModel model, bool high) => (_model, _high) = (model, high);

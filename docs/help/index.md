@@ -28,6 +28,11 @@ The sidebar has the main views: **Library**, **Courses**, **Editor**, **Statisti
 - Drumpilot is free and open source (GNU GPL, version 3 or later). If you'd like to support it, **About** has **Donate with PayPal** and
   **Sponsor on GitHub**. **Licence** and **Third-party notices** there open the licences of Drumpilot and the parts it ships.
 
+## Your data
+
+Your library, practice history and settings stay on your PC, in `%LOCALAPPDATA%\Drumpilot`. Uninstalling Drumpilot keeps that folder. The
+[privacy policy](https://github.com/steve41993/Drumpilot/blob/main/PRIVACY.md) says what is stored and how to delete it.
+
 ## Topics
 
 | Topic | What it covers |

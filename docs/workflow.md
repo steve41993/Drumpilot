@@ -93,7 +93,10 @@ The project board columns follow the state.
    collaborators may open pull requests (`pull_request_creation_policy: collaborators_only`); issues are open to everyone. Afterwards the winget manifest is updated (#176).
 6. winget (#176): `tools/winget/New-WingetManifest.ps1` writes the manifest of the version (`steve41993.Drumpilot`, schema 1.28: Inno Setup,
    per user, the GitHub release asset and its SHA-256) to `artifacts/winget/manifests/…` and runs `winget validate`. The owner
-   submits it as a pull request to microsoft/winget-pkgs (once per release; later `wingetcreate update` can do it).
+   submits it as a pull request to microsoft/winget-pkgs (once per release; later `wingetcreate update` can do it). The manifest links `PRIVACY.md` on GitHub as `PrivacyUrl` (#238).
+
+**Privacy policy:** `PRIVACY.md` is public and says what Drumpilot stores, sends and hands to an assistant. A change to any of that
+(new stored data, a network access, an assistant tool, a library with telemetry) updates it, with its date, in the same commit.
 
 ## Hardware
 The owner's audio interface (Behringer UMC) and drum module (Alesis Crimson II) are **disconnected by default**. Anything that needs

@@ -110,7 +110,7 @@ public sealed class PlaybackTests : IDisposable
         await audio.EnsureEngineAsync();
         var song = SampleSongs.RockGrooveWithFill();
         var random = new Random(190);
-        var recording = new BackingTrack([.. Enumerable.Range(0, 2 * 48000 * 60).Select(_ => (float)(random.NextDouble() - 0.5))], 48000);
+        var recording = new BackingTrack([.. Enumerable.Range(0, 2 * 48000 * 20).Select(_ => (float)(random.NextDouble() - 0.5))], 48000);
         audio.UseBackingTrack(recording, song);
         var progress = new List<double>();
         audio.PropertyChanged += (_, e) =>

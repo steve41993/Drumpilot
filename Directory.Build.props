@@ -9,6 +9,6 @@
     <Authors>Stefan Härer</Authors>
     <Product>Drumpilot</Product>
     <!-- #172: major.minor.patch since 1.0.0 (docs/workflow.md); raised in the pull request of the release. The SDK adds +<commit>. -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
   </PropertyGroup>
 </Project>

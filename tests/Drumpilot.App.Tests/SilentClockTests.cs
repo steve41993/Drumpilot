@@ -34,27 +34,27 @@ public sealed class SilentClockTests : IDisposable
         double[] offsets = [0, -45, 50, 12, double.NaN]; // NaN = not played
         feedback.Start(song, timeline, timeline.TempoMap, 0);
 
-        // #125: told the moment playback starts (polling it every 5 ms missed a start and end in one burst of the silent clock).
-        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // #125: the hits are sent while playback reports its start, not by a waiting thread: on a busy computer that one could get to run
+        // only after the song had ended.
+        var starts = 0;
         audio.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(AudioService.IsPlaying) && audio.IsPlaying)
-                started.TrySetResult();
+            if (e.PropertyName != nameof(AudioService.IsPlaying) || !audio.IsPlaying)
+                return;
+            starts++;
+            for (var i = 0; i < notes.Count; i++)
+            {
+                var offset = offsets[i % offsets.Length];
+                if (double.IsNaN(offset))
+                    continue;
+                var at = timeline.TempoMap.ToSeconds(notes[i].Tick) * 1000 + offset;
+                var number = MappingProfile.GeneralMidi.Pads.First(p => p.Pad == new MappedPad(notes[i].Note.Instrument)).Notes[0];
+                midi.Inject(MidiMessage.NoteOnMessage(number, 100, audio.QpcForHitMs(at, midi.InputLatencyMs)!.Value));
+            }
         };
-        var play = audio.PlayAsync(song, 0, null);
-        // Only a guard against a hang: loading the SoundFont takes longer while all test projects run in parallel.
-        var first = await Task.WhenAny(started.Task, play, Task.Delay(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
-        first.ShouldBe(started.Task, $"playback did not start (ended: {play.IsCompleted}, error: {audio.Error})");
-        for (var i = 0; i < notes.Count; i++)
-        {
-            var offset = offsets[i % offsets.Length];
-            if (double.IsNaN(offset))
-                continue;
-            var at = timeline.TempoMap.ToSeconds(notes[i].Tick) * 1000 + offset;
-            var number = MappingProfile.GeneralMidi.Pads.First(p => p.Pad == new MappedPad(notes[i].Note.Instrument)).Notes[0];
-            midi.Inject(MidiMessage.NoteOnMessage(number, 100, audio.QpcForHitMs(at, midi.InputLatencyMs)!.Value));
-        }
-        await play.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        // The time limit only guards against a hang: loading the SoundFont takes longer while all test projects run in parallel.
+        var ended = await audio.PlayAsync(song, 0, null).WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+        (starts, ended).ShouldBe((1, true), $"error: {audio.Error}");
         feedback.Advance(double.MaxValue);
 
         // 13 notes: offsets cycle 0, −45, +50, +12, missed.

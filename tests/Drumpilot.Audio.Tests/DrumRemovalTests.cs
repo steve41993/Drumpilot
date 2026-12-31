@@ -85,6 +85,21 @@ public sealed class DrumRemovalTests : IDisposable
         Should.Throw<OperationCanceledException>(() => separator.RemoveDrums(Noise(DemucsSeparator.Segment * 2), cancel: cancel.Token));
     }
 
+    // #237: PRIVACY.md says that Drumpilot turns the trace events of ONNX Runtime off; OnnxModel does, so nothing may go round it.
+    [Fact]
+    public void Only_OnnxModel_opens_and_runs_models()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root!.FullName, "Drumpilot.slnx")))
+            root = root.Parent;
+        string[] projects = [.. Directory.EnumerateDirectories(Path.Combine(root.FullName, "src"))];
+        projects.SelectMany(p => Directory.EnumerateDirectories(p).Where(d => Path.GetFileName(d) is not ("bin" or "obj"))
+                .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)).Concat(Directory.EnumerateFiles(p, "*.cs")))
+            .Where(f => File.ReadAllText(f) is var code && (code.Contains("InferenceSession", StringComparison.Ordinal) || code.Contains("OrtEnv", StringComparison.Ordinal)))
+            .Select(Path.GetFileName)
+            .ShouldBe(["OnnxModel.cs"]);
+    }
+
     [Fact]
     public void A_file_that_is_no_htdemucs_model_is_refused()
     {
